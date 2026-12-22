@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>경제 속보</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#16202a;--sub:#667482;--line:#e3e8ed;--accent:#0b6e69}
+@media(prefers-color-scheme:dark){:root{--bg:#10161c;--ink:#eef2f5;--sub:#93a1ae;--line:#26313b;--accent:#55c7bd}}
+*{box-sizing:border-box;margin:0}
+html{overscroll-behavior-y:contain}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:520px;margin:auto}
+header{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 12px) 16px 10px}
+.top{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:22px;letter-spacing:-.03em}
+button{font:inherit;border:0;background:none;color:var(--sub);padding:8px 10px;cursor:pointer}
+nav{display:flex;gap:4px;margin-top:6px}
+nav button[aria-pressed=true]{color:var(--accent);font-weight:700;box-shadow:inset 0 -2px var(--accent)}
+#pull{height:0;overflow:hidden;display:grid;place-items:center;color:var(--sub);font-size:13px}
+#status{padding:8px 16px;color:var(--sub);font-size:13px}
+article{border-bottom:8px solid var(--line);padding:16px 0}
+.meta{display:flex;justify-content:space-between;padding:0 16px 10px;font-size:13px;color:var(--sub)}
+.meta b{color:var(--accent)}
+article img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:12px}
+h2{font-size:21px;line-height:1.4;letter-spacing:-.02em;padding:0 16px}
+p{padding:8px 16px 0;line-height:1.65;color:var(--sub);font-size:15px}
+a{color:inherit;text-decoration:none}
+.more{display:inline-block;padding:12px 16px 0;color:var(--accent);font-weight:700;font-size:14px}
+#end{height:80px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top"><h1>경제 속보</h1><button id="reload">새로고침</button></div>
+  <nav id="tabs"></nav>
+</header>
+<div id="pull"></div>
+<div id="status" role="status"></div>
+<main id="feed"></main>
+<div id="end"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let items = [], source = '전체', shown = 0, busy = false, last = 0;
+
+const el = (tag, props = {}, ...kids) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids);
+  return node;
+};
+const ago = t => {
+  if (!t) return '';
+  const m = Math.max(0, Math.floor((Date.now() - t) / 60000));
+  return m < 1 ? '방금' : m < 60 ? m + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : Math.floor(m / 1440) + '일 전';
+};
+const list = () => items.filter(n => source === '전체' || n.source === source);
+
+function card(n) {
+  const link = { href: n.link, target: '_blank', rel: 'noopener noreferrer' };
+  const a = el('article', {}, el('div', { className: 'meta' }, el('b', { textContent: n.source }), el('time', { textContent: ago(n.time) })));
+  if (n.image) a.append(el('img', { src: n.image, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer', onerror() { this.remove(); } }));
+  a.append(el('a', link, el('h2', { textContent: n.title })));
+  if (n.summary) a.append(el('p', { textContent: n.summary }));
+  a.append(el('a', { ...link, className: 'more', textContent: '기사 원문 보기' }));
+  return a;
+}
+function more() {
+  const next = list().slice(shown, shown + 10);
+  $('feed').append(...next.map(card));
+  shown += next.length;
+}
+function render() {
+  $('feed').replaceChildren();
+  shown = 0;
+  more();
+  $('tabs').replaceChildren(...['전체', '연합뉴스', '한국경제', '매일경제'].map(s => {
+    const b = el('button', { textContent: s, onclick() { source = s; render(); scrollTo(0, 0); } });
+    b.setAttribute('aria-pressed', s === source);
+    return b;
+  }));
+}
+async function load() {
+  if (busy) return;
+  busy = true;
+  $('status').textContent = '뉴스를 불러오는 중…';
+  try {
+    const r = await fetch('/api/news', { cache: 'no-store' });
+    if (!r.ok) throw new Error();
+    const data = await r.json();
+    items = data.items;
+    last = Date.now();
+    render();
+    $('status').textContent = data.failed.length ? data.failed.join(', ') + ' 뉴스를 가져오지 못했어요.' : new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + ' 업데이트';
+  } catch {
+    $('status').textContent = '뉴스를 불러오지 못했어요. 새로고침을 눌러 다시 시도해 주세요.';
+  }
+  busy = false;
+}
+
+let startY = null, dist = 0;
+addEventListener('touchstart', e => { startY = scrollY <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; dist = 0; }, { passive: true });
+addEventListener('touchmove', e => {
+  if (startY === null) return;
+  dist = e.touches[0].clientY - startY;
+  if (dist > 0 && scrollY <= 0) {
+    e.preventDefault();
+    $('pull').style.height = Math.min(dist / 2, 70) + 'px';
+    $('pull').textContent = dist > 120 ? '놓으면 새로고침' : '당겨서 새로고침';
+  }
+}, { passive: false });
+const release = e => {
+  if (startY !== null && e.type === 'touchend' && dist > 120 && scrollY <= 0) load();
+  startY = null;
+  $('pull').style.height = 0;
+};
+addEventListener('touchend', release);
+addEventListener('touchcancel', release);
+new IntersectionObserver(([e]) => e.isIntersecting && items.length && more(), { rootMargin: '600px' }).observe($('end'));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 180000) load(); });
+$('reload').onclick = () => { scrollTo(0, 0); load(); };
+load();
+</script>
+</body>
+</html>
