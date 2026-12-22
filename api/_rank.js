@@ -9,11 +9,12 @@ const words = t => new Set((t.toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) ?? [])
 
 // 중요도: 여러 언론사 보도(+2), 주요 주제(+1), arvoel 조회(+2)
 // 긴급도: 속보·급변 표현(+3), 발행 1시간/3시간/6시간 이내(+3/+2/+1)
-// 별점은 각각 상대평가: 상위 30%는 5개, 다음 35%는 4개, 나머지는 3개
-function grade(list, score, field) {
+// 별점은 상대평가. [별 개수, 누적 비율]
+const IMPORTANCE = [[5, 0.3], [4, 0.65], [3, 1]];                            // 최소 3개, 5개 30%
+const URGENCY = [[5, 0.1], [4, 0.3], [3, 0.7], [2, 0.9], [1, 1]];            // 평균 3개, 5개 10%
+function grade(list, score, field, scale) {
   const order = [...list].sort((a, b) => score(b) - score(a) || b.time - a.time);
-  const five = Math.round(order.length * 0.3), four = Math.round(order.length * 0.65);
-  order.forEach((n, i) => { n[field] = i < five ? 5 : i < four ? 4 : 3; });
+  order.forEach((n, i) => { n[field] = scale.find(([, upto]) => i < Math.round(order.length * upto))[0]; });
 }
 
 export function rank(items, views = {}) {
@@ -33,8 +34,8 @@ export function rank(items, views = {}) {
     return { ...n, id, weight, urgent, outlets: others.size + 1, views: v };
   });
 
-  grade(scored, n => n.weight, 'importance');
-  grade(scored, n => n.urgent, 'urgency');
+  grade(scored, n => n.weight, 'importance', IMPORTANCE);
+  grade(scored, n => n.urgent, 'urgency', URGENCY);
 
   // 최근 24시간 기사를 먼저, 그 안에서 두 별점의 합이 높은 순, 같으면 최신순
   const recent = n => Date.now() - n.time < 86400000;

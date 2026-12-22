@@ -97,22 +97,42 @@ try { if (location.search.includes('shared=1')) pinned = JSON.parse(sessionStora
 const showPin = () => pinned && source === '전체' && !$('q').value.trim();
 const words = () => $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
 const when = t => t ? new Date(t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) + ` (${ago(t)})` : '';
-const list = () => items.filter(n => {
-  if (showPin() && n.link === pinned.link) return false;
-  if (source !== '전체' && n.source !== source && n.region !== REGION[source]) return false;
-  const hay = (n.title + ' ' + n.summary + ' ' + n.source).toLowerCase();
-  return words().every(w => hay.includes(w));
-});
+let results = [], searching = '', timer;
+const list = () => {
+  const q = words();
+  const inTab = n => source === '전체' || n.source === source || n.region === REGION[source];
+  const local = items.filter(n => inTab(n) && !(showPin() && n.link === pinned.link) &&
+    q.every(w => (n.title + ' ' + n.summary + ' ' + n.source).toLowerCase().includes(w)));
+  if (!q.length) return local;
+  const titles = new Set(local.map(n => n.title));
+  return [...local, ...results.filter(n => inTab(n) && !titles.has(n.title))];
+};
 function found() {
-  const q = $('q').value.trim();
-  $('found').replaceChildren();
-  if (!q || !items.length) return;
-  $('found').append(
-    el('div', { textContent: `최신 뉴스 검색 결과 ${list().length}건` }),
-    el('a', { textContent: 'Google 뉴스에서 더 찾기', target: '_blank', rel: 'noopener noreferrer', href: 'https://news.google.com/search?hl=ko&gl=KR&ceid=KR:ko&q=' + encodeURIComponent(q) })
-  );
+  const count = list().length;
+  $('found').textContent = !$('q').value.trim() ? '' : searching || (count ? `검색 결과 ${count}건` : '검색 결과가 없어요. 다른 검색어를 입력해 보세요.');
 }
-
+// 입력을 잠시 멈추면 새 뉴스를 찾아 목록을 다시 그립니다.
+function search() {
+  clearTimeout(timer);
+  const q = $('q').value.trim();
+  results = [];
+  searching = q ? '새 뉴스를 찾는 중…' : '';
+  render();
+  scrollTo(0, 0);
+  if (!q) return;
+  timer = setTimeout(async () => {
+    let next = [], message = '';
+    try {
+      const r = await fetch('/api/search?q=' + encodeURIComponent(q));
+      if (!r.ok) throw new Error();
+      next = (await r.json()).items;
+    } catch { message = '새 검색에 실패해 불러온 뉴스만 보여드려요.'; }
+    if ($('q').value.trim() !== q) return;
+    results = next;
+    searching = message;
+    render();
+  }, 500);
+}
 function card(n) {
   const link = { href: n.link, rel: 'noreferrer' };
   const a = el('article', {}, el('div', { className: 'meta' }, el('b', { textContent: n.source }), el('time', { textContent: when(n.time), dateTime: n.time ? new Date(n.time).toISOString() : '' })));
@@ -238,7 +258,7 @@ const release = e => {
 };
 addEventListener('touchend', release);
 addEventListener('touchcancel', release);
-new IntersectionObserver(([e]) => e.isIntersecting && items.length && more(), { rootMargin: '600px' }).observe($('end'));
+new IntersectionObserver(([e]) => e.isIntersecting && (items.length || results.length) && more(), { rootMargin: '600px' }).observe($('end'));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && scrollY < 200 && Date.now() - last > 180000) load(); });
 // 아래로 내리면 상단 메뉴를 숨기고, 올리면 다시 보여줍니다.
 let lastY = 0;
@@ -248,7 +268,7 @@ addEventListener('scroll', () => {
   header.classList.toggle('hide', y > lastY && y > header.offsetHeight && document.activeElement !== $('q'));
   lastY = y;
 }, { passive: true });
-$('q').addEventListener('input', () => { render(); scrollTo(0, 0); });
+$('q').addEventListener('input', search);
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 $('reload').onclick = () => { scrollTo(0, 0); load(); };
 if (pinned) render();
