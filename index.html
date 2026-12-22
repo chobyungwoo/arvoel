@@ -103,7 +103,7 @@ function found() {
 }
 
 function card(n) {
-  const link = { href: n.link, target: '_blank', rel: 'noopener noreferrer' };
+  const link = { href: n.link, rel: 'noreferrer' };
   const a = el('article', {}, el('div', { className: 'meta' }, el('b', { textContent: n.source }), el('time', { textContent: when(n.time), dateTime: n.time ? new Date(n.time).toISOString() : '' })));
   const stars = (label, k) => el('span', { ariaLabel: `${label} 별 ${k}개 (5개 만점)`, role: 'img' },
     label + ' ', el('b', { textContent: '★'.repeat(k) }), el('i', { textContent: '★'.repeat(5 - k) }));
@@ -208,7 +208,7 @@ const release = e => {
 addEventListener('touchend', release);
 addEventListener('touchcancel', release);
 new IntersectionObserver(([e]) => e.isIntersecting && items.length && more(), { rootMargin: '600px' }).observe($('end'));
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 180000) load(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && scrollY < 200 && Date.now() - last > 180000) load(); });
 $('q').addEventListener('input', () => { render(); scrollTo(0, 0); });
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 $('reload').onclick = () => { scrollTo(0, 0); load(); };
