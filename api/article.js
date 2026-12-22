@@ -9,6 +9,8 @@ export default function handler(req, res) {
     return res.end();
   }
   const date = n.time ? new Date(n.time).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short' }) : '';
+  // 검증된 기사를 첫 화면에 넘깁니다. 저장이 안 되는 브라우저는 이 페이지에 머뭅니다.
+  const pin = JSON.stringify(JSON.stringify({ ...n, share: req.query.d })).replace(/</g, '\\u003c');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 's-maxage=86400');
   res.status(200).send(`<!doctype html>
@@ -34,5 +36,7 @@ a{display:block;margin-top:12px;padding:14px;border-radius:12px;text-align:cente
 <p>${esc(n.source)} ${esc(date)}</p>
 <a href="${esc(n.link)}" rel="noopener noreferrer">${esc(n.source)} 기사 원문 보기</a>
 <a href="/">최신 경제뉴스 더 보기</a>
-</main></body></html>`);
+</main>
+<script>try { sessionStorage.setItem('pin', ${pin}); location.replace('/?shared=1'); } catch {}</script>
+</body></html>`);
 }
