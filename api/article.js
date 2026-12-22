@@ -17,9 +17,9 @@ export default function handler(req, res) {
 <title>${esc(n.title)} | arvoel</title>
 <meta name="robots" content="noindex">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="arvoel 모두의 경제뉴스">
+<meta property="og:site_name" content="arvoel 모두의 경제뉴스 No. 1.">
 <meta property="og:title" content="${esc(n.title)}">
-<meta property="og:description" content="${esc(n.source)} | 모두의 경제뉴스 arvoel">
+<meta property="og:description" content="${esc(n.source)} | 모두의 경제뉴스 No. 1. arvoel">
 <meta property="og:image" content="https://www.arvoel.com/og.png">
 <style>
 body{margin:0;background:#faf8ff;color:#2a2140;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
@@ -29,7 +29,7 @@ h1{font-size:24px;line-height:1.45}
 p{color:#6f6788}
 a{display:block;margin-top:12px;padding:14px;border-radius:12px;text-align:center;text-decoration:none;font-weight:700;background:#eee8ff;color:#5c3fa8}
 </style></head><body><main>
-<header>arvoel · 모두의 경제뉴스</header>
+<header>arvoel · 모두의 경제뉴스 No. 1.</header>
 <h1>${esc(n.title)}</h1>
 <p>${esc(n.source)} ${esc(date)}</p>
 <a href="${esc(n.link)}" rel="noopener noreferrer">${esc(n.source)} 기사 원문 보기</a>
