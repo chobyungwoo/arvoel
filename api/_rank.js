@@ -7,10 +7,11 @@ const HOT = /속보|급등|급락|폭등|폭락|사상 ?최[고대저]|\b(breaki
 const words = t => new Set((t.toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) ?? [])
   .map(w => w.replace(/(?<=[가-힣]{2})(은|는|이|가|을|를|의|에|도|로)$/, '')));
 
-// 별 1개에서 시작: 여러 언론사 보도(+2), 주요 주제(+1), 급변 표현(+1), arvoel 조회(+2)
+// 점수: 여러 언론사 보도(+2), 주요 주제(+1), 급변 표현(+1), arvoel 조회(+2)
+// 별점은 상대평가: 상위 30%는 5개, 다음 35%는 4개, 나머지는 3개
 export function rank(items, views = {}) {
   const sets = items.map(n => words(n.title));
-  return items.map((n, i) => {
+  const scored = items.map((n, i) => {
     const others = new Set();
     items.forEach((m, j) => {
       if (m.source === n.source || Math.abs(m.time - n.time) > 86400000) return;
@@ -19,7 +20,15 @@ export function rank(items, views = {}) {
       if (same >= 3 && same / Math.min(sets[i].size, sets[j].size) >= 0.35) others.add(m.source);
     });
     const id = idOf(n.link), v = views[id] ?? 0;
-    const score = 1 + Math.min(others.size, 2) + KEY.test(n.title) + HOT.test(n.title) + (v >= 20 ? 2 : v >= 5 ? 1 : 0);
-    return { ...n, id, stars: Math.min(score, 5), outlets: others.size + 1, views: v };
+    const score = Math.min(others.size, 2) + KEY.test(n.title) + HOT.test(n.title) + (v >= 20 ? 2 : v >= 5 ? 1 : 0);
+    return { ...n, id, score, outlets: others.size + 1, views: v };
   });
+
+  const order = [...scored].sort((a, b) => b.score - a.score || b.time - a.time);
+  const five = Math.round(order.length * 0.3), four = Math.round(order.length * 0.65);
+  order.forEach((n, i) => { n.stars = i < five ? 5 : i < four ? 4 : 3; });
+
+  // 최근 24시간 기사를 먼저, 그 안에서 별점 높은 순, 같으면 최신순
+  const recent = n => Date.now() - n.time < 86400000;
+  return order.sort((a, b) => recent(b) - recent(a) || b.stars - a.stars || b.time - a.time);
 }
