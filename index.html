@@ -48,6 +48,8 @@ a{color:inherit;text-decoration:none}
 .stars span:nth-child(2) b{color:#e5484d}
 .stars i{font-style:normal;color:var(--line)}
 #visitBtn{font-size:12px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+header{transition:transform .25s}
+header.hide{transform:translateY(-100%)}
 #end{height:80px}
 </style>
 </head>
@@ -230,6 +232,14 @@ addEventListener('touchend', release);
 addEventListener('touchcancel', release);
 new IntersectionObserver(([e]) => e.isIntersecting && items.length && more(), { rootMargin: '600px' }).observe($('end'));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && scrollY < 200 && Date.now() - last > 180000) load(); });
+// 아래로 내리면 상단 메뉴를 숨기고, 올리면 다시 보여줍니다.
+let lastY = 0;
+addEventListener('scroll', () => {
+  const y = Math.max(0, scrollY), header = document.querySelector('header');
+  if (Math.abs(y - lastY) < 8) return;
+  header.classList.toggle('hide', y > lastY && y > header.offsetHeight && document.activeElement !== $('q'));
+  lastY = y;
+}, { passive: true });
 $('q').addEventListener('input', () => { render(); scrollTo(0, 0); });
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 $('reload').onclick = () => { scrollTo(0, 0); load(); };
