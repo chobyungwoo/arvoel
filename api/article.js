@@ -55,7 +55,7 @@ export default async function handler(req, res) {
 <meta property="og:site_name" content="Arvoel">
 <meta property="og:title" content="${esc(n.title)}">
 <meta property="og:description" content="${esc(n.source)} | Arvoel 경제뉴스">
-<meta property="og:image" content="${esc(image || 'https://www.arvoel.com/og.png')}">
+<meta property="og:image" content="${esc(image || 'https://www.arvoel.com/og-v3.png')}">
 <style>
 body{margin:0;background:#faf8ff;color:#2a2140;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 main{max-width:520px;margin:auto;padding:24px 20px}
