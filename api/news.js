@@ -1,7 +1,17 @@
+const google = (site, us) => `https://news.google.com/rss/search?q=when:24h+site:${site}&` +
+  (us ? 'hl=en-US&gl=US&ceid=US:en' : 'hl=ko&gl=KR&ceid=KR:ko');
+
+// [이름, 지역, 주소 후보(앞에서부터 시도)]
 const FEEDS = [
-  ['연합뉴스', 'https://www.yna.co.kr/rss/economy.xml'],
-  ['한국경제', 'https://www.hankyung.com/feed/economy'],
-  ['매일경제', 'https://www.mk.co.kr/rss/30100041/'],
+  ['연합뉴스', 'kr', ['https://www.yna.co.kr/rss/economy.xml']],
+  ['한국경제', 'kr', ['https://www.hankyung.com/feed/economy', 'https://www.hankyung.com/feed/all-news', google('hankyung.com')]],
+  ['매일경제', 'kr', ['https://www.mk.co.kr/rss/30100041/', 'https://www.mk.co.kr/rss/30000001/', google('mk.co.kr')]],
+  ['JTBC', 'kr', ['https://fs.jtbc.co.kr/RSS/economy.xml', google('news.jtbc.co.kr')]],
+  ['SBS', 'kr', ['https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=02&plink=RSSREADER', google('news.sbs.co.kr')]],
+  ['조선일보', 'kr', ['https://www.chosun.com/arc/outboundfeeds/rss/category/economy/?outputType=xml', google('chosun.com/economy')]],
+  ['CNN', 'us', [google('cnn.com/business', true)]],
+  ['CNBC', 'us', ['https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114']],
+  ['MarketWatch', 'us', ['https://feeds.content.dowjones.io/public/rss/mw_topstories', google('marketwatch.com', true)]],
 ];
 
 const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', middot: '·', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”' };
@@ -21,6 +31,7 @@ export function parse(xml, source) {
     const image = item.match(/<(?:media:content|media:thumbnail|enclosure)[^>]*?url=["']([^"']+)/)?.[1]
       ?? decode(body).match(/<img[^>]*?src=["']([^"']+)/)?.[1] ?? '';
     let date = raw(item, 'pubDate') || raw(item, 'dc:date');
+    date = date.replace(/^(\d{4})\.(\d\d)\.(\d\d)/, '$1-$2-$3');
     if (/^\d{4}-\d\d-\d\d[ T][\d:]+$/.test(date)) date = date.replace(' ', 'T') + '+09:00';
     return {
       source,
@@ -33,19 +44,43 @@ export function parse(xml, source) {
   }).filter(n => n.title && /^https?:\/\//.test(n.link));
 }
 
+const HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36',
+  Accept: 'application/rss+xml, application/xml;q=0.9, */*;q=0.8',
+  'Accept-Language': 'ko-KR,ko;q=0.9,en;q=0.8',
+};
+
+async function load([source, region, urls]) {
+  const errors = [];
+  for (const url of urls) {
+    try {
+      const r = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(2800) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      let items = parse(await r.text(), source);
+      if (url.startsWith('https://news.google.com/')) {
+        items = items.map(n => ({ ...n, title: n.title.replace(/ - [^-]+$/, ''), summary: '' }));
+      }
+      if (!items.length) throw new Error('기사 없음');
+      return items.sort((a, b) => b.time - a.time).slice(0, 30).map(n => ({ ...n, region }));
+    } catch (e) {
+      errors.push(new URL(url).hostname + ': ' + e.message);
+    }
+  }
+  throw new Error(errors.join(' / '));
+}
+
 export default async function handler(req, res) {
-  const results = await Promise.allSettled(FEEDS.map(async ([source, url]) => {
-    const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(7000) });
-    if (!r.ok) throw new Error(r.status);
-    const items = parse(await r.text(), source);
-    if (!items.length) throw new Error('empty');
-    return items;
-  }));
-  const failed = FEEDS.filter((_, i) => results[i].status === 'rejected').map(f => f[0]);
+  const results = await Promise.allSettled(FEEDS.map(load));
+  const failed = [], errors = {};
+  results.forEach((r, i) => {
+    if (r.status === 'rejected') {
+      failed.push(FEEDS[i][0]);
+      errors[FEEDS[i][0]] = r.reason.message;
+    }
+  });
   const all = results.flatMap(r => r.value ?? []);
-  const items = [...new Map(all.map(n => [n.link, n])).values()]
-    .sort((a, b) => b.time - a.time).slice(0, 120);
+  const items = [...new Map(all.map(n => [n.link, n])).values()].sort((a, b) => b.time - a.time);
 
   res.setHeader('Cache-Control', items.length ? 's-maxage=60, stale-while-revalidate=30' : 'no-store');
-  res.status(items.length ? 200 : 502).json({ items, failed });
+  res.status(items.length ? 200 : 502).json({ items, failed, errors });
 }
