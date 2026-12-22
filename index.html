@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>경제 속보</title>
+<meta name="description" content="최신 경제 뉴스를 모바일에서 빠르게 확인하세요.">
+<meta property="og:title" content="경제 속보">
+<meta property="og:description" content="최신 경제 뉴스를 모바일에서 빠르게 확인하세요.">
+<meta property="og:url" content="https://www.arvoel.com">
 <style>
 :root{color-scheme:light dark;--bg:#fff;--ink:#16202a;--sub:#667482;--line:#e3e8ed;--accent:#0b6e69}
 @media(prefers-color-scheme:dark){:root{--bg:#10161c;--ink:#eef2f5;--sub:#93a1ae;--line:#26313b;--accent:#55c7bd}}
@@ -27,6 +31,7 @@ h2{font-size:21px;line-height:1.4;letter-spacing:-.02em;padding:0 16px}
 p{padding:8px 16px 0;line-height:1.65;color:var(--sub);font-size:15px}
 a{color:inherit;text-decoration:none}
 .more{display:inline-block;padding:12px 16px 0;color:var(--accent);font-weight:700;font-size:14px}
+.share{float:right;margin:4px 6px 0 0;font-size:14px}
 #end{height:80px}
 </style>
 </head>
@@ -64,7 +69,20 @@ function card(n) {
   a.append(el('a', link, el('h2', { textContent: n.title })));
   if (n.summary) a.append(el('p', { textContent: n.summary }));
   a.append(el('a', { ...link, className: 'more', textContent: '기사 원문 보기' }));
+  a.append(el('button', { className: 'share', textContent: '공유', onclick() { share(n, this); } }));
   return a;
+}
+async function share(n, button) {
+  const data = { title: n.title, text: n.title + ' (경제 속보 arvoel.com)', url: n.link };
+  try {
+    if (navigator.share) await navigator.share(data);
+    else {
+      await navigator.clipboard.writeText(data.text + '\n' + data.url);
+      button.textContent = '링크 복사됨';
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') button.textContent = '공유하지 못했어요';
+  }
 }
 function more() {
   const next = list().slice(shown, shown + 10);
