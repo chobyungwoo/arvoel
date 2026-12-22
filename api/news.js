@@ -29,6 +29,13 @@ const FEEDS = [
   ['MarketWatch', 'us', ['https://feeds.content.dowjones.io/public/rss/mw_topstories', google('marketwatch.com', true)]],
 ];
 
+// 경제 외 분야: 연합뉴스 RSS, 실패하면 Google 뉴스
+const search = word => `https://news.google.com/rss/search?q=${encodeURIComponent(word + ' when:24h')}&hl=ko&gl=KR&ceid=KR:ko`;
+for (const [category, file, word] of [['정치', 'politics', '정치'], ['사회', 'society', '사회'], ['국제', 'international', '국제'], ['연예', 'entertainment', '연예'], ['스포츠', 'sports', '스포츠']]) {
+  FEEDS.push(['연합뉴스', 'kr', [`https://www.yna.co.kr/rss/${file}.xml`, search(word)], category]);
+}
+FEEDS.push(['IT 뉴스', 'kr', ['https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ko&gl=KR&ceid=KR:ko', search('IT 기술')], 'IT']);
+
 const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', middot: '·', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”' };
 const decode = s => s.replace(/&(#x?[0-9a-f]+|\w+);/gi, (m, e) => {
   if (e[0] !== '#') return NAMED[e] ?? m;
@@ -65,7 +72,7 @@ const HEADERS = {
   'Accept-Language': 'ko-KR,ko;q=0.9,en;q=0.8',
 };
 
-async function load([source, region, urls]) {
+async function load([source, region, urls, category = '경제']) {
   const errors = [];
   for (const url of urls) {
     try {
@@ -73,10 +80,13 @@ async function load([source, region, urls]) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       let items = parse(await r.text(), source);
       if (url.startsWith('https://news.google.com/')) {
-        items = items.map(n => ({ ...n, title: n.title.replace(/ - [^-]+$/, ''), summary: '' }));
+        items = items.map(n => {
+          const [, title, publisher] = n.title.match(/^(.*) - ([^-]+)$/) ?? [null, n.title, source];
+          return { ...n, title, source: category === '경제' ? source : publisher, summary: '' };
+        });
       }
       if (!items.length) throw new Error('기사 없음');
-      return items.sort((a, b) => b.time - a.time).slice(0, 30).map(n => ({ ...n, region }));
+      return items.sort((a, b) => b.time - a.time).slice(0, category === '경제' ? 30 : 20).map(n => ({ ...n, region, category }));
     } catch (e) {
       errors.push(new URL(url).hostname + ': ' + e.message);
     }
@@ -89,8 +99,9 @@ export default async function handler(req, res) {
   const failed = [], errors = {};
   results.forEach((r, i) => {
     if (r.status === 'rejected') {
-      failed.push(FEEDS[i][0]);
-      errors[FEEDS[i][0]] = r.reason.message;
+      const name = FEEDS[i][0] + (FEEDS[i][3] ? ` ${FEEDS[i][3]}` : '');
+      failed.push(name);
+      errors[name] = r.reason.message;
     }
   });
   const all = results.flatMap(r => r.value ?? []);

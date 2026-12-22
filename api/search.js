@@ -1,6 +1,7 @@
 import { parse } from './news.js';
 import { pack } from './_share.js';
 import { rank } from './_rank.js';
+import { categorize } from './_category.js';
 
 async function search(q, region) {
   const locale = region === 'us' ? 'hl=en-US&gl=US&ceid=US:en' : 'hl=ko&gl=KR&ceid=KR:ko';
@@ -8,7 +9,7 @@ async function search(q, region) {
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return parse(await r.text(), 'Google 뉴스').slice(0, 60).map(n => {
     const [, title, source] = n.title.match(/^(.*) - ([^-]+)$/) ?? [null, n.title, n.source];
-    return { ...n, title, source, region, summary: '' };
+    return { ...n, title, source, region, summary: '', category: categorize(title) };
   });
 }
 

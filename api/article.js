@@ -55,7 +55,7 @@ export default async function handler(req, res) {
 <meta property="og:site_name" content="Arvoel">
 <meta property="og:title" content="${esc(n.title)}">
 <meta property="og:description" content="${esc(n.source)} | Arvoel 경제뉴스">
-<meta property="og:image" content="${esc(image || 'https://www.arvoel.com/og-v3.png')}">
+<meta property="og:image" content="${esc(image || 'https://www.arvoel.com/og-v4.png')}">
 <style>
 body{margin:0;background:#faf8ff;color:#2a2140;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 main{max-width:520px;margin:auto;padding:24px 20px}
@@ -64,7 +64,7 @@ h1{font-size:24px;line-height:1.45}
 p{color:#6f6788}
 a{display:block;margin-top:12px;padding:14px;border-radius:12px;text-align:center;text-decoration:none;font-weight:700;background:#eee8ff;color:#5c3fa8}
 </style></head><body><main>
-<header>Arvoel · Analysis and Research, Voice Of Economic Lens</header>
+<header>Arvoel · all real voices of every life</header>
 <h1>${esc(n.title)}</h1>
 <p>${esc(n.source)} ${esc(date)}</p>
 <a href="${esc(n.link)}" rel="noopener noreferrer">${esc(n.source)} 기사 원문 보기</a>
