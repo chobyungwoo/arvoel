@@ -38,6 +38,9 @@ p{padding:8px 16px 0;line-height:1.65;color:var(--sub);font-size:15px}
 a{color:inherit;text-decoration:none}
 .more{display:inline-block;padding:12px 16px 0;color:var(--accent);font-weight:700;font-size:14px}
 .share{float:right;margin:4px 6px 0 0;font-size:14px}
+#q{width:100%;margin-top:10px;padding:10px 14px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+#found{text-align:center;padding:24px 16px;color:var(--sub);font-size:14px}
+#found a{color:var(--accent);font-weight:700}
 #end{height:80px}
 </style>
 </head>
@@ -45,11 +48,13 @@ a{color:inherit;text-decoration:none}
 <div class="wrap">
 <header>
   <div class="top"><h1><img width="38" height="38" alt="" src="/favicon.svg"><span>arvoel<small>모두의 경제뉴스 No. 1.</small></span></h1><div class="side"><span id="stats" hidden>방문 <b id="visits"></b><br>공유 <b id="shares"></b></span><button id="reload" aria-label="새로고침" title="새로고침"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 4v7h-7"/></svg></button></div></div>
+  <input id="q" type="search" placeholder="뉴스 검색 (예: 삼성전자, 금리)" aria-label="뉴스 검색" enterkeyhint="search" autocomplete="off">
   <nav id="tabs"></nav>
 </header>
 <div id="pull"></div>
 <div id="status" role="status"></div>
 <main id="feed"></main>
+<div id="found"></div>
 <div id="end"></div>
 </div>
 <script>
@@ -68,7 +73,22 @@ const ago = t => {
 };
 const TABS = ['전체', '국내', '미국', '연합뉴스', '한국경제', '매일경제', 'JTBC', 'SBS', '조선일보', 'CNN', 'CNBC', 'MarketWatch'];
 const REGION = { 국내: 'kr', 미국: 'us' };
-const list = () => items.filter(n => source === '전체' || n.source === source || n.region === REGION[source]);
+// 띄어 쓴 단어가 모두 들어 있는 기사를 찾습니다.
+const words = () => $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+const list = () => items.filter(n => {
+  if (source !== '전체' && n.source !== source && n.region !== REGION[source]) return false;
+  const hay = (n.title + ' ' + n.summary + ' ' + n.source).toLowerCase();
+  return words().every(w => hay.includes(w));
+});
+function found() {
+  const q = $('q').value.trim();
+  $('found').replaceChildren();
+  if (!q || !items.length) return;
+  $('found').append(
+    el('div', { textContent: `최신 뉴스 검색 결과 ${list().length}건` }),
+    el('a', { textContent: 'Google 뉴스에서 더 찾기', target: '_blank', rel: 'noopener noreferrer', href: 'https://news.google.com/search?hl=ko&gl=KR&ceid=KR:ko&q=' + encodeURIComponent(q) })
+  );
+}
 
 function card(n) {
   const link = { href: n.link, target: '_blank', rel: 'noopener noreferrer' };
@@ -126,6 +146,7 @@ function render() {
   $('feed').replaceChildren();
   shown = 0;
   more();
+  found();
   $('tabs').replaceChildren(...TABS.map(s => {
     const b = el('button', { textContent: s, onclick() { source = s; render(); scrollTo(0, 0); } });
     b.setAttribute('aria-pressed', s === source);
@@ -171,6 +192,8 @@ addEventListener('touchend', release);
 addEventListener('touchcancel', release);
 new IntersectionObserver(([e]) => e.isIntersecting && items.length && more(), { rootMargin: '600px' }).observe($('end'));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - last > 180000) load(); });
+$('q').addEventListener('input', () => { render(); scrollTo(0, 0); });
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 $('reload').onclick = () => { scrollTo(0, 0); load(); };
 load();
 visit();
