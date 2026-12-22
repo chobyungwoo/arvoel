@@ -1,4 +1,19 @@
 import { unpack } from './_share.js';
+import { idOf } from './_rank.js';
+import { redis } from './stats.js';
+
+// 짧은 주소는 저장소에서 찾습니다. 공유 직후라 저장 전이면 한 번 더 기다립니다.
+async function lookup(id) {
+  if (!/^[0-9a-f]{16}$/.test(id)) return '';
+  try {
+    for (let i = 0; i < 2; i++) {
+      const token = await redis(['GET', 'arvoel:a:' + id]);
+      if (token) return token;
+      if (!i) await new Promise(done => setTimeout(done, 1000));
+    }
+  } catch {}
+  return '';
+}
 
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -6,7 +21,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 async function photo(link) {
   try {
     if (new URL(link).hostname === 'news.google.com') return '';
-    const r = await fetch(link, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; arvoel/1.0)' }, signal: AbortSignal.timeout(3000) });
+    const r = await fetch(link, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; arvoel/1.0)' }, signal: AbortSignal.timeout(2000) });
     if (!r.ok) return '';
     const tag = (await r.text()).match(/<meta[^>]*(?:property|name)=["']og:image["'][^>]*>/i)?.[0] ?? '';
     const url = tag.match(/content=["']([^"']+)/i)?.[1].replace(/&amp;/g, '&') ?? '';
@@ -15,15 +30,20 @@ async function photo(link) {
 }
 
 export default async function handler(req, res) {
-  const n = unpack(req.query.d);
+  const token = req.query.d || await lookup(String(req.query.id ?? ''));
+  const n = unpack(token);
   if (!n) {
-    res.writeHead(302, { Location: '/' });
-    return res.end();
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.status(404).send('<meta charset="utf-8"><p>공유된 기사를 찾을 수 없어요.</p><a href="/">Arvoel 홈으로</a>');
   }
   const date = n.time ? new Date(n.time).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short' }) : '';
   const image = await photo(n.link);
-  // 검증된 기사를 첫 화면에 넘깁니다. 저장이 안 되는 브라우저는 이 페이지에 머뭅니다.
-  const pin = JSON.stringify(JSON.stringify({ ...n, image, share: req.query.d })).replace(/</g, '\\u003c');
+  if (req.query.json) {
+    res.setHeader('Cache-Control', 's-maxage=3600');
+    return res.status(200).json({ ...n, image, share: token, id: idOf(n.link) });
+  }
+  const param = req.query.d ? 'd=' + encodeURIComponent(token) : 'id=' + req.query.id;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 's-maxage=86400');
   res.status(200).send(`<!doctype html>
@@ -50,6 +70,6 @@ a{display:block;margin-top:12px;padding:14px;border-radius:12px;text-align:cente
 <a href="${esc(n.link)}" rel="noopener noreferrer">${esc(n.source)} 기사 원문 보기</a>
 <a href="/">최신 경제뉴스 더 보기</a>
 </main>
-<script>try { sessionStorage.setItem('pin', ${pin}); location.replace('/?shared=1'); } catch {}</script>
+<script>location.replace('/?${param}');</script>
 </body></html>`);
 }

@@ -57,13 +57,14 @@ article{background:rgba(255,255,255,.8)}
 h1,.slogan{font-family:"Playfair Display",Georgia,"Times New Roman",serif}
 h1{font-size:28px;font-weight:800;color:#3b2875}
 .slogan{margin-top:4px;font-size:12px;font-weight:600;color:var(--sub);opacity:.7}
+h1 a{display:flex;align-items:center;gap:9px}
 #end{height:80px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <div class="top"><h1><img width="38" height="38" alt="" src="/favicon.svg">Arvoel</h1><div class="side"><button id="visitBtn" aria-expanded="false" aria-controls="stats">visit</button><span id="stats" hidden>방문 <b id="visits"></b><br>공유 <b id="shares"></b></span><button id="reload" aria-label="새로고침" title="새로고침"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 4v7h-7"/></svg></button></div></div>
+  <div class="top"><h1><a href="/" aria-label="Arvoel 홈"><img width="38" height="38" alt="" src="/favicon.svg">Arvoel</a></h1><div class="side"><button id="visitBtn" aria-expanded="false" aria-controls="stats">visit</button><span id="stats" hidden>방문 <b id="visits"></b><br>공유 <b id="shares"></b></span><button id="reload" aria-label="새로고침" title="새로고침"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 4v7h-7"/></svg></button></div></div>
   <div class="slogan">Analysis and Research, Voice Of Economic Lens</div>
   <input id="q" type="search" placeholder="뉴스 검색 (예: 삼성전자, 금리)" aria-label="뉴스 검색" enterkeyhint="search" autocomplete="off">
   <nav id="tabs"></nav>
@@ -93,7 +94,21 @@ const TABS = ['전체', '국내', '미국', '연합뉴스', '한국경제', '매
 const REGION = { 국내: 'kr', 미국: 'us' };
 // 띄어 쓴 단어가 모두 들어 있는 기사를 찾습니다.
 let pinned = null;
-try { if (location.search.includes('shared=1')) pinned = JSON.parse(sessionStorage.getItem('pin')); } catch {}
+// 공유 링크로 들어온 경우, 주소에 있는 기사를 먼저 불러와 맨 위에 고정합니다.
+const params = new URLSearchParams(location.search);
+const sharedKey = ['id', 'd'].find(k => params.has(k));
+let sharedError = false, canShorten = false;
+async function loadShared() {
+  if (!sharedKey) return;
+  history.scrollRestoration = 'manual';
+  scrollTo(0, 0);
+  try {
+    const r = await fetch(`/api/article?json=1&${sharedKey}=${encodeURIComponent(params.get(sharedKey))}`);
+    if (!r.ok) throw new Error();
+    pinned = await r.json();
+    render();
+  } catch { sharedError = true; }
+}
 const showPin = () => pinned && source === '전체' && !$('q').value.trim();
 const words = () => $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
 const when = t => t ? new Date(t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) + ` (${ago(t)})` : '';
@@ -152,6 +167,7 @@ async function stats(type) {
     const r = await fetch('/api/stats' + (type ? '?type=' + type : ''), { method: type ? 'POST' : 'GET', keepalive: true });
     if (!r.ok) return false;
     const d = await r.json();
+    canShorten = true;
     if (!$('visits')) $('stats').innerHTML = '방문 <b id="visits"></b><br>공유 <b id="shares"></b>';
     $('visits').textContent = d.visits.toLocaleString('ko-KR');
     $('shares').textContent = d.shares.toLocaleString('ko-KR');
@@ -188,7 +204,9 @@ function remember() {
 }
 async function share(n, button) {
   if (!n.share) { button.textContent = '공유를 준비 중이에요'; return; }
-  const data = { title: n.title, url: location.origin + '/news?d=' + n.share };
+  const url = location.origin + (canShorten && n.id ? '/news?id=' + n.id : '/news?d=' + n.share);
+  if (canShorten && n.id) fetch('/api/save?d=' + n.share, { method: 'POST', keepalive: true }).catch(() => {});
+  const data = { title: n.title, text: n.title, url };
   try {
     if (navigator.share) {
       await navigator.share(data);
@@ -211,7 +229,11 @@ function render() {
   const x = $('tabs').scrollLeft;
   $('feed').replaceChildren();
   shown = 0;
-  if (showPin()) $('feed').append(card(items.find(n => n.link === pinned.link) || pinned));
+  if (showPin()) {
+    const first = card({ ...pinned, ...items.find(n => n.link === pinned.link), image: pinned.image });
+    first.prepend(el('div', { className: 'meta', textContent: '공유받은 기사' }));
+    $('feed').append(first);
+  }
   more();
   found();
   $('tabs').replaceChildren(...TABS.map(s => {
@@ -271,8 +293,9 @@ addEventListener('scroll', () => {
 $('q').addEventListener('input', search);
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 $('reload').onclick = () => { scrollTo(0, 0); load(); };
-if (pinned) render();
-load();
+loadShared().then(load).then(() => {
+  if (sharedError) $('status').textContent = '공유된 기사를 불러오지 못했어요. 아래는 최신 뉴스예요.';
+});
 visit();
 </script>
 </body>
