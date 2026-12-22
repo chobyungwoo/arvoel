@@ -41,9 +41,10 @@ a{color:inherit;text-decoration:none}
 #q{width:100%;margin-top:10px;padding:10px 14px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 #found{text-align:center;padding:24px 16px;color:var(--sub);font-size:14px}
 #found a{color:var(--accent);font-weight:700}
-.stars{padding:0 16px 8px;color:#f0a800;letter-spacing:1px}
+.stars{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 16px 10px;font-size:13px;color:var(--sub)}
+.stars b{font-weight:400;color:#f0a800}
+.stars span:nth-child(2) b{color:#e5484d}
 .stars i{font-style:normal;color:var(--line)}
-.stars small{margin-left:8px;letter-spacing:0;color:var(--sub)}
 #end{height:80px}
 </style>
 </head>
@@ -78,6 +79,7 @@ const TABS = ['전체', '국내', '미국', '연합뉴스', '한국경제', '매
 const REGION = { 국내: 'kr', 미국: 'us' };
 // 띄어 쓴 단어가 모두 들어 있는 기사를 찾습니다.
 const words = () => $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+const when = t => t ? new Date(t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) + ` (${ago(t)})` : '';
 const list = () => items.filter(n => {
   if (source !== '전체' && n.source !== source && n.region !== REGION[source]) return false;
   const hay = (n.title + ' ' + n.summary + ' ' + n.source).toLowerCase();
@@ -95,11 +97,11 @@ function found() {
 
 function card(n) {
   const link = { href: n.link, target: '_blank', rel: 'noopener noreferrer' };
-  const a = el('article', {}, el('div', { className: 'meta' }, el('b', { textContent: n.source }), el('time', { textContent: ago(n.time) })));
-  const why = `중요도 별 ${n.stars}개 (5개 만점)`;
-  a.append(el('div', { className: 'stars', title: why, ariaLabel: why, role: 'img' },
-    '★'.repeat(n.stars), el('i', { textContent: '★'.repeat(5 - n.stars) }),
-    el('small', { textContent: [n.outlets > 1 ? `${n.outlets}개 언론사 보도` : '', n.views ? `조회 ${n.views}` : ''].filter(Boolean).join(', ') })));
+  const a = el('article', {}, el('div', { className: 'meta' }, el('b', { textContent: n.source }), el('time', { textContent: when(n.time), dateTime: n.time ? new Date(n.time).toISOString() : '' })));
+  const stars = (label, k) => el('span', { ariaLabel: `${label} 별 ${k}개 (5개 만점)`, role: 'img' },
+    label + ' ', el('b', { textContent: '★'.repeat(k) }), el('i', { textContent: '★'.repeat(5 - k) }));
+  const note = [n.outlets > 1 ? `${n.outlets}개 언론사 보도` : '', n.views ? `조회 ${n.views}` : ''].filter(Boolean).join(', ');
+  a.append(el('div', { className: 'stars' }, stars('중요도', n.importance), stars('긴급도', n.urgency), el('small', { textContent: note })));
   if (n.image) a.append(el('img', { src: n.image, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer', onerror() { this.remove(); } }));
   a.append(el('a', { ...link, onclick() { stats('view&id=' + n.id); } }, el('h2', { textContent: n.title })));
   if (n.summary) a.append(el('p', { textContent: n.summary }));
