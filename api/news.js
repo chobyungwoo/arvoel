@@ -1,3 +1,5 @@
+import { pack } from './_share.js';
+
 const google = (site, us) => `https://news.google.com/rss/search?q=when:24h+site:${site}&` +
   (us ? 'hl=en-US&gl=US&ceid=US:en' : 'hl=ko&gl=KR&ceid=KR:ko');
 
@@ -79,7 +81,8 @@ export default async function handler(req, res) {
     }
   });
   const all = results.flatMap(r => r.value ?? []);
-  const items = [...new Map(all.map(n => [n.link, n])).values()].sort((a, b) => b.time - a.time);
+  const items = [...new Map(all.map(n => [n.link, n])).values()].sort((a, b) => b.time - a.time)
+    .map(n => ({ ...n, share: pack(n) }));
 
   res.setHeader('Cache-Control', items.length ? 's-maxage=60, stale-while-revalidate=30' : 'no-store');
   res.status(items.length ? 200 : 502).json({ items, failed, errors });
