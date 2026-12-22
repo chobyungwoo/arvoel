@@ -6,10 +6,10 @@
 <title>arvoel | 모두의 경제뉴스</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="모두의 경제뉴스 No. 1. arvoel">
+<meta name="description" content="모두의 경제뉴스 portal arvoel">
 <meta property="og:title" content="arvoel | 모두의 경제뉴스">
 <meta property="og:image" content="https://www.arvoel.com/og.png">
-<meta property="og:description" content="모두의 경제뉴스 No. 1. arvoel">
+<meta property="og:description" content="모두의 경제뉴스 portal arvoel">
 <meta property="og:url" content="https://www.arvoel.com">
 <style>
 :root{color-scheme:light;--bg:#faf8ff;--card:#fff;--ink:#241c38;--sub:#6b6282;--line:#eee9fb;--accent:#7a5bc7;--head:#eee8ff}
@@ -41,13 +41,16 @@ a{color:inherit;text-decoration:none}
 #q{width:100%;margin-top:10px;padding:10px 14px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 #found{text-align:center;padding:24px 16px;color:var(--sub);font-size:14px}
 #found a{color:var(--accent);font-weight:700}
+.stars{padding:0 16px 8px;color:#f0a800;letter-spacing:1px}
+.stars i{font-style:normal;color:var(--line)}
+.stars small{margin-left:8px;letter-spacing:0;color:var(--sub)}
 #end{height:80px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <div class="top"><h1><img width="38" height="38" alt="" src="/favicon.svg"><span>arvoel<small>모두의 경제뉴스 No. 1.</small></span></h1><div class="side"><span id="stats" hidden>방문 <b id="visits"></b><br>공유 <b id="shares"></b></span><button id="reload" aria-label="새로고침" title="새로고침"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 4v7h-7"/></svg></button></div></div>
+  <div class="top"><h1><img width="38" height="38" alt="" src="/favicon.svg"><span>arvoel<small>모두의 경제뉴스 portal</small></span></h1><div class="side"><span id="stats" hidden>방문 <b id="visits"></b><br>공유 <b id="shares"></b></span><button id="reload" aria-label="새로고침" title="새로고침"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 4v7h-7"/></svg></button></div></div>
   <input id="q" type="search" placeholder="뉴스 검색 (예: 삼성전자, 금리)" aria-label="뉴스 검색" enterkeyhint="search" autocomplete="off">
   <nav id="tabs"></nav>
 </header>
@@ -93,10 +96,14 @@ function found() {
 function card(n) {
   const link = { href: n.link, target: '_blank', rel: 'noopener noreferrer' };
   const a = el('article', {}, el('div', { className: 'meta' }, el('b', { textContent: n.source }), el('time', { textContent: ago(n.time) })));
+  const why = `중요도 별 ${n.stars}개 (5개 만점)`;
+  a.append(el('div', { className: 'stars', title: why, ariaLabel: why, role: 'img' },
+    '★'.repeat(n.stars), el('i', { textContent: '★'.repeat(5 - n.stars) }),
+    el('small', { textContent: [n.outlets > 1 ? `${n.outlets}개 언론사 보도` : '', n.views ? `조회 ${n.views}` : ''].filter(Boolean).join(', ') })));
   if (n.image) a.append(el('img', { src: n.image, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer', onerror() { this.remove(); } }));
-  a.append(el('a', link, el('h2', { textContent: n.title })));
+  a.append(el('a', { ...link, onclick() { stats('view&id=' + n.id); } }, el('h2', { textContent: n.title })));
   if (n.summary) a.append(el('p', { textContent: n.summary }));
-  a.append(el('a', { ...link, className: 'more', textContent: '기사 원문 보기' }));
+  a.append(el('a', { ...link, className: 'more', textContent: '기사 원문 보기', onclick() { stats('view&id=' + n.id); } }));
   a.append(el('button', { className: 'share', textContent: '공유', onclick() { share(n, this); } }));
   return a;
 }
