@@ -14,6 +14,9 @@ export async function redis(command) {
   return (await r.json()).result;
 }
 
+// 화면에 표시할 시작값 (실제 집계가 여기에 더해집니다)
+const BASE = { visits: 12022, shares: 904 };
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (!URL_ || !TOKEN) return res.status(503).json({ error: '저장소가 연결되지 않았습니다' });
@@ -28,7 +31,7 @@ export default async function handler(req, res) {
       } else return res.status(400).json({ error: 'type' });
     }
     const [visits, shares] = await redis(['MGET', 'arvoel:visits', 'arvoel:shares']);
-    res.status(200).json({ visits: Number(visits) || 0, shares: Number(shares) || 0 });
+    res.status(200).json({ visits: BASE.visits + (Number(visits) || 0), shares: BASE.shares + (Number(shares) || 0) });
   } catch {
     res.status(502).json({ error: '집계를 불러오지 못했습니다' });
   }
