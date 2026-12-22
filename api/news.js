@@ -1,5 +1,6 @@
 import { pack } from './_share.js';
 import { rank } from './_rank.js';
+import { categorize } from './_category.js';
 import { redis, viewKey } from './stats.js';
 
 // 최근 이틀(한국 날짜)의 조회수. 저장소가 없으면 빈 값.
@@ -35,6 +36,25 @@ for (const [category, file, word] of [['정치', 'politics', '정치'], ['사회
   FEEDS.push(['연합뉴스', 'kr', [`https://www.yna.co.kr/rss/${file}.xml`, search(word)], category]);
 }
 FEEDS.push(['IT 뉴스', 'kr', ['https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ko&gl=KR&ceid=KR:ko', search('IT 기술')], 'IT']);
+
+// 미국 주요 언론. 'auto'는 제목으로 분야를 추정합니다.
+const nyt = name => `https://rss.nytimes.com/services/xml/rss/nyt/${name}.xml`;
+for (const [name, url, site, category] of [
+  ['NYT', nyt('HomePage'), 'nytimes.com', 'auto'],
+  ['NYT', nyt('Politics'), 'nytimes.com/section/politics', '정치'],
+  ['NYT', nyt('World'), 'nytimes.com/section/world', '국제'],
+  ['NYT', nyt('Technology'), 'nytimes.com/section/technology', 'IT'],
+  ['NYT', nyt('Arts'), 'nytimes.com/section/arts', '연예'],
+  ['NYT', nyt('Sports'), 'nytimes.com/athletic', '스포츠'],
+  ['NBC News', 'https://feeds.nbcnews.com/nbcnews/public/news', 'nbcnews.com', 'auto'],
+  ['ABC News', 'https://abcnews.go.com/abcnews/topstories', 'abcnews.go.com', 'auto'],
+  ['CBS News', 'https://www.cbsnews.com/latest/rss/main', 'cbsnews.com', 'auto'],
+  ['NPR', 'https://feeds.npr.org/1001/rss.xml', 'npr.org', 'auto'],
+  ['Fox News', 'https://moxie.foxnews.com/google-publisher/latest.xml', 'foxnews.com', 'auto'],
+  ['ESPN', 'https://www.espn.com/espn/rss/news', 'espn.com', '스포츠'],
+  ['Variety', 'https://variety.com/feed/', 'variety.com', '연예'],
+  ['TechCrunch', 'https://techcrunch.com/feed/', 'techcrunch.com', 'IT'],
+]) FEEDS.push([name, 'us', [url, google(site, true)], category]);
 
 const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', middot: '·', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”' };
 const decode = s => s.replace(/&(#x?[0-9a-f]+|\w+);/gi, (m, e) => {
@@ -82,11 +102,12 @@ async function load([source, region, urls, category = '경제']) {
       if (url.startsWith('https://news.google.com/')) {
         items = items.map(n => {
           const [, title, publisher] = n.title.match(/^(.*) - ([^-]+)$/) ?? [null, n.title, source];
-          return { ...n, title, source: category === '경제' ? source : publisher, summary: '' };
+          return { ...n, title, source: url.includes('site:') ? source : publisher, summary: '' };
         });
       }
       if (!items.length) throw new Error('기사 없음');
-      return items.sort((a, b) => b.time - a.time).slice(0, category === '경제' ? 30 : 20).map(n => ({ ...n, region, category }));
+      return items.sort((a, b) => b.time - a.time).slice(0, category === '경제' ? 30 : 12)
+        .map(n => ({ ...n, region, category: category === 'auto' ? categorize(n.title) : category }));
     } catch (e) {
       errors.push(new URL(url).hostname + ': ' + e.message);
     }

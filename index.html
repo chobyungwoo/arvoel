@@ -77,6 +77,10 @@ h1 img{width:30px;height:30px}
 #stats{position:absolute;right:0;top:100%;z-index:2;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--sub);white-space:nowrap}
 #stats[hidden],#cats[hidden],nav[hidden]{display:none}
 #cats{min-width:0;max-width:100%;flex-wrap:wrap;gap:6px 12px;overflow:visible}
+.sub{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.sub .slogan{margin:0;min-width:0}
+#press{flex:none;max-width:45%;font:inherit;font-size:16px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+#press[hidden]{display:none}
 #end{height:80px}
 </style>
 </head>
@@ -89,9 +93,8 @@ h1 img{width:30px;height:30px}
     <button id="scrapBtn" aria-pressed="false" aria-label="스크랩한 기사 보기" title="스크랩한 기사"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
     <span id="stats" hidden>방문 <b id="visits"></b><br>공유 <b id="shares"></b></span>
   </div>
-  <div class="slogan">all real voices of every life</div>
+  <div class="sub"><div class="slogan">all real voices of every life</div><select id="press" aria-label="조회할 언론사"></select></div>
   <fieldset id="cats"><legend>분야</legend></fieldset>
-  <nav id="tabs"></nav>
 </header>
 <div id="pull"></div>
 <div id="status" role="status"></div>
@@ -114,7 +117,10 @@ const ago = t => {
   const m = Math.max(0, Math.floor((Date.now() - t) / 60000));
   return m < 1 ? '방금' : m < 60 ? m + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : Math.floor(m / 1440) + '일 전';
 };
-const TABS = ['전체', '국내', '미국', '연합뉴스', '한국경제', '매일경제', 'JTBC', 'SBS', '조선일보', 'CNN', 'CNBC', 'MarketWatch'];
+const PRESS = {
+  국내: ['연합뉴스', '한국경제', '매일경제', 'JTBC', 'SBS', '조선일보'],
+  미국: ['CNN', 'CNBC', 'MarketWatch', 'NYT', 'NBC News', 'ABC News', 'CBS News', 'NPR', 'Fox News', 'ESPN', 'Variety', 'TechCrunch'],
+};
 const REGION = { 국내: 'kr', 미국: 'us' };
 // 띄어 쓴 단어가 모두 들어 있는 기사를 찾습니다.
 let pinned = null;
@@ -271,7 +277,6 @@ function more() {
   shown += next.length;
 }
 function render() {
-  const x = $('tabs').scrollLeft;
   $('feed').replaceChildren();
   shown = 0;
   if (showPin()) {
@@ -281,12 +286,6 @@ function render() {
   }
   more();
   found();
-  $('tabs').replaceChildren(...TABS.map(s => {
-    const b = el('button', { textContent: s, onclick() { source = s; render(); scrollTo(0, 0); } });
-    b.setAttribute('aria-pressed', s === source);
-    return b;
-  }));
-  $('tabs').scrollLeft = x;
 }
 async function load() {
   if (busy) return;
@@ -353,13 +352,19 @@ function applyCats() {
   scrollTo(0, 0);
 }
 $('cats').append(el('label', {}, allBox, '전체'), ...CATS.map((c, i) => el('label', {}, boxes[i], c)));
+$('press').append(
+  el('option', { value: '전체', textContent: '전체 언론사' }),
+  ...Object.entries(PRESS).map(([region, names]) => el('optgroup', { label: region },
+    el('option', { value: region, textContent: region + ' 전체' }),
+    ...names.map(name => el('option', { value: name, textContent: name })))));
+$('press').onchange = () => { source = $('press').value; render(); scrollTo(0, 0); };
 $('scrapBtn').onclick = () => {
   scrapView = !scrapView;
   $('q').value = '';
   results = []; searching = '';
   clearTimeout(timer);
   $('scrapBtn').setAttribute('aria-pressed', scrapView);
-  $('cats').hidden = $('tabs').hidden = scrapView;
+  $('cats').hidden = $('press').hidden = scrapView;
   render();
   scrollTo(0, 0);
 };
