@@ -83,6 +83,9 @@ h1 img{width:30px;height:30px}
 #press[hidden]{display:none}
 h1 img{display:block;width:auto;height:32px}
 .top{gap:10px}
+.follow{display:inline-block;margin-top:8px;padding:8px 14px;border-radius:999px;background:var(--card);color:var(--accent);border:1px solid var(--line);font-weight:700;font-size:13px;line-height:1.4}
+.follow img{width:18px;height:18px;margin-right:6px;vertical-align:-4px}
+#insta{display:flex;flex-direction:column;align-items:center;padding:18px 16px;text-align:center;font-size:14px;background:var(--head);border-bottom:8px solid var(--line)}
 #end{height:24px}
 footer{display:flex;gap:12px;align-items:center;padding:0 16px calc(32px + env(safe-area-inset-bottom));font-size:13px;line-height:1.7;color:var(--sub)}
 footer p{padding:0;font-size:13px;flex:1}
@@ -111,7 +114,7 @@ footer p{padding:0;font-size:13px;flex:1}
 <div id="found"></div>
 <div id="end"></div>
 <footer>
-  <p>Arvoel은 경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 분야의 뉴스를 여러 출처에서 모아 중요와 긴급 별점으로 보여줍니다.</p>
+  <p>Arvoel은 경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 분야의 뉴스를 여러 출처에서 모아 중요와 긴급 별점으로 보여줍니다.<br><a class="follow" href="https://www.instagram.com/arvoel.news/" rel="noreferrer"><img src="/instagram.png" alt="" onerror="this.remove()">인스타그램 @arvoel.news 팔로우</a></p>
   <div class="count">
     <button id="visitBtn" aria-expanded="false" aria-controls="stats" aria-label="방문자·공유 수 보기" title="방문자·공유 수"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-10"/></svg></button>
     <span id="stats" hidden>방문 <b id="visits"></b><br>공유 <b id="shares"></b></span>
@@ -290,6 +293,12 @@ function more() {
   const next = list().slice(shown, shown + 10);
   $('feed').append(...next.map(card));
   shown += next.length;
+  // 기사를 어느 정도 읽은 지점에 한 번만 안내합니다.
+  if (!scrapView && !document.getElementById('insta') && $('feed').children.length >= 8) {
+    $('feed').children[7].after(el('aside', { id: 'insta' },
+      el('span', { textContent: '주요 뉴스를 인스타그램에서도 만나보세요' }),
+      el('a', { className: 'follow', href: 'https://www.instagram.com/arvoel.news/', rel: 'noreferrer', }, el('img', { src: '/instagram.png', alt: '', onerror() { this.remove(); } }), '@arvoel.news 팔로우')));
+  }
 }
 function render() {
   $('feed').replaceChildren();
