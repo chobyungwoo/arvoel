@@ -86,6 +86,15 @@ h1 img{display:block;width:auto;height:32px}
 .follow{display:inline-block;margin-top:8px;padding:8px 14px;border-radius:999px;background:var(--card);color:var(--accent);border:1px solid var(--line);font-weight:700;font-size:13px;line-height:1.4}
 .follow img{width:18px;height:18px;margin-right:6px;vertical-align:-4px}
 #insta{display:flex;flex-direction:column;align-items:center;padding:18px 16px;text-align:center;font-size:14px;background:var(--head);border-bottom:8px solid var(--line)}
+.wrap footer{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.dm{color:var(--accent);font-weight:700;text-decoration:underline}
+#banner,#auto{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;height:42px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--accent);box-shadow:0 4px 14px rgba(60,40,110,.16);font-size:13px;font-weight:700}
+#banner{left:max(12px,calc(50% - 248px));display:flex;align-items:center;padding-left:14px}
+#banner[hidden]{display:none}
+#banner img{width:20px;height:20px;margin-right:7px;vertical-align:-5px}
+#banner button{padding:0 14px 0 10px;height:100%}
+#auto{right:max(12px,calc(50% - 248px));padding:0 15px}
+#auto[aria-pressed=true]{background:var(--accent);color:#fff}
 #end{height:24px}
 footer{display:flex;gap:12px;align-items:center;padding:0 16px calc(32px + env(safe-area-inset-bottom));font-size:13px;line-height:1.7;color:var(--sub)}
 footer p{padding:0;font-size:13px;flex:1}
@@ -97,6 +106,7 @@ footer p{padding:0;font-size:13px;flex:1}
 #cats input{width:14px;height:14px}
 .share{margin:6px 8px 0 0;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px}
 </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Arvoel","url":"https://www.arvoel.com/","logo":"https://www.arvoel.com/apple-touch-icon.png","sameAs":["https://www.instagram.com/arvoel.news/"]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -113,8 +123,13 @@ footer p{padding:0;font-size:13px;flex:1}
 <main id="feed"></main>
 <div id="found"></div>
 <div id="end"></div>
+<div id="banner" hidden>
+  <a href="https://www.instagram.com/arvoel.news/" rel="noreferrer"><img src="/instagram.png" alt="" onerror="this.remove()">@arvoel.news 구경하기</a>
+  <button id="closeBanner" aria-label="배너 닫기">✕</button>
+</div>
+<button id="auto" aria-pressed="false">▼ 자동</button>
 <footer>
-  <p>Arvoel은 경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 분야의 뉴스를 여러 출처에서 모아 중요와 긴급 별점으로 보여줍니다.<br><a class="follow" href="https://www.instagram.com/arvoel.news/" rel="noreferrer"><img src="/instagram.png" alt="" onerror="this.remove()">인스타그램 @arvoel.news 팔로우</a></p>
+  <p>Arvoel은 경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 분야의 뉴스를 여러 출처에서 모아 중요와 긴급 별점으로 보여줍니다.<br>필요한 사항은 <a class="dm" href="https://ig.me/m/arvoel.news" rel="noreferrer">인스타그램 메시지</a>로 보내주시면 반영할게요.<br><a class="follow" href="https://www.instagram.com/arvoel.news/" rel="noreferrer"><img src="/instagram.png" alt="" onerror="this.remove()">인스타그램 @arvoel.news 팔로우</a></p>
   <div class="count">
     <button id="visitBtn" aria-expanded="false" aria-controls="stats" aria-label="방문자·공유 수 보기" title="방문자·공유 수"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-10"/></svg></button>
     <span id="stats" hidden>방문 <b id="visits"></b><br>공유 <b id="shares"></b></span>
@@ -397,6 +412,56 @@ loadShared().then(load).then(() => {
   if (sharedError) $('status').textContent = '공유된 기사를 불러오지 못했어요. 아래는 최신 뉴스예요.';
 });
 visit();
+
+// 인스타 배너: 조금 읽은 뒤에 나타나고, 닫으면 그날은 다시 나오지 않습니다.
+const today = new Date().toDateString();
+let bannerClosed = false;
+try { bannerClosed = localStorage.getItem('bannerClosed') === today; } catch {}
+// 맨 아래 설명이 보이면 같은 안내가 있으므로 배너를 숨겨 가리지 않게 합니다.
+let footerSeen = false;
+const showBanner = () => { $('banner').hidden = bannerClosed || footerSeen || scrollY < 600; };
+addEventListener('scroll', showBanner, { passive: true });
+new IntersectionObserver(([e]) => { footerSeen = e.isIntersecting; showBanner(); }).observe(document.querySelector('footer'));
+$('closeBanner').onclick = () => {
+  bannerClosed = true;
+  $('banner').hidden = true;
+  try { localStorage.setItem('bannerClosed', today); } catch {}
+};
+
+// 자동 스크롤: 화면을 직접 만지면 멈춥니다.
+let frame = 0, prev = 0, rest = 0, stuck = 0;
+function stopAuto() {
+  cancelAnimationFrame(frame);
+  frame = 0;
+  $('auto').setAttribute('aria-pressed', 'false');
+  $('auto').textContent = '▼ 자동';
+}
+function step(now) {
+  const gap = Math.min(now - prev, 100);
+  prev = now;
+  rest += gap * 0.04; // 1초에 약 40px
+  const px = Math.floor(rest);
+  if (px) {
+    rest -= px;
+    scrollBy(0, px);
+  }
+  const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+  stuck = bottom ? stuck + gap : 0;
+  if (stuck > 1500) return stopAuto();
+  frame = requestAnimationFrame(step);
+}
+$('auto').onclick = () => {
+  if (frame) return stopAuto();
+  prev = performance.now();
+  rest = stuck = 0;
+  $('auto').setAttribute('aria-pressed', 'true');
+  $('auto').textContent = '■ 정지';
+  frame = requestAnimationFrame(step);
+};
+for (const type of ['touchstart', 'wheel', 'mousedown', 'keydown']) {
+  addEventListener(type, e => { if (frame && !$('auto').contains(e.target)) stopAuto(); }, { passive: true });
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopAuto(); });
 </script>
 </body>
 </html>
