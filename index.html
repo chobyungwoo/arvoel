@@ -6,13 +6,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&display=swap">
 <title>arvoel | 모두의 경제뉴스</title>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 뉴스를 모바일에서 모아 보는 Arvoel.">
 <link rel="canonical" href="https://www.arvoel.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="arvoel | 모두의 경제뉴스">
-<meta property="og:image" content="https://www.arvoel.com/og-v4.png">
+<meta property="og:image" content="https://www.arvoel.com/og-v5.png">
 <meta property="og:description" content="경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 뉴스를 모바일에서 모아 보는 Arvoel.">
 <meta property="og:url" content="https://www.arvoel.com">
 <style>
@@ -81,17 +81,26 @@ h1 img{width:30px;height:30px}
 .sub .slogan{margin:0;min-width:0}
 #press{flex:none;max-width:45%;font:inherit;font-size:16px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 #press[hidden]{display:none}
-#end{height:80px}
+h1 img{display:block;width:auto;height:32px}
+.top{gap:10px}
+#end{height:24px}
+footer{display:flex;gap:12px;align-items:center;padding:0 16px calc(32px + env(safe-area-inset-bottom));font-size:13px;line-height:1.7;color:var(--sub)}
+footer p{padding:0;font-size:13px;flex:1}
+.count{position:relative;flex:none}
+#visitBtn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--accent)}
+#stats{top:auto;bottom:calc(100% + 6px);right:0}
+#cats label{padding:3px 9px 3px 7px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:13px}
+#cats{gap:6px}
+#cats input{width:14px;height:14px}
+.share{margin:6px 8px 0 0;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <div class="top"><h1><a href="/" aria-label="Arvoel 홈"><img width="38" height="38" alt="" src="/favicon.svg">Arvoel</a></h1>
+  <div class="top"><h1><a href="/" aria-label="arvoel 홈"><img src="/logo.png" alt="arvoel"></a></h1>
     <input id="q" type="search" placeholder="뉴스 검색" aria-label="뉴스 검색" enterkeyhint="search" autocomplete="off">
-    <button id="visitBtn" aria-expanded="false" aria-controls="stats">cnt</button>
     <button id="scrapBtn" aria-pressed="false" aria-label="스크랩한 기사 보기" title="스크랩한 기사"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
-    <span id="stats" hidden>방문 <b id="visits"></b><br>공유 <b id="shares"></b></span>
   </div>
   <div class="sub"><div class="slogan">all real voices of every life</div><select id="press" aria-label="조회할 언론사"></select></div>
   <fieldset id="cats"><legend>분야</legend></fieldset>
@@ -101,7 +110,13 @@ h1 img{width:30px;height:30px}
 <main id="feed"></main>
 <div id="found"></div>
 <div id="end"></div>
-<footer style="padding:0 16px 32px;font-size:13px;line-height:1.7;color:var(--sub)">Arvoel은 경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 분야의 뉴스를 여러 출처에서 모아 중요와 긴급 별점으로 보여줍니다.</footer>
+<footer>
+  <p>Arvoel은 경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 분야의 뉴스를 여러 출처에서 모아 중요와 긴급 별점으로 보여줍니다.</p>
+  <div class="count">
+    <button id="visitBtn" aria-expanded="false" aria-controls="stats" aria-label="방문자·공유 수 보기" title="방문자·공유 수"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-10"/></svg></button>
+    <span id="stats" hidden>방문 <b id="visits"></b><br>공유 <b id="shares"></b></span>
+  </div>
+</footer>
 </div>
 <script>
 const $ = id => document.getElementById(id);
