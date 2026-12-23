@@ -6,14 +6,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&display=swap">
 <title>arvoel | 모두의 경제뉴스</title>
-<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="icon" type="image/png" href="/favicon-v2.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 뉴스를 모바일에서 모아 보는 Arvoel.">
+<meta name="description" content="경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 뉴스를 모바일에서 모아 보는 아르볼.">
 <link rel="canonical" href="https://www.arvoel.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="arvoel | 모두의 경제뉴스">
-<meta property="og:image" content="https://www.arvoel.com/og-v5.png">
-<meta property="og:description" content="경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 뉴스를 모바일에서 모아 보는 Arvoel.">
+<meta property="og:image" content="https://www.arvoel.com/og-v6.png">
+<meta property="og:description" content="경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 뉴스를 모바일에서 모아 보는 아르볼.">
 <meta property="og:url" content="https://www.arvoel.com">
 <style>
 :root{color-scheme:light;--bg:#faf8ff;--card:#fff;--ink:#241c38;--sub:#6b6282;--line:#eee9fb;--accent:#7a5bc7;--head:#eee8ff}
@@ -95,6 +95,20 @@ h1 img{display:block;width:auto;height:32px}
 #banner button{padding:0 14px 0 10px;height:100%}
 #auto{right:max(12px,calc(50% - 248px));padding:0 15px}
 #auto[aria-pressed=true]{background:var(--accent);color:#fff}
+h1 img{height:34px}
+.top{gap:6px}
+.sub{justify-content:flex-end}
+#langBtn{flex:none;width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--accent);font-size:12px;font-weight:700}
+article.latest{background:rgba(255,247,214,.92);box-shadow:inset 4px 0 #f0a800}
+.badge{margin:0 auto 0 8px;padding:1px 8px;border-radius:999px;background:#e5484d;color:#fff;font-size:11px;font-weight:700}
+header .top{justify-content:flex-start;gap:8px;height:40px}
+header h1{margin-right:auto}
+header h1 img{height:38px}
+#langBtn,#scrapBtn{width:40px;height:40px;padding:0}
+header .sub{gap:8px;margin-top:8px}
+header .sub #q,header .sub #press{height:40px;margin:0;border:1px solid var(--line);border-radius:12px;font-size:16px}
+header .sub #q{flex:1;min-width:0;padding:0 12px}
+header .sub #press{flex:0 0 38%;max-width:38%;padding:0 8px}
 #end{height:24px}
 footer{display:flex;gap:12px;align-items:center;padding:0 16px calc(32px + env(safe-area-inset-bottom));font-size:13px;line-height:1.7;color:var(--sub)}
 footer p{padding:0;font-size:13px;flex:1}
@@ -106,16 +120,16 @@ footer p{padding:0;font-size:13px;flex:1}
 #cats input{width:14px;height:14px}
 .share{margin:6px 8px 0 0;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Arvoel","url":"https://www.arvoel.com/","logo":"https://www.arvoel.com/apple-touch-icon.png","sameAs":["https://www.instagram.com/arvoel.news/"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"아르볼","alternateName":"Arvoel","url":"https://www.arvoel.com/","logo":"https://www.arvoel.com/apple-touch-icon.png","sameAs":["https://www.instagram.com/arvoel.news/"]}</script>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <div class="top"><h1><a href="/" aria-label="arvoel 홈"><img src="/logo.png" alt="arvoel"></a></h1>
-    <input id="q" type="search" placeholder="뉴스 검색" aria-label="뉴스 검색" enterkeyhint="search" autocomplete="off">
+  <div class="top"><h1><a href="/" aria-label="아르볼 홈"><img src="/logo-v2.png" alt="아르볼 ARVOEL.COM"></a></h1>
+    <button id="langBtn" type="button">EN</button>
     <button id="scrapBtn" aria-pressed="false" aria-label="스크랩한 기사 보기" title="스크랩한 기사"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
   </div>
-  <div class="sub"><div class="slogan">all real voices of every life</div><select id="press" aria-label="조회할 언론사"></select></div>
+  <div class="sub"><input id="q" type="search" placeholder="뉴스 검색" aria-label="뉴스 검색" enterkeyhint="search" autocomplete="off"><select id="press" aria-label="조회할 언론사"></select></div>
   <fieldset id="cats"><legend>분야</legend></fieldset>
 </header>
 <div id="pull"></div>
@@ -129,7 +143,7 @@ footer p{padding:0;font-size:13px;flex:1}
 </div>
 <button id="auto" aria-pressed="false">▼ 자동</button>
 <footer>
-  <p>Arvoel은 경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 분야의 뉴스를 여러 출처에서 모아 중요와 긴급 별점으로 보여줍니다.<br>필요한 사항은 <a class="dm" href="https://ig.me/m/arvoel.news" rel="noreferrer">인스타그램 메시지</a>로 보내주시면 반영할게요.<br><a class="follow" href="https://www.instagram.com/arvoel.news/" rel="noreferrer"><img src="/instagram.png" alt="" onerror="this.remove()">인스타그램 @arvoel.news 팔로우</a></p>
+  <p>아르볼은 경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 분야의 뉴스를 여러 출처에서 모아 중요와 긴급 별점으로 보여줍니다.<br>필요한 사항은 <a class="dm" href="https://ig.me/m/arvoel.news" rel="noreferrer">인스타그램 메시지</a>로 보내주시면 반영할게요.<br><a class="follow" href="https://www.instagram.com/arvoel.news/" rel="noreferrer"><img src="/instagram.png" alt="" onerror="this.remove()">인스타그램 @arvoel.news 팔로우</a></p>
   <div class="count">
     <button id="visitBtn" aria-expanded="false" aria-controls="stats" aria-label="방문자·공유 수 보기" title="방문자·공유 수"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-10"/></svg></button>
     <span id="stats" hidden>방문 <b id="visits"></b><br>공유 <b id="shares"></b></span>
@@ -148,8 +162,14 @@ const el = (tag, props = {}, ...kids) => {
 const ago = t => {
   if (!t) return '';
   const m = Math.max(0, Math.floor((Date.now() - t) / 60000));
-  return m < 1 ? '방금' : m < 60 ? m + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : Math.floor(m / 1440) + '일 전';
+  const h = Math.floor(m / 60), d = Math.floor(m / 1440);
+  return m < 1 ? L('방금', 'now') : m < 60 ? L(m + '분 전', m + 'm ago') : m < 1440 ? L(h + '시간 전', h + 'h ago') : L(d + '일 전', d + 'd ago');
 };
+let lang = 'ko', newestLink = '';
+const L = (ko, en) => lang === 'en' ? en : ko;
+const EN = { 전체: 'All', 국내: 'Korea', 미국: 'US', 경제: 'Economy', 정치: 'Politics', IT: 'Tech', 사회: 'Society', 국제: 'World', 연예: 'Entertainment', 스포츠: 'Sports', 기타: 'Other',
+  연합뉴스: 'Yonhap', 한국경제: 'Hankyung', 매일경제: 'Maeil Business', 조선일보: 'Chosun', 'IT 뉴스': 'IT News', 'Google 뉴스': 'Google News' };
+const name = v => L(v, EN[v] || v);
 const PRESS = {
   국내: ['연합뉴스', '한국경제', '매일경제', 'JTBC', 'SBS', '조선일보'],
   미국: ['CNN', 'CNBC', 'MarketWatch', 'NYT', 'NBC News', 'ABC News', 'CBS News', 'NPR', 'Fox News', 'ESPN', 'Variety', 'TechCrunch'],
@@ -177,18 +197,27 @@ try { scraps = JSON.parse(localStorage.getItem('scraps')) || []; } catch {}
 const isScrapped = n => scraps.some(s => s.link === n.link);
 function toggleScrap(n, button) {
   const next = isScrapped(n) ? scraps.filter(s => s.link !== n.link) : [n, ...scraps];
-  try { localStorage.setItem('scraps', JSON.stringify(next)); } catch { button.textContent = '저장 실패'; return; }
+  try { localStorage.setItem('scraps', JSON.stringify(next)); } catch { button.textContent = L('저장 실패', 'Not saved'); return; }
   scraps = next;
   if (scrapView) { const y = scrollY; render(); scrollTo(0, y); }
-  else button.textContent = isScrapped(n) ? '스크랩됨' : '스크랩';
+  else button.textContent = isScrapped(n) ? L('스크랩됨', 'Saved') : L('스크랩', 'Save');
 }
-const showPin = () => !scrapView && pinned && source === '전체' && !$('q').value.trim();
+const showPin = () => !scrapView && pinned && !$('q').value.trim();
 const words = () => $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
-const when = t => t ? new Date(t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) + ` (${ago(t)})` : '';
+const when = t => t ? new Date(t).toLocaleString(L('ko-KR', 'en-US'), { ...(lang === 'ko' && { timeZone: 'Asia/Seoul' }), month: L('long', 'short'), day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) + ` (${ago(t)})` : '';
 let results = [], searching = '', timer;
 const CATS = ['경제', '정치', 'IT', '사회', '국제', '연예', '스포츠', '기타'];
 const checked = new Set(CATS);
 const list = () => {
+  const all = filtered();
+  if (scrapView) return all;
+  // 가장 최근 기사는 맨 위에 올려 강조합니다.
+  const limit = Date.now() + 300000;
+  const newest = all.reduce((best, n) => n.time <= limit && (!best || n.time > best.time) ? n : best, null);
+  newestLink = newest?.link || '';
+  return newest ? [newest, ...all.filter(n => n !== newest)] : all;
+};
+const filtered = () => {
   const q = words();
   const matches = n => q.every(w => (n.title + ' ' + n.summary + ' ' + n.source).toLowerCase().includes(w));
   if (scrapView) return scraps.filter(matches);
@@ -202,10 +231,10 @@ const list = () => {
 function found() {
   const count = list().length;
   if (scrapView) {
-    $('found').textContent = count ? `스크랩한 기사 ${count}건` : scraps.length ? '검색 결과가 없어요.' : '스크랩한 기사가 없어요. 기사의 스크랩 버튼을 눌러 저장하세요.';
+    $('found').textContent = count ? L(`스크랩한 기사 ${count}건`, `${count} saved`) : scraps.length ? L('검색 결과가 없어요.', 'No results.') : L('스크랩한 기사가 없어요. 기사의 스크랩 버튼을 눌러 저장하세요.', 'Nothing saved yet. Tap Save on a story.');
     return;
   }
-  $('found').textContent = !checked.size ? '분야를 하나 이상 선택해 주세요.' : !$('q').value.trim() ? '' : searching || (count ? `검색 결과 ${count}건` : '검색 결과가 없어요. 다른 검색어를 입력해 보세요.');
+  $('found').textContent = !checked.size ? L('분야를 하나 이상 선택해 주세요.', 'Select at least one topic.') : !$('q').value.trim() ? '' : searching || (count ? L(`검색 결과 ${count}건`, `${count} results`) : L('검색 결과가 없어요. 다른 검색어를 입력해 보세요.', 'No results. Try another word.'));
 }
 // 입력을 잠시 멈추면 새 뉴스를 찾아 목록을 다시 그립니다.
 function search() {
@@ -213,7 +242,7 @@ function search() {
   const q = $('q').value.trim();
   if (scrapView) { render(); return; }
   results = [];
-  searching = q ? '새 뉴스를 찾는 중…' : '';
+  searching = q ? L('새 뉴스를 찾는 중…', 'Searching…') : '';
   render();
   scrollTo(0, 0);
   if (!q) return;
@@ -223,7 +252,7 @@ function search() {
       const r = await fetch('/api/search?q=' + encodeURIComponent(q));
       if (!r.ok) throw new Error();
       next = (await r.json()).items;
-    } catch { message = '새 검색에 실패해 불러온 뉴스만 보여드려요.'; }
+    } catch { message = L('새 검색에 실패해 불러온 뉴스만 보여드려요.', 'Search failed. Showing loaded stories only.'); }
     if ($('q').value.trim() !== q) return;
     results = next;
     searching = message;
@@ -232,17 +261,21 @@ function search() {
 }
 function card(n) {
   const link = { href: n.link, rel: 'noreferrer' };
-  const a = el('article', {}, el('div', { className: 'meta' }, el('b', { textContent: n.source }), el('time', { textContent: when(n.time), dateTime: n.time ? new Date(n.time).toISOString() : '' })));
-  const stars = (label, k) => el('span', { ariaLabel: `${label} 별 ${k}개 (5개 만점)`, role: 'img' },
+  const a = el('article', {}, el('div', { className: 'meta' }, el('b', { textContent: name(n.source) }), el('time', { textContent: when(n.time), dateTime: n.time ? new Date(n.time).toISOString() : '' })));
+  const stars = (label, k) => el('span', { ariaLabel: L(`${label} 별 ${k}개 (5개 만점)`, `${label} ${k} of 5`), role: 'img' },
     label + ' ', el('b', { textContent: '★'.repeat(k) }), el('i', { textContent: '★'.repeat(5 - k) }));
-  const note = [n.outlets > 1 ? `${n.outlets}개 언론사 보도` : '', n.views ? `조회 ${n.views}` : ''].filter(Boolean).join(', ');
-  if (n.importance) a.append(el('div', { className: 'stars' }, stars('중요', n.importance), stars('긴급', n.urgency), el('small', { textContent: note })));
+  const note = [n.outlets > 1 ? L(`${n.outlets}개 언론사 보도`, `${n.outlets} outlets`) : '', n.views ? L(`조회 ${n.views}`, `${n.views} views`) : ''].filter(Boolean).join(', ');
+  if (n.importance) a.append(el('div', { className: 'stars' }, stars(L('중요', 'Key'), n.importance), stars(L('긴급', 'Urgent'), n.urgency), el('small', { textContent: note })));
   if (n.image) a.append(el('img', { src: n.image, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer', onerror() { this.remove(); } }));
   a.append(el('a', { ...link, onclick() { stats('view&id=' + n.id); } }, el('h2', { textContent: n.title })));
   if (n.summary) a.append(el('p', { textContent: n.summary }));
-  a.append(el('a', { ...link, className: 'more', textContent: '기사 원문 보기', onclick() { stats('view&id=' + n.id); } }));
-  a.append(el('button', { className: 'share', textContent: '공유', onclick() { share(n, this); } }));
-  a.append(el('button', { className: 'share', textContent: isScrapped(n) ? '스크랩됨' : '스크랩', onclick() { toggleScrap(n, this); } }));
+  a.append(el('a', { ...link, className: 'more', textContent: L('기사 원문 보기', 'Read original'), onclick() { stats('view&id=' + n.id); } }));
+  a.append(el('button', { className: 'share', textContent: L('공유', 'Share'), onclick() { share(n, this); } }));
+  a.append(el('button', { className: 'share', textContent: isScrapped(n) ? L('스크랩됨', 'Saved') : L('스크랩', 'Save'), onclick() { toggleScrap(n, this); } }));
+  if (!scrapView && n.link === newestLink) {
+    a.classList.add('latest');
+    a.querySelector('.meta b').after(el('span', { className: 'badge', textContent: L('최신', 'LATEST') }));
+  }
   return a;
 }
 async function stats(type) {
@@ -251,9 +284,9 @@ async function stats(type) {
     if (!r.ok) return false;
     const d = await r.json();
     canShorten = true;
-    if (!$('visits')) $('stats').innerHTML = '방문 <b id="visits"></b><br>공유 <b id="shares"></b>';
-    $('visits').textContent = d.visits.toLocaleString('ko-KR');
-    $('shares').textContent = d.shares.toLocaleString('ko-KR');
+    if (!$('visits')) setStats();
+    $('visits').textContent = d.visits.toLocaleString();
+    $('shares').textContent = d.shares.toLocaleString();
     return true;
   } catch { return false; }
 }
@@ -268,7 +301,7 @@ async function visit() {
 }
 $('visitBtn').onclick = () => {
   const open = $('stats').hidden;
-  if (open && !$('visits').textContent) $('stats').textContent = '집계 준비 중';
+  if (open && !$('visits').textContent) $('stats').textContent = L('집계 준비 중', 'Not ready');
   $('stats').hidden = !open;
   $('visitBtn').setAttribute('aria-expanded', open);
 };
@@ -287,7 +320,7 @@ function remember() {
   try { localStorage.setItem('seenTop', JSON.stringify(seen)); } catch {}
 }
 async function share(n, button) {
-  if (!n.share) { button.textContent = '공유를 준비 중이에요'; return; }
+  if (!n.share) { button.textContent = L('공유를 준비 중이에요', 'Sharing not ready'); return; }
   const url = location.origin + (canShorten && n.id ? '/news?id=' + n.id : '/news?d=' + n.share);
   if (canShorten && n.id) fetch('/api/save?d=' + n.share, { method: 'POST', keepalive: true }).catch(() => {});
   const data = { title: n.title, text: n.title, url };
@@ -297,11 +330,11 @@ async function share(n, button) {
       stats('shares');
     } else {
       await navigator.clipboard.writeText(data.title + '\n' + data.url);
-      button.textContent = '링크 복사됨';
+      button.textContent = L('링크 복사됨', 'Link copied');
       stats('shares');
     }
   } catch (e) {
-    if (e.name !== 'AbortError') button.textContent = '공유하지 못했어요';
+    if (e.name !== 'AbortError') button.textContent = L('공유하지 못했어요', 'Share failed');
   }
 }
 function more() {
@@ -311,8 +344,8 @@ function more() {
   // 기사를 어느 정도 읽은 지점에 한 번만 안내합니다.
   if (!scrapView && !document.getElementById('insta') && $('feed').children.length >= 8) {
     $('feed').children[7].after(el('aside', { id: 'insta' },
-      el('span', { textContent: '주요 뉴스를 인스타그램에서도 만나보세요' }),
-      el('a', { className: 'follow', href: 'https://www.instagram.com/arvoel.news/', rel: 'noreferrer', }, el('img', { src: '/instagram.png', alt: '', onerror() { this.remove(); } }), '@arvoel.news 팔로우')));
+      el('span', { textContent: L('주요 뉴스를 인스타그램에서도 만나보세요', 'Top stories on Instagram too') }),
+      el('a', { className: 'follow', href: 'https://www.instagram.com/arvoel.news/', rel: 'noreferrer', }, el('img', { src: '/instagram.png', alt: '', onerror() { this.remove(); } }), L('@arvoel.news 팔로우', 'Follow @arvoel.news'))));
   }
 }
 function render() {
@@ -320,7 +353,7 @@ function render() {
   shown = 0;
   if (showPin()) {
     const first = card({ ...pinned, ...items.find(n => n.link === pinned.link), image: pinned.image });
-    first.prepend(el('div', { className: 'meta', textContent: '공유받은 기사' }));
+    first.prepend(el('div', { className: 'meta', textContent: L('공유받은 기사', 'Shared with you') }));
     $('feed').append(first);
   }
   more();
@@ -329,7 +362,7 @@ function render() {
 async function load() {
   if (busy) return;
   busy = true;
-  $('status').textContent = '뉴스를 불러오는 중…';
+  $('status').textContent = L('뉴스를 불러오는 중…', 'Loading news…');
   try {
     const r = await fetch('/api/news', { cache: 'no-store' });
     if (!r.ok) throw new Error();
@@ -338,9 +371,9 @@ async function load() {
     last = Date.now();
     render();
     remember();
-    $('status').textContent = data.failed.length ? data.failed.join(', ') + ' 뉴스를 가져오지 못했어요.' : new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + ' 업데이트';
+    $('status').textContent = data.failed.length ? L(data.failed.join(', ') + ' 뉴스를 가져오지 못했어요.', 'Some sources are unavailable.') : L('업데이트 ', 'Updated ') + new Date().toLocaleTimeString(L('ko-KR', 'en-US'), { hour: '2-digit', minute: '2-digit' });
   } catch {
-    $('status').textContent = '뉴스를 불러오지 못했어요. 새로고침을 눌러 다시 시도해 주세요.';
+    $('status').textContent = L('뉴스를 불러오지 못했어요. 화면을 당겨 다시 시도해 주세요.', 'Could not load news. Pull down to retry.');
   }
   busy = false;
 }
@@ -353,7 +386,7 @@ addEventListener('touchmove', e => {
   if (dist > 0 && scrollY <= 0) {
     e.preventDefault();
     $('pull').style.height = Math.min(dist / 2, 70) + 'px';
-    $('pull').textContent = dist > 120 ? '놓으면 새로고침' : '당겨서 새로고침';
+    $('pull').textContent = dist > 120 ? L('놓으면 새로고침', 'Release to refresh') : L('당겨서 새로고침', 'Pull to refresh');
   }
 }, { passive: false });
 const release = e => {
@@ -393,7 +426,7 @@ function applyCats() {
 $('cats').append(el('label', {}, allBox, '전체'), ...CATS.map((c, i) => el('label', {}, boxes[i], c)));
 $('press').append(
   el('option', { value: '전체', textContent: '전체 언론사' }),
-  ...Object.entries(PRESS).map(([region, names]) => el('optgroup', { label: region },
+  ...Object.entries(PRESS).map(([region, names]) => el('optgroup', { label: region, className: region },
     el('option', { value: region, textContent: region + ' 전체' }),
     ...names.map(name => el('option', { value: name, textContent: name })))));
 $('press').onchange = () => { source = $('press').value; render(); scrollTo(0, 0); };
@@ -408,8 +441,57 @@ $('scrapBtn').onclick = () => {
   scrollTo(0, 0);
 };
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-loadShared().then(load).then(() => {
-  if (sharedError) $('status').textContent = '공유된 기사를 불러오지 못했어요. 아래는 최신 뉴스예요.';
+const FOOT = {
+  ko: ['아르볼은 경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 분야의 뉴스를 여러 출처에서 모아 중요와 긴급 별점으로 보여줍니다.', '필요한 사항은 ', '인스타그램 메시지', '로 보내주시면 반영할게요.', '인스타그램 @arvoel.news 팔로우'],
+  en: ['Arvoel gathers news on every topic from many sources and rates each story for importance and urgency. Headlines stay in their original language.', 'Requests? Send us an ', 'Instagram message', '.', 'Follow @arvoel.news'],
+};
+function setStats() {
+  const v = $('visits')?.textContent || '', c = $('shares')?.textContent || '';
+  $('stats').innerHTML = `${L('방문', 'Visits')} <b id="visits">${v}</b><br>${L('공유', 'Shares')} <b id="shares">${c}</b>`;
+}
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = L('아르볼 | 모든 뉴스', 'Arvoel | All News');
+  $('langBtn').textContent = L('EN', '한');
+  $('langBtn').ariaLabel = L('Switch to English', '한국어로 보기');
+  $('q').placeholder = $('q').ariaLabel = L('뉴스 검색', 'Search');
+  $('scrapBtn').title = $('scrapBtn').ariaLabel = L('스크랩한 기사', 'Saved stories');
+  $('press').ariaLabel = L('조회할 언론사', 'Source');
+  [allBox, ...boxes].forEach((box, i) => { box.nextSibling.textContent = name(['전체', ...CATS][i]); });
+  for (const o of $('press').querySelectorAll('option')) {
+    o.textContent = o.value === '전체' ? L('전체 언론사', 'All sources') : REGION[o.value] ? name(o.value) + L(' 전체', ' (all)') : name(o.value);
+  }
+  for (const g of $('press').querySelectorAll('optgroup')) g.label = name(g.className);
+  const [about, ask, dm, tail, follow] = FOOT[lang];
+  const p = document.querySelector('footer p');
+  const [br1, dmLink, br2, followLink] = [el('br'), p.querySelector('.dm'), el('br'), p.querySelector('.follow')];
+  dmLink.textContent = dm;
+  followLink.lastChild.textContent = follow;
+  p.replaceChildren(about, br1, ask, dmLink, tail, br2, followLink);
+  $('banner').querySelector('a').lastChild.textContent = L('@arvoel.news 구경하기', 'Visit @arvoel.news');
+  $('closeBanner').ariaLabel = L('배너 닫기', 'Close banner');
+  $('status').textContent = '';
+  setStats();
+  autoLabel();
+}
+$('langBtn').onclick = () => {
+  lang = lang === 'ko' ? 'en' : 'ko';
+  try { localStorage.setItem('lang', lang); } catch {}
+  applyLang();
+  render();
+};
+// 국내 접속은 한국어·국내 언론, 국외 접속은 영어·미국 언론으로 시작합니다.
+async function initLocale() {
+  let country = '';
+  try { country = (await (await fetch('/api/geo', { signal: AbortSignal.timeout(2500) })).json()).country; } catch {}
+  const abroad = country ? country !== 'KR' : !navigator.language.startsWith('ko');
+  source = $('press').value = abroad ? '미국' : '국내';
+  lang = abroad ? 'en' : 'ko';
+  try { lang = localStorage.getItem('lang') || lang; } catch {}
+  applyLang();
+}
+initLocale().then(loadShared).then(load).then(() => {
+  if (sharedError) $('status').textContent = L('공유된 기사를 불러오지 못했어요. 아래는 최신 뉴스예요.', 'Shared story unavailable. Showing latest news.');
 });
 visit();
 
@@ -429,17 +511,20 @@ $('closeBanner').onclick = () => {
 };
 
 // 자동 스크롤: 화면을 직접 만지면 멈춥니다.
-let frame = 0, prev = 0, rest = 0, stuck = 0;
+let frame = 0, prev = 0, rest = 0, stuck = 0, level = 0;
+function autoLabel() {
+  $('auto').textContent = level ? `${L('자동', 'Auto')} ×${level}` : `▼ ${L('자동', 'Auto')}`;
+  $('auto').setAttribute('aria-pressed', level > 0);
+}
 function stopAuto() {
   cancelAnimationFrame(frame);
-  frame = 0;
-  $('auto').setAttribute('aria-pressed', 'false');
-  $('auto').textContent = '▼ 자동';
+  frame = level = 0;
+  autoLabel();
 }
 function step(now) {
   const gap = Math.min(now - prev, 100);
   prev = now;
-  rest += gap * 0.04; // 1초에 약 40px
+  rest += gap * 0.08 * level; // ×1은 1초에 약 80px, ×2는 160px
   const px = Math.floor(rest);
   if (px) {
     rest -= px;
@@ -451,11 +536,12 @@ function step(now) {
   frame = requestAnimationFrame(step);
 }
 $('auto').onclick = () => {
-  if (frame) return stopAuto();
+  if (level === 2) return stopAuto();
+  level++;
+  autoLabel();
+  if (frame) return;
   prev = performance.now();
   rest = stuck = 0;
-  $('auto').setAttribute('aria-pressed', 'true');
-  $('auto').textContent = '■ 정지';
   frame = requestAnimationFrame(step);
 };
 for (const type of ['touchstart', 'wheel', 'mousedown', 'keydown']) {

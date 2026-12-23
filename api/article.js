@@ -35,7 +35,7 @@ export default async function handler(req, res) {
   if (!n) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    return res.status(404).send('<meta charset="utf-8"><p>공유된 기사를 찾을 수 없어요.</p><a href="/">Arvoel 홈으로</a>');
+    return res.status(404).send('<meta charset="utf-8"><p>공유된 기사를 찾을 수 없어요.</p><a href="/">아르볼 홈으로</a>');
   }
   const date = n.time ? new Date(n.time).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short' }) : '';
   const image = await photo(n.link);
@@ -49,13 +49,13 @@ export default async function handler(req, res) {
   res.status(200).send(`<!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(n.title)} | Arvoel</title>
+<title>${esc(n.title)} | 아르볼</title>
 <meta name="robots" content="noindex">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Arvoel">
+<meta property="og:site_name" content="아르볼">
 <meta property="og:title" content="${esc(n.title)}">
-<meta property="og:description" content="${esc(n.source)} | Arvoel 경제뉴스">
-<meta property="og:image" content="${esc(image || 'https://www.arvoel.com/og-v5.png')}">
+<meta property="og:description" content="${esc(n.source)} | 아르볼 뉴스">
+<meta property="og:image" content="${esc(image || 'https://www.arvoel.com/og-v6.png')}">
 <style>
 body{margin:0;background:#faf8ff;color:#2a2140;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 main{max-width:520px;margin:auto;padding:24px 20px}
@@ -64,7 +64,7 @@ h1{font-size:24px;line-height:1.45}
 p{color:#6f6788}
 a{display:block;margin-top:12px;padding:14px;border-radius:12px;text-align:center;text-decoration:none;font-weight:700;background:#eee8ff;color:#5c3fa8}
 </style></head><body><main>
-<header>Arvoel · all real voices of every life</header>
+<header><img src="/logo-v2.png" alt="아르볼" height="32"></header>
 <h1>${esc(n.title)}</h1>
 <p>${esc(n.source)} ${esc(date)}</p>
 <a href="${esc(n.link)}" rel="noopener noreferrer">${esc(n.source)} 기사 원문 보기</a>
