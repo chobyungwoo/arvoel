@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /admin
 Allow: /api/news
 
 Sitemap: https://www.arvoel.com/sitemap.xml

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>아르볼 관리자</title>
+<style>
+body{margin:0;background:#eee8ff;color:#241c38;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}
+main{max-width:420px;margin:auto;padding:32px 20px}
+h1{font-size:22px}
+input,textarea,button{box-sizing:border-box;width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid #d8cef5;margin-top:10px}
+button{background:#6c4ab6;color:#fff;border:0;font-weight:700}
+[hidden]{display:none}
+#url{word-break:break-all;font-size:13px}
+</style></head><body><main>
+<h1>아르볼 관리자</h1>
+<form id="login">
+  <input id="pw" type="password" inputmode="numeric" placeholder="비밀번호" autocomplete="current-password" required>
+  <button>로그인</button>
+</form>
+<form id="write" hidden>
+  <textarea id="text" rows="6" maxlength="300" placeholder="공지 내용 (300자 이내)" required></textarea>
+  <button>공지 링크 만들기</button>
+</form>
+<section id="result" hidden>
+  <p id="url"></p>
+  <button id="share" type="button">카톡으로 공유</button>
+  <button id="copy" type="button">링크 복사</button>
+  <button id="open" type="button">미리 보기</button>
+</section>
+<p id="status" role="status"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let password = '', link = '';
+async function call(body) {
+  $('status').textContent = '처리 중…';
+  try {
+    const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await r.json();
+    $('status').textContent = r.ok ? '' : data.error;
+    return r.ok ? data : null;
+  } catch {
+    $('status').textContent = '연결에 실패했습니다.';
+    return null;
+  }
+}
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  if (!await call({ password: $('pw').value })) return;
+  password = $('pw').value;
+  $('login').hidden = true;
+  $('write').hidden = false;
+};
+$('write').onsubmit = async e => {
+  e.preventDefault();
+  const data = await call({ password, message: $('text').value });
+  if (!data) return;
+  link = data.url;
+  $('url').textContent = link;
+  $('result').hidden = false;
+};
+$('text').oninput = () => { $('result').hidden = true; };
+async function copy() {
+  try {
+    await navigator.clipboard.writeText(link);
+    $('status').textContent = '링크를 복사했어요.';
+  } catch { $('status').textContent = '링크를 길게 눌러 복사해 주세요.'; }
+}
+$('copy').onclick = copy;
+$('share').onclick = async () => {
+  if (!navigator.share) return copy();
+  try { await navigator.share({ title: '아르볼 공지', text: '아르볼 공지', url: link }); } catch {}
+};
+$('open').onclick = () => window.open(link, '_blank', 'noopener');
+</script>
+</body></html>

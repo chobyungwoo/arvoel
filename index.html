@@ -143,7 +143,7 @@ footer p{padding:0;font-size:13px;flex:1}
 </div>
 <button id="auto" aria-pressed="false">▼ 자동</button>
 <footer>
-  <p>아르볼은 경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 분야의 뉴스를 여러 출처에서 모아 중요와 긴급 별점으로 보여줍니다.<br>필요한 사항은 <a class="dm" href="https://ig.me/m/arvoel.news" rel="noreferrer">인스타그램 메시지</a>로 보내주시면 반영할게요.<br><a class="follow" href="https://www.instagram.com/arvoel.news/" rel="noreferrer"><img src="/instagram.png" alt="" onerror="this.remove()">인스타그램 @arvoel.news 팔로우</a></p>
+  <p>아르볼은 경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 분야의 뉴스를 여러 출처에서 모아 중요와 긴급 별점으로 보여줍니다.<br>필요한 사항은 <a class="dm" href="https://ig.me/m/arvoel.news" rel="noreferrer">인스타그램 메시지</a>로 보내주시면 반영할게요.<br><a class="follow" href="https://www.instagram.com/arvoel.news/" rel="noreferrer"><img src="/instagram.png" alt="" onerror="this.remove()">@arvoel.news 팔로우&개선의견DM</a></p>
   <div class="count">
     <button id="visitBtn" aria-expanded="false" aria-controls="stats" aria-label="방문자·공유 수 보기" title="방문자·공유 수"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-10"/></svg></button>
     <span id="stats" hidden>방문 <b id="visits"></b><br>공유 <b id="shares"></b></span>
@@ -345,7 +345,7 @@ function more() {
   if (!scrapView && !document.getElementById('insta') && $('feed').children.length >= 8) {
     $('feed').children[7].after(el('aside', { id: 'insta' },
       el('span', { textContent: L('주요 뉴스를 인스타그램에서도 만나보세요', 'Top stories on Instagram too') }),
-      el('a', { className: 'follow', href: 'https://www.instagram.com/arvoel.news/', rel: 'noreferrer', }, el('img', { src: '/instagram.png', alt: '', onerror() { this.remove(); } }), L('@arvoel.news 팔로우', 'Follow @arvoel.news'))));
+      el('a', { className: 'follow', href: 'https://www.instagram.com/arvoel.news/', rel: 'noreferrer', }, el('img', { src: '/instagram.png', alt: '', onerror() { this.remove(); } }), L('@arvoel.news 팔로우', 'Follow & DM @arvoel.news'))));
   }
 }
 function render() {
@@ -442,8 +442,8 @@ $('scrapBtn').onclick = () => {
 };
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 const FOOT = {
-  ko: ['아르볼은 경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 분야의 뉴스를 여러 출처에서 모아 중요와 긴급 별점으로 보여줍니다.', '필요한 사항은 ', '인스타그램 메시지', '로 보내주시면 반영할게요.', '인스타그램 @arvoel.news 팔로우'],
-  en: ['Arvoel gathers news on every topic from many sources and rates each story for importance and urgency. Headlines stay in their original language.', 'Requests? Send us an ', 'Instagram message', '.', 'Follow @arvoel.news'],
+  ko: ['아르볼은 경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 분야의 뉴스를 여러 출처에서 모아 중요와 긴급 별점으로 보여줍니다.', '필요한 사항은 ', '인스타그램 메시지', '로 보내주시면 반영할게요.', '@arvoel.news 팔로우&개선의견DM'],
+  en: ['Arvoel gathers news on every topic from many sources and rates each story for importance and urgency. Headlines stay in their original language.', 'Requests? Send us an ', 'Instagram message', '.', 'Follow & DM @arvoel.news'],
 };
 function setStats() {
   const v = $('visits')?.textContent || '', c = $('shares')?.textContent || '';

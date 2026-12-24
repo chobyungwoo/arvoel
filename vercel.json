@@ -1,1 +1,19 @@
-{ "regions": ["icn1"], "rewrites": [{ "source": "/news", "destination": "/api/article" }] }
+{
+  "regions": [
+    "icn1"
+  ],
+  "rewrites": [
+    {
+      "source": "/news",
+      "destination": "/api/article"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/notice",
+      "destination": "/api/notice"
+    }
+  ]
+}
