@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&display=swap">
-<title>arvoel | 모두의 경제뉴스</title>
-<link rel="icon" type="image/png" href="/favicon-v2.png">
+<title>아르볼 | 모든 뉴스</title>
+<link rel="icon" type="image/png" href="/favicon-av.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 뉴스를 모바일에서 모아 보는 아르볼.">
 <link rel="canonical" href="https://www.arvoel.com/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="arvoel | 모두의 경제뉴스">
-<meta property="og:image" content="https://www.arvoel.com/og-v7.png">
+<meta property="og:title" content="아르볼 | 모든 뉴스">
+<meta property="og:image" content="https://www.arvoel.com/og-av.png">
 <meta property="og:description" content="경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 뉴스를 모바일에서 모아 보는 아르볼.">
 <meta property="og:url" content="https://www.arvoel.com">
 <style>
-:root{color-scheme:light;--bg:#faf8ff;--card:#fff;--ink:#241c38;--sub:#6b6282;--line:#eee9fb;--accent:#7a5bc7;--head:#eee8ff}
+:root{color-scheme:light;--bg:#f7f8fb;--card:#fff;--ink:#141c33;--sub:#5b657c;--line:#e3e7ef;--accent:#1b2a55;--head:#edf0f6}
 *{box-sizing:border-box;margin:0}
 html{overscroll-behavior-y:contain}
 body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
@@ -55,7 +55,7 @@ header.hide{transform:translateY(-100%)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(/bg.svg) repeat;pointer-events:none}
 article{background:rgba(255,255,255,.8)}
 h1,.slogan{font-family:"Playfair Display",Georgia,"Times New Roman",serif}
-h1{font-size:28px;font-weight:800;color:#3b2875}
+h1{font-size:28px;font-weight:800;color:#1b2a55}
 .slogan{margin-top:4px;font-size:12px;font-weight:600;color:var(--sub);opacity:.7}
 h1 a{display:flex;align-items:center;gap:9px}
 #cats{display:flex;gap:12px;margin-top:8px;border:0;padding:4px 0;overflow-x:auto;white-space:nowrap;font-size:14px}
@@ -99,8 +99,8 @@ h1 img{height:34px}
 .top{gap:6px}
 .sub{justify-content:flex-end}
 #langBtn{flex:none;width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--accent);font-size:12px;font-weight:700}
-article.latest{background:rgba(255,247,214,.92);box-shadow:inset 4px 0 #f0a800}
-.badge{margin:0 auto 0 8px;padding:1px 8px;border-radius:999px;background:#e5484d;color:#fff;font-size:11px;font-weight:700}
+article.latest{background:#fdf1f1;box-shadow:inset 4px 0 #b8252d}
+.badge{margin:0 auto 0 8px;padding:1px 8px;border-radius:999px;background:#b8252d;color:#fff;font-size:11px;font-weight:700}
 header .top{justify-content:flex-start;gap:8px;height:40px}
 header h1{margin-right:auto}
 header h1 img{height:38px}
@@ -125,7 +125,7 @@ footer p{padding:0;font-size:13px;flex:1}
 <body>
 <div class="wrap">
 <header>
-  <div class="top"><h1><a href="/" aria-label="아르볼 홈"><img src="/logo-v2.png" alt="아르볼 ARVOEL.COM"></a></h1>
+  <div class="top"><h1><a href="/" aria-label="아르볼 홈"><img src="/logo-av.png" alt="아르볼 ARVOEL"></a></h1>
     <button id="langBtn" type="button">EN</button>
     <button id="scrapBtn" aria-pressed="false" aria-label="스크랩한 기사 보기" title="스크랩한 기사"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
   </div>
@@ -219,11 +219,11 @@ const list = () => {
 };
 const filtered = () => {
   const q = words();
-  const matches = n => q.every(w => (n.title + ' ' + n.summary + ' ' + n.source).toLowerCase().includes(w));
+  const matches = n => q.every(w => (n.title + ' ' + n.source).toLowerCase().includes(w));
   if (scrapView) return scraps.filter(matches);
   const inTab = n => checked.has(n.category || '기타') && (source === '전체' || n.source === source || n.region === REGION[source]);
   const local = items.filter(n => inTab(n) && !(showPin() && n.link === pinned.link) &&
-    q.every(w => (n.title + ' ' + n.summary + ' ' + n.source).toLowerCase().includes(w)));
+    q.every(w => (n.title + ' ' + n.source).toLowerCase().includes(w)));
   if (!q.length) return local;
   const titles = new Set(local.map(n => n.title));
   return [...local, ...results.filter(n => inTab(n) && !titles.has(n.title))];
@@ -266,9 +266,7 @@ function card(n) {
     label + ' ', el('b', { textContent: '★'.repeat(k) }), el('i', { textContent: '★'.repeat(5 - k) }));
   const note = [n.outlets > 1 ? L(`${n.outlets}개 언론사 보도`, `${n.outlets} outlets`) : '', n.views ? L(`조회 ${n.views}`, `${n.views} views`) : ''].filter(Boolean).join(', ');
   if (n.importance) a.append(el('div', { className: 'stars' }, stars(L('중요', 'Key'), n.importance), stars(L('긴급', 'Urgent'), n.urgency), el('small', { textContent: note })));
-  if (n.image) a.append(el('img', { src: n.image, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer', onerror() { this.remove(); } }));
   a.append(el('a', { ...link, onclick() { stats('view&id=' + n.id); } }, el('h2', { textContent: n.title })));
-  if (n.summary) a.append(el('p', { textContent: n.summary }));
   a.append(el('a', { ...link, className: 'more', textContent: L('기사 원문 보기', 'Read original'), onclick() { stats('view&id=' + n.id); } }));
   a.append(el('button', { className: 'share', textContent: L('공유', 'Share'), onclick() { share(n, this); } }));
   a.append(el('button', { className: 'share', textContent: isScrapped(n) ? L('스크랩됨', 'Saved') : L('스크랩', 'Save'), onclick() { toggleScrap(n, this); } }));
@@ -352,7 +350,7 @@ function render() {
   $('feed').replaceChildren();
   shown = 0;
   if (showPin()) {
-    const first = card({ ...pinned, ...items.find(n => n.link === pinned.link), image: pinned.image });
+    const first = card({ ...pinned, ...items.find(n => n.link === pinned.link) });
     first.prepend(el('div', { className: 'meta', textContent: L('공유받은 기사', 'Shared with you') }));
     $('feed').append(first);
   }

@@ -15,7 +15,8 @@ export default async function handler(req, res) {
   try { if (Number(await redis(['GET', key])) >= 5) return fail(429, '여러 번 틀렸습니다. 10분 뒤에 다시 시도해 주세요.'); } catch {}
 
   const { password, message } = req.body ?? {};
-  if (!timingSafeEqual(hash(password), hash(process.env.ADMIN_PASSWORD || '1224'))) {
+  if (!process.env.ADMIN_PASSWORD) return fail(503, 'Vercel에 ADMIN_PASSWORD를 먼저 등록해 주세요.');
+  if (!timingSafeEqual(hash(password), hash(process.env.ADMIN_PASSWORD))) {
     try { await redis(['INCR', key]); await redis(['EXPIRE', key, 600]); } catch {}
     return fail(401, '비밀번호가 맞지 않습니다.');
   }

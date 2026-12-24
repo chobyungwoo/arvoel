@@ -69,18 +69,15 @@ const text = s => decode(decode(s).replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' '
 
 export function parse(xml, source) {
   return (xml.match(/<item[\s>][\s\S]*?<\/item>/g) ?? []).map(item => {
-    const body = raw(item, 'description');
-    const image = item.match(/<(?:media:content|media:thumbnail|enclosure)[^>]*?url=["']([^"']+)/)?.[1]
-      ?? decode(body).match(/<img[^>]*?src=["']([^"']+)/)?.[1] ?? '';
     let date = raw(item, 'pubDate') || raw(item, 'dc:date');
     date = date.replace(/^(\d{4})\.(\d\d)\.(\d\d)/, '$1-$2-$3');
     if (/^\d{4}-\d\d-\d\d[ T][\d:]+$/.test(date)) date = date.replace(' ', 'T') + '+09:00';
     return {
       source,
       title: text(raw(item, 'title')),
-      summary: text(body).slice(0, 140),
+      summary: '', // 이용 허락 전에는 제목과 링크만
       link: decode(raw(item, 'link')),
-      image: decode(image).replace(/^http:/, 'https:'),
+      image: '',
       time: Date.parse(date) || 0,
     };
   }).filter(n => n.title && /^https?:\/\//.test(n.link));
