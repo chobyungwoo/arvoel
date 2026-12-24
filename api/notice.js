@@ -1,37 +1,18 @@
-import { unpackNotice } from './_notice.js';
+// 사이트에 게시 중인 공지 목록 (누구나 읽기)
 import { redis } from './stats.js';
 
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+export const KEY = 'arvoel:posts';
+export async function readPosts() {
+  return JSON.parse((await redis(['GET', KEY])) || '[]');
+}
 
 export default async function handler(req, res) {
-  let token = req.query.d;
-  const id = String(req.query.id ?? '');
-  if (!token && /^[0-9a-f]{16}$/.test(id)) {
-    try { token = await redis(['GET', 'arvoel:n:' + id]); } catch {}
+  try {
+    const posts = await readPosts();
+    res.setHeader('Cache-Control', 's-maxage=20');
+    res.status(200).json({ posts });
+  } catch {
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(502).json({ posts: [] });
   }
-  const message = unpackNotice(token);
-  const self = 'https://www.arvoel.com/notice?' + (req.query.d ? 'd=' + encodeURIComponent(token) : 'id=' + id);
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store');
-  res.status(message ? 200 : 404).send(`<!doctype html>
-<html lang="ko"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<meta property="og:url" content="${esc(self)}">
-<title>모바일 뉴스포털 아르볼 (ARVOEL.com)</title>
-<link rel="icon" href="/favicon-av.png">
-<meta property="og:title" content="모바일 뉴스포털 아르볼 (ARVOEL.com)">
-<meta property="og:description" content="${esc((message ?? '아르볼 뉴스').slice(0, 80))}">
-<meta property="og:image" content="https://www.arvoel.com/og-av.png">
-<style>
-body{margin:0;background:#fff;color:#141c33;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;text-align:center}
-main{max-width:420px;margin:auto;padding:32px 20px}
-.logo{display:block;width:70%;margin:0 auto 20px}
-.msg{background:#edf0f6;border-radius:20px;padding:22px 18px;font-size:17px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;word-break:keep-all}
-a{display:block;margin-top:20px;padding:15px;border-radius:14px;background:#1b2a55;color:#fff;font-weight:700;text-decoration:none}
-</style></head><body><main>
-<img class="logo" src="/logo-av-full.png" alt="ARVOEL 로고">
-<div class="msg">${esc(message ?? '공지를 찾을 수 없어요.')}</div>
-<a href="/">아르볼 뉴스 보러 가기</a>
-</main></body></html>`);
 }

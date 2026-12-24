@@ -136,6 +136,8 @@ header .sub #press{flex-basis:220px;max-width:220px}
 #banner{left:24px}
 #auto{right:24px}
 }
+.notice{background:#fff8e1!important;border-left:4px solid #1b2a55!important}
+.notice p{padding:8px 0 0;white-space:pre-wrap;color:inherit;font-size:16px;line-height:1.7}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"아르볼","alternateName":"Arvoel","url":"https://www.arvoel.com/","logo":"https://www.arvoel.com/apple-touch-icon.png","sameAs":["https://www.instagram.com/arvoel.news/"]}</script>
 </head>
@@ -367,6 +369,17 @@ function more() {
       el('a', { className: 'follow', href: 'https://www.instagram.com/arvoel.news/', rel: 'noreferrer', }, el('img', { src: '/instagram.png', alt: '', onerror() { this.remove(); } }), L('@arvoel.news 팔로우', 'Follow & DM @arvoel.news'))));
   }
 }
+let posts = [];
+// 공지는 첫 화면의 첫 기사 바로 다음에 넣습니다. 검색과 스크랩 화면에서는 숨깁니다.
+function placeNotices() {
+  if (scrapView || $('q').value.trim() || !posts.length) return;
+  const cards = posts.map(p => el('article', { className: 'notice' },
+    el('div', { className: 'meta' }, el('b', { textContent: '📢 공지' }), el('time', { textContent: new Date(p.time).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }) })),
+    el('p', { textContent: p.text, style: 'padding:0 16px' })));
+  const first = $('feed').querySelector('article');
+  if (first) first.after(...cards);
+  else $('feed').prepend(...cards);
+}
 function render() {
   $('feed').replaceChildren();
   shown = 0;
@@ -376,6 +389,7 @@ function render() {
     $('feed').append(first);
   }
   more();
+  placeNotices();
   found();
 }
 async function load() {
@@ -383,15 +397,19 @@ async function load() {
   busy = true;
   $('status').textContent = L('뉴스를 불러오는 중…', 'Loading news…');
   try {
+    // 공지를 함께 받아 첫 화면부터 보이게 합니다.
+    const notices = fetch('/api/notice', { signal: AbortSignal.timeout(4000) }).then(r => r.json()).then(d => { posts = d.posts || []; }).catch(() => {});
     const r = await fetch('/api/news', { cache: 'no-store' });
     if (!r.ok) throw new Error();
     const data = await r.json();
+    await notices;
     items = rotate(data.items);
     last = Date.now();
     render();
     remember();
     $('status').textContent = data.failed.length ? L(data.failed.join(', ') + ' 뉴스를 가져오지 못했어요.', 'Some sources are unavailable.') : L('업데이트 ', 'Updated ') + new Date().toLocaleTimeString(L('ko-KR', 'en-US'), { hour: '2-digit', minute: '2-digit' });
   } catch {
+    render();
     $('status').textContent = L('뉴스를 불러오지 못했어요. 화면을 당겨 다시 시도해 주세요.', 'Could not load news. Pull down to retry.');
   }
   busy = false;

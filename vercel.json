@@ -10,10 +10,13 @@
     {
       "source": "/admin",
       "destination": "/admin.html"
-    },
+    }
+  ],
+  "redirects": [
     {
       "source": "/notice",
-      "destination": "/api/notice"
+      "destination": "/",
+      "permanent": false
     }
   ]
 }

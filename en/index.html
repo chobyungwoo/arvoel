@@ -50,6 +50,8 @@ article{display:flex;flex-direction:column;border:1px solid #e3e7ef;border-radiu
 footer{padding-left:24px}
 #auto{right:24px}
 }
+.notice{background:#fff8e1!important;border-left:4px solid #1b2a55!important}
+.notice p{padding:8px 0 0;white-space:pre-wrap;color:inherit;font-size:16px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -73,7 +75,7 @@ footer{padding-left:24px}
 <script>
 const $ = id => document.getElementById(id);
 const CATS = ['All', 'Markets', 'Tech', 'K-Culture', 'Politics', 'Living in Korea'];
-let items = [], saved = [], cat = 'All', savedView = false, shown = 0;
+let posts = [], items = [], saved = [], cat = 'All', savedView = false, shown = 0;
 try {
   localStorage.setItem('lang', 'en');
   saved = JSON.parse(localStorage.getItem('saved-en')) || [];
@@ -139,6 +141,13 @@ function render() {
   $('feed').replaceChildren();
   shown = 0;
   more();
+  if (!savedView && !$('q').value.trim()) {
+    const cards = posts.filter(p => p.textEn).map(p => el('article', { className: 'notice' },
+      el('div', { className: 'meta' }, el('b', { textContent: '📢 Notice' })), el('p', { textContent: p.textEn })));
+    const first = $('feed').querySelector('article');
+    if (first) first.after(...cards);
+    else $('feed').prepend(...cards);
+  }
   const total = list().length;
   if (items.length || savedView) $('status').textContent = total ? `${total} ${savedView ? 'saved' : 'headlines'}` : savedView ? 'Nothing saved yet.' : 'No matching headlines.';
   [...$('cats').children].forEach(b => b.setAttribute('aria-pressed', b.textContent === cat));
@@ -146,9 +155,11 @@ function render() {
 }
 async function load() {
   try {
+    const notices = fetch('/api/notice', { signal: AbortSignal.timeout(4000) }).then(r => r.json()).then(d => { posts = d.posts || []; }).catch(() => {});
     const r = await fetch('/api/en');
     if (!r.ok) throw new Error();
     items = (await r.json()).items;
+    await notices;
     render();
   } catch {
     $('status').textContent = 'Could not load news. Please reload the page.';
