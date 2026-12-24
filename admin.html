@@ -69,7 +69,7 @@ async function copy() {
 $('copy').onclick = copy;
 $('share').onclick = async () => {
   if (!navigator.share) return copy();
-  try { await navigator.share({ title: '아르볼 공지', text: '아르볼 공지', url: link }); } catch {}
+  try { await navigator.share({ title: '가장 편리한 모바일 뉴스포털 알보엘! (ARVOEL.com)', text: '가장 편리한 모바일 뉴스포털 알보엘! (ARVOEL.com)', url: link }); } catch {}
 };
 $('open').onclick = () => window.open(link, '_blank', 'noopener');
 </script>
