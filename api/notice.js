@@ -10,12 +10,14 @@ export default async function handler(req, res) {
     try { token = await redis(['GET', 'arvoel:n:' + id]); } catch {}
   }
   const message = unpackNotice(token);
+  const self = 'https://www.arvoel.com/notice?' + (req.query.d ? 'd=' + encodeURIComponent(token) : 'id=' + id);
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
   res.status(message ? 200 : 404).send(`<!doctype html>
 <html lang="ko"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta property="og:url" content="${esc(self)}">
 <title>가장 편리한 모바일 뉴스포털 알보엘! (ARVOEL.com)</title>
 <link rel="icon" href="/favicon-v2.png">
 <meta property="og:title" content="가장 편리한 모바일 뉴스포털 알보엘! (ARVOEL.com)">
