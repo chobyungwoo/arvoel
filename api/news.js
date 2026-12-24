@@ -25,36 +25,24 @@ const FEEDS = [
   ['JTBC', 'kr', ['https://fs.jtbc.co.kr/RSS/economy.xml', google('news.jtbc.co.kr')]],
   ['SBS', 'kr', ['https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=02&plink=RSSREADER', google('news.sbs.co.kr')]],
   ['조선일보', 'kr', ['https://www.chosun.com/arc/outboundfeeds/rss/category/economy/?outputType=xml', google('chosun.com/economy')]],
-  ['CNN', 'us', [google('cnn.com/business', true)]],
-  ['CNBC', 'us', ['https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114']],
-  ['MarketWatch', 'us', ['https://feeds.content.dowjones.io/public/rss/mw_topstories', google('marketwatch.com', true)]],
 ];
 
 // 경제 외 분야: 연합뉴스 RSS, 실패하면 Google 뉴스
-const search = word => `https://news.google.com/rss/search?q=${encodeURIComponent(word + ' when:24h')}&hl=ko&gl=KR&ceid=KR:ko`;
 for (const [category, file, word] of [['정치', 'politics', '정치'], ['사회', 'society', '사회'], ['국제', 'international', '국제'], ['연예', 'entertainment', '연예'], ['스포츠', 'sports', '스포츠']]) {
-  FEEDS.push(['연합뉴스', 'kr', [`https://www.yna.co.kr/rss/${file}.xml`, search(word)], category]);
+  FEEDS.push(['연합뉴스', 'kr', [`https://www.yna.co.kr/rss/${file}.xml`, google('yna.co.kr')], category]);
 }
-FEEDS.push(['IT 뉴스', 'kr', ['https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ko&gl=KR&ceid=KR:ko', search('IT 기술')], 'IT']);
 
-// 미국 주요 언론. 'auto'는 제목으로 분야를 추정합니다.
-const nyt = name => `https://rss.nytimes.com/services/xml/rss/nyt/${name}.xml`;
-for (const [name, url, site, category] of [
-  ['NYT', nyt('HomePage'), 'nytimes.com', 'auto'],
-  ['NYT', nyt('Politics'), 'nytimes.com/section/politics', '정치'],
-  ['NYT', nyt('World'), 'nytimes.com/section/world', '국제'],
-  ['NYT', nyt('Technology'), 'nytimes.com/section/technology', 'IT'],
-  ['NYT', nyt('Arts'), 'nytimes.com/section/arts', '연예'],
-  ['NYT', nyt('Sports'), 'nytimes.com/athletic', '스포츠'],
-  ['NBC News', 'https://feeds.nbcnews.com/nbcnews/public/news', 'nbcnews.com', 'auto'],
-  ['ABC News', 'https://abcnews.go.com/abcnews/topstories', 'abcnews.go.com', 'auto'],
-  ['CBS News', 'https://www.cbsnews.com/latest/rss/main', 'cbsnews.com', 'auto'],
-  ['NPR', 'https://feeds.npr.org/1001/rss.xml', 'npr.org', 'auto'],
-  ['Fox News', 'https://moxie.foxnews.com/google-publisher/latest.xml', 'foxnews.com', 'auto'],
-  ['ESPN', 'https://www.espn.com/espn/rss/news', 'espn.com', '스포츠'],
-  ['Variety', 'https://variety.com/feed/', 'variety.com', '연예'],
-  ['TechCrunch', 'https://techcrunch.com/feed/', 'techcrunch.com', 'IT'],
-]) FEEDS.push([name, 'us', [url, google(site, true)], category]);
+// 추가 국내 언론: 자체 RSS가 안 되면 Google 뉴스의 해당 매체 검색
+for (const [name, urls, category] of [
+  ['한겨레', ['https://www.hani.co.kr/rss/economy/', google('hani.co.kr')], '경제'],
+  ['경향신문', ['https://www.khan.co.kr/rss/rssdata/economy_news.xml', google('khan.co.kr')], '경제'],
+  ['동아일보', ['https://rss.donga.com/economy.xml', google('donga.com')], '경제'],
+  ['중앙일보', [google('joongang.co.kr')], 'auto'],
+  ['KBS', [google('news.kbs.co.kr')], 'auto'],
+  ['MBC', [google('imnews.imbc.com')], 'auto'],
+  ['YTN', [google('ytn.co.kr')], 'auto'],
+  ['전자신문', [google('etnews.com')], 'IT'],
+]) FEEDS.push([name, 'kr', urls, category]);
 
 const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', middot: '·', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”' };
 const decode = s => s.replace(/&(#x?[0-9a-f]+|\w+);/gi, (m, e) => {

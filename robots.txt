@@ -3,5 +3,6 @@ Allow: /
 Disallow: /api/
 Disallow: /admin
 Allow: /api/news
+Allow: /api/en
 
 Sitemap: https://www.arvoel.com/sitemap.xml

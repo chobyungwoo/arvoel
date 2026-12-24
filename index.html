@@ -10,6 +10,9 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 뉴스를 모바일에서 모아 보는 아르볼.">
 <link rel="canonical" href="https://www.arvoel.com/">
+<link rel="alternate" hreflang="ko" href="https://www.arvoel.com/">
+<link rel="alternate" hreflang="en" href="https://www.arvoel.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://www.arvoel.com/en/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="아르볼 | 모든 뉴스">
 <meta property="og:image" content="https://www.arvoel.com/og-av.png">
@@ -119,6 +122,20 @@ footer p{padding:0;font-size:13px;flex:1}
 #cats{gap:6px}
 #cats input{width:14px;height:14px}
 .share{margin:6px 8px 0 0;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px}
+@media (min-width:900px){
+.wrap{max-width:1280px}
+header{padding:12px 24px}
+header .top{max-width:none}
+header .sub #press{flex-basis:220px;max-width:220px}
+#status{padding:12px 24px}
+#feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));grid-auto-flow:dense;gap:16px;padding:0 24px}
+#feed article{display:flow-root;border:1px solid var(--line);border-radius:16px}
+#feed article.latest{box-shadow:inset 4px 0 #b8252d}
+#feed #insta{grid-column:1/-1;border:0;border-radius:16px}
+.wrap footer{padding:24px 24px 88px}
+#banner{left:24px}
+#auto{right:24px}
+}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"아르볼","alternateName":"Arvoel","url":"https://www.arvoel.com/","logo":"https://www.arvoel.com/apple-touch-icon.png","sameAs":["https://www.instagram.com/arvoel.news/"]}</script>
 </head>
@@ -170,10 +187,7 @@ const L = (ko, en) => lang === 'en' ? en : ko;
 const EN = { 전체: 'All', 국내: 'Korea', 미국: 'US', 경제: 'Economy', 정치: 'Politics', IT: 'Tech', 사회: 'Society', 국제: 'World', 연예: 'Entertainment', 스포츠: 'Sports', 기타: 'Other',
   연합뉴스: 'Yonhap', 한국경제: 'Hankyung', 매일경제: 'Maeil Business', 조선일보: 'Chosun', 'IT 뉴스': 'IT News', 'Google 뉴스': 'Google News' };
 const name = v => L(v, EN[v] || v);
-const PRESS = {
-  국내: ['연합뉴스', '한국경제', '매일경제', 'JTBC', 'SBS', '조선일보'],
-  미국: ['CNN', 'CNBC', 'MarketWatch', 'NYT', 'NBC News', 'ABC News', 'CBS News', 'NPR', 'Fox News', 'ESPN', 'Variety', 'TechCrunch'],
-};
+const PRESS = ['연합뉴스', '한국경제', '매일경제', '조선일보', '중앙일보', '동아일보', '한겨레', '경향신문', 'KBS', 'MBC', 'SBS', 'JTBC', 'YTN', '전자신문'];
 const REGION = { 국내: 'kr', 미국: 'us' };
 // 띄어 쓴 단어가 모두 들어 있는 기사를 찾습니다.
 let pinned = null;
@@ -335,10 +349,17 @@ async function share(n, button) {
     if (e.name !== 'AbortError') button.textContent = L('공유하지 못했어요', 'Share failed');
   }
 }
+let observer;
+function recheck() {
+  if (!observer) return;
+  observer.unobserve($('end'));
+  observer.observe($('end'));
+}
 function more() {
   const next = list().slice(shown, shown + 10);
   $('feed').append(...next.map(card));
   shown += next.length;
+  if (next.length) recheck();
   // 기사를 어느 정도 읽은 지점에 한 번만 안내합니다.
   if (!scrapView && !document.getElementById('insta') && $('feed').children.length >= 8) {
     $('feed').children[7].after(el('aside', { id: 'insta' },
@@ -394,7 +415,8 @@ const release = e => {
 };
 addEventListener('touchend', release);
 addEventListener('touchcancel', release);
-new IntersectionObserver(([e]) => e.isIntersecting && (items.length || results.length || scrapView) && more(), { rootMargin: '600px' }).observe($('end'));
+observer = new IntersectionObserver(([e]) => e.isIntersecting && (items.length || results.length || scrapView) && more(), { rootMargin: '600px' });
+observer.observe($('end'));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && scrollY < 200 && Date.now() - last > 180000) load(); });
 // 아래로 내리면 상단 메뉴를 숨기고, 올리면 다시 보여줍니다.
 let lastY = 0;
@@ -422,11 +444,7 @@ function applyCats() {
   scrollTo(0, 0);
 }
 $('cats').append(el('label', {}, allBox, '전체'), ...CATS.map((c, i) => el('label', {}, boxes[i], c)));
-$('press').append(
-  el('option', { value: '전체', textContent: '전체 언론사' }),
-  ...Object.entries(PRESS).map(([region, names]) => el('optgroup', { label: region, className: region },
-    el('option', { value: region, textContent: region + ' 전체' }),
-    ...names.map(name => el('option', { value: name, textContent: name })))));
+$('press').append(el('option', { value: '전체', textContent: '전체 언론사' }), ...PRESS.map(n => el('option', { value: n, textContent: n })));
 $('press').onchange = () => { source = $('press').value; render(); scrollTo(0, 0); };
 $('scrapBtn').onclick = () => {
   scrapView = !scrapView;
@@ -459,7 +477,6 @@ function applyLang() {
   for (const o of $('press').querySelectorAll('option')) {
     o.textContent = o.value === '전체' ? L('전체 언론사', 'All sources') : REGION[o.value] ? name(o.value) + L(' 전체', ' (all)') : name(o.value);
   }
-  for (const g of $('press').querySelectorAll('optgroup')) g.label = name(g.className);
   const [about, ask, dm, tail, follow] = FOOT[lang];
   const p = document.querySelector('footer p');
   const [br1, dmLink, br2, followLink] = [el('br'), p.querySelector('.dm'), el('br'), p.querySelector('.follow')];
@@ -472,20 +489,24 @@ function applyLang() {
   setStats();
   autoLabel();
 }
-$('langBtn').onclick = () => {
-  lang = lang === 'ko' ? 'en' : 'ko';
-  try { localStorage.setItem('lang', lang); } catch {}
-  applyLang();
-  render();
-};
+$('langBtn').onclick = () => { location.href = '/en/'; };
 // 국내 접속은 한국어·국내 언론, 국외 접속은 영어·미국 언론으로 시작합니다.
 async function initLocale() {
   let country = '';
   try { country = (await (await fetch('/api/geo', { signal: AbortSignal.timeout(2500) })).json()).country; } catch {}
   const abroad = country ? country !== 'KR' : !navigator.language.startsWith('ko');
-  source = $('press').value = abroad ? '미국' : '국내';
-  lang = abroad ? 'en' : 'ko';
-  try { lang = localStorage.getItem('lang') || lang; } catch {}
+  let chosen = '';
+  try {
+    if (params.get('lang') === 'ko') localStorage.setItem('lang', 'ko');
+    chosen = localStorage.getItem('lang') || '';
+  } catch {}
+  if (params.get('lang') === 'ko') chosen = 'ko';
+  const bot = /bot|crawl|spider|slurp|yeti|facebookexternalhit|kakaotalk-scrap/i.test(navigator.userAgent);
+  if (!sharedKey && !bot && (chosen === 'en' || (!chosen && abroad))) {
+    location.replace('/en/');
+    await new Promise(() => {});
+  }
+  source = $('press').value = '전체';
   applyLang();
 }
 initLocale().then(loadShared).then(load).then(() => {

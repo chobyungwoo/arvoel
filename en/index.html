@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arvoel | Korea News in English: Markets, Tech, K-Culture</title>
+<meta name="description" content="Headlines about Korea in English: markets, tech, K-culture, politics and living in Korea, with links to the original sources.">
+<link rel="canonical" href="https://www.arvoel.com/en/">
+<link rel="alternate" hreflang="ko" href="https://www.arvoel.com/">
+<link rel="alternate" hreflang="en" href="https://www.arvoel.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://www.arvoel.com/en/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Arvoel | Korea News in English">
+<meta property="og:description" content="Markets, tech, K-culture, politics and living in Korea.">
+<meta property="og:url" content="https://www.arvoel.com/en/">
+<meta property="og:image" content="https://www.arvoel.com/og-av.png">
+<link rel="icon" type="image/png" href="/favicon-av.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#f7f8fb;color:#141c33;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:520px;margin:auto}
+header{position:sticky;top:0;z-index:1;background:#edf0f6;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px}
+.top{display:flex;align-items:center;gap:8px}
+.top a:first-child{margin-right:auto}
+.top img{display:block;height:36px;width:auto}
+.pill,button{font:inherit;font-size:13px;font-weight:600;border:1px solid #e3e7ef;border-radius:999px;background:#fff;color:#1b2a55;padding:7px 12px;text-decoration:none;cursor:pointer}
+button[aria-pressed=true]{background:#1b2a55;color:#fff}
+#q{width:100%;margin-top:8px;padding:10px 12px;font:inherit;font-size:16px;border:1px solid #e3e7ef;border-radius:12px}
+nav{display:flex;gap:6px;margin-top:8px;overflow-x:auto;white-space:nowrap}
+nav button{flex:none}
+#status{padding:8px 16px;font-size:13px;color:#5b657c}
+article{background:#fff;border-bottom:8px solid #e3e7ef;padding:16px}
+.meta{font-size:13px;color:#5b657c;line-height:1.6}
+.meta b{color:#b8252d}
+h2{font-size:19px;line-height:1.4;margin:6px 0 12px}
+h2 a{color:inherit;text-decoration:none}
+.actions{display:flex;justify-content:flex-end;gap:8px}
+footer{padding:20px 16px 90px;font-size:13px;line-height:1.7;color:#5b657c}
+#auto{position:fixed;right:max(12px,calc(50% - 248px));bottom:calc(14px + env(safe-area-inset-bottom));box-shadow:0 4px 14px rgba(27,42,85,.18)}
+@media (min-width:900px){
+.wrap{max-width:1280px}
+header{padding:12px 24px}
+#q{max-width:560px}
+h1,#status{padding-left:24px!important}
+#feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;padding:0 24px}
+article{display:flex;flex-direction:column;border:1px solid #e3e7ef;border-radius:16px}
+.actions{margin-top:auto}
+footer{padding-left:24px}
+#auto{right:24px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="top">
+    <a href="/en/" aria-label="Arvoel home"><img src="/logo-av.png" alt="ARVOEL"></a>
+    <a class="pill" href="/?lang=ko" hreflang="ko" lang="ko">한국어</a>
+    <button id="savedBtn" aria-pressed="false">Saved</button>
+  </div>
+  <input id="q" type="search" placeholder="Search headlines" aria-label="Search headlines" autocomplete="off">
+  <nav id="cats" aria-label="Topics"></nav>
+</header>
+<h1 style="font-size:16px;padding:12px 16px 0">Korea news in English</h1>
+<div id="status" role="status">Loading news…</div>
+<main id="feed"></main>
+<div id="end"></div>
+<footer>Arvoel collects English headlines about Korea and links to the original publishers. Copyright in each story belongs to its publisher. Questions or requests: <a href="https://ig.me/m/arvoel.news" rel="noreferrer">Instagram @arvoel.news</a></footer>
+</div>
+<button id="auto" aria-pressed="false">▼ Auto</button>
+<script>
+const $ = id => document.getElementById(id);
+const CATS = ['All', 'Markets', 'Tech', 'K-Culture', 'Politics', 'Living in Korea'];
+let items = [], saved = [], cat = 'All', savedView = false, shown = 0;
+try {
+  localStorage.setItem('lang', 'en');
+  saved = JSON.parse(localStorage.getItem('saved-en')) || [];
+  if (CATS.includes(localStorage.getItem('cat-en'))) cat = localStorage.getItem('cat-en');
+} catch {}
+
+const el = (tag, props = {}, ...kids) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids);
+  return node;
+};
+// 한국 시간과 방문자 현지 시간. 두 시간이 같으면 한 번만 표시합니다.
+const fmt = (t, zone) => new Intl.DateTimeFormat('en-US', { timeZone: zone, month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(t);
+function when(t) {
+  if (!t) return '';
+  const korea = fmt(t, 'Asia/Seoul'), local = fmt(t);
+  return korea === local ? `${korea} KST` : `${korea} KST · ${local} your time`;
+}
+const list = () => {
+  const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+  return (savedView ? saved : items.filter(n => cat === 'All' || n.category === cat))
+    .filter(n => words.every(w => (n.title + ' ' + n.source).toLowerCase().includes(w)));
+};
+function count(type) {
+  fetch('/api/stats?type=' + type, { method: 'POST', keepalive: true }).catch(() => {});
+}
+async function share(n, button) {
+  try {
+    if (navigator.share) await navigator.share({ title: n.title, text: n.title, url: n.link });
+    else {
+      await navigator.clipboard.writeText(n.title + '\n' + n.link);
+      button.textContent = 'Link copied';
+    }
+    count('shares');
+  } catch (e) {
+    if (e.name !== 'AbortError') button.textContent = 'Share failed';
+  }
+}
+function toggle(n, button) {
+  const has = saved.some(s => s.link === n.link);
+  const next = has ? saved.filter(s => s.link !== n.link) : [n, ...saved];
+  try { localStorage.setItem('saved-en', JSON.stringify(next)); } catch { button.textContent = 'Not saved'; return; }
+  saved = next;
+  if (savedView) render();
+  else button.textContent = has ? 'Save' : 'Saved ✓';
+}
+function card(n) {
+  return el('article', {},
+    el('div', { className: 'meta' }, el('b', { textContent: n.category }), ' · ' + n.source, el('br'), when(n.time)),
+    el('h2', {}, el('a', { href: n.link, rel: 'noreferrer', textContent: n.title })),
+    el('div', { className: 'actions' },
+      el('button', { textContent: saved.some(s => s.link === n.link) ? 'Saved ✓' : 'Save', onclick() { toggle(n, this); } }),
+      el('button', { textContent: 'Share', onclick() { share(n, this); } })));
+}
+let observer;
+function more() {
+  const next = list().slice(shown, shown + 15);
+  $('feed').append(...next.map(card));
+  shown += next.length;
+  if (next.length && observer) { observer.unobserve($('end')); observer.observe($('end')); }
+}
+function render() {
+  $('feed').replaceChildren();
+  shown = 0;
+  more();
+  const total = list().length;
+  if (items.length || savedView) $('status').textContent = total ? `${total} ${savedView ? 'saved' : 'headlines'}` : savedView ? 'Nothing saved yet.' : 'No matching headlines.';
+  [...$('cats').children].forEach(b => b.setAttribute('aria-pressed', b.textContent === cat));
+  $('cats').hidden = savedView;
+}
+async function load() {
+  try {
+    const r = await fetch('/api/en');
+    if (!r.ok) throw new Error();
+    items = (await r.json()).items;
+    render();
+  } catch {
+    $('status').textContent = 'Could not load news. Please reload the page.';
+  }
+}
+$('cats').append(...CATS.map(c => el('button', { textContent: c, onclick() {
+  cat = c;
+  try { localStorage.setItem('cat-en', c); } catch {}
+  render();
+  scrollTo(0, 0);
+} })));
+$('q').oninput = () => { render(); scrollTo(0, 0); };
+$('savedBtn').onclick = () => {
+  savedView = !savedView;
+  $('savedBtn').setAttribute('aria-pressed', savedView);
+  render();
+  scrollTo(0, 0);
+};
+observer = new IntersectionObserver(([e]) => e.isIntersecting && more(), { rootMargin: '600px' });
+observer.observe($('end'));
+
+let timer = 0;
+function stop() {
+  clearInterval(timer);
+  timer = 0;
+  $('auto').textContent = '▼ Auto';
+  $('auto').setAttribute('aria-pressed', 'false');
+}
+$('auto').onclick = () => {
+  if (timer) return stop();
+  timer = setInterval(() => scrollBy(0, 2), 25);
+  $('auto').textContent = '■ Stop';
+  $('auto').setAttribute('aria-pressed', 'true');
+};
+for (const type of ['touchstart', 'wheel', 'keydown']) addEventListener(type, e => { if (timer && e.target !== $('auto')) stop(); }, { passive: true });
+render();
+load();
+</script>
+</body>
+</html>
