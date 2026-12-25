@@ -1,7 +1,12 @@
-// 키즈 뉴스 사진. 이용 조건을 확인할 수 있는 곳(NASA, korea.kr 의 공공누리 1유형)에서만 후보를 가져옵니다. 관리자만 씁니다.
-const PHOTO_HOST = /^(([a-z0-9-]+\.)*nasa\.gov|d2pn8kiwq2w21t\.cloudfront\.net|([a-z0-9-]+\.)*korea\.kr)$/;
-const PAGE_HOST = /^([a-z0-9-]+\.)*(nasa\.gov|korea\.kr)$/;
-const OTHER = /©|copyright|all rights reserved|getty|reuters|\bAP\b|shutterstock|\b(ESA|CSA|JAXA|ISRO|CNES|DLR|STScI|IPAC|MSSS|ASU|SwRI|APL)\b|spacex|blue origin|boeing|lockheed|northrop|rocket lab|firefly|intuitive machines|astrobotic|universit|\buniv\b|institute|observatory|뉴스1|연합|뉴시스|저작권|무단/i;
+// 키즈 뉴스 사진. 이용 조건을 확인할 수 있는 곳(NASA·NOAA·NPS·USFWS, korea.kr 의 공공누리 1유형)에서만 후보를 가져옵니다. 관리자만 씁니다.
+const PHOTO_HOST = /^(([a-z0-9-]+\.)*(nasa|noaa|nps|fws)\.gov|d2pn8kiwq2w21t\.cloudfront\.net|([a-z0-9-]+\.)*korea\.kr)$/;
+const PAGE_HOST = /^([a-z0-9-]+\.)*((nasa|noaa|nps|fws)\.gov|korea\.kr)$/;
+// 저작자 표시에 있어야 하는 기관 이름. 다른 곳의 이름이 있으면 자동으로 넣지 않습니다.
+const AGENCY = [[/nasa\.gov|cloudfront\.net/, /NASA|JPL/i, 'NASA'], [/noaa\.gov/, /NOAA/i, 'NOAA'], [/nps\.gov/, /\bNPS\b|National Park Service/i, 'NPS'], [/fws\.gov/, /USFWS|Fish (and|&) Wildlife/i, 'USFWS']];
+const agencyOf = url => AGENCY.find(a => a[0].test(String(url).split('/')[2] || '')) || AGENCY[0];
+const OTHER = /©|copyright|all rights reserved|getty|reuters|\bAP\b|shutterstock|\b(ESA|CSA|JAXA|ISRO|CNES|DLR|STScI|IPAC|MSSS|ASU|SwRI|APL)\b|spacex|blue origin|boeing|lockheed|northrop|rocket lab|firefly|intuitive machines|astrobotic|universit|\buniv\b|\bUC\b|berkeley|college|museum|society|foundation|institute|observatory|뉴스1|연합|뉴시스|저작권|무단/i;
+// 'NASA Earth Observatory' 는 NASA 자체 표시라 'observatory' 검사에서 뺍니다.
+const other = text => OTHER.test(String(text).replace(/NASA(['’]s)? Earth Observatory/gi, 'NASA'));
 const LOGO = /\b(logo|insignia|emblem|meatball|patch|seal of)\b|로고|휘장|엠블럼/i;
 const PERSON = /\b(astronauts?|crew|portraits?|poses?|posing|administrator|engineers?|scientists?|team members?|technicians?|employees?|students?|people|visitors?|managers?|director)\b|우주비행사|인물|직원|장관|대표|관계자/i;
 const DRAWING = /artist[’']?s?[ -](concept|illustration|impression|rendering)|\b(illustration|rendering)\b|상상도|조감도|일러스트/i;
@@ -14,7 +19,7 @@ export function okPhotoUrl(url, host = PHOTO_HOST) {
 export function photoWarnings({ credit = '', title = '', caption = '', url = '' }) {
   const out = [], about = `${title} ${caption}`;
   if (!credit) out.push('저작자 표시를 찾지 못했어요. 원문에서 확인하세요.');
-  else if (OTHER.test(credit) || (!/NASA|JPL/i.test(credit) && !/korea\.kr/.test(url))) out.push(`NASA 말고 다른 저작자가 함께 표시돼 있어요: ${credit}`);
+  else if (other(credit) || (!/korea\.kr/.test(url) && !agencyOf(url)[1].test(credit))) out.push(`${agencyOf(url)[2]} 말고 다른 저작자가 함께 표시돼 있어요: ${credit}`);
   if (/©|copyright|all rights reserved|저작권|무단/i.test(about)) out.push('사진 설명에 저작권 표시가 있어요.');
   if (LOGO.test(about)) out.push('로고·휘장이 있는 사진일 수 있어요.');
   if (PERSON.test(about)) out.push('사람 얼굴이 중심인 사진일 수 있어요.');
@@ -55,14 +60,14 @@ export async function fromPage(url) {
   const html = (await r.text()).slice(0, 3e6);
   const korea = /(^|\.)korea\.kr$/.test(new URL(url).hostname);
   if (korea && !/공공누리[\s\S]{0,80}?(제?\s*1\s*유형)|opentype0?1\b|img_opentype01/.test(html)) return { items: [], notes: ['이 원문에서 공공누리 1유형 표시를 찾지 못해 사진을 가져오지 않았어요.'] };
-  const license = korea ? '공공누리 1유형 (사진마다 확인)' : 'NASA 이용 지침';
+  const license = korea ? '공공누리 1유형 (사진마다 확인)' : `${agencyOf(url)[2]} 이용 조건`;
   const items = [], seen = new Set();
   const add = (src, alt, caption, around = caption, fallback = false) => {
     let full;
     try { full = new URL(decode(src), url).href; } catch { return; }
     const key = full.split('?')[0];
     if (seen.has(key) || !okPhotoUrl(full) || !/\.(jpe?g|png|webp)$/i.test(key) || /logo|icon|sprite|avatar|opentype/i.test(key)) return;
-    const credit = line(around.match(/(?:image |photo )?(?:credits?|courtesy(?: of)?)\s*:?\s*([^|]{2,120})/i)?.[1]?.replace(/[.\s]+$/, '') ?? around.match(/\b(NASA(?:\/[\w.\- ]{2,40}){1,4})/)?.[1] ?? '', 120);
+    const credit = line(around.match(/(?:image |photo )?(?:credits?|courtesy(?: of)?)\s*:?\s*([^|]{2,120})/i)?.[1]?.replace(/[.\s]+$/, '') ?? around.match(/\b((?:NASA|NOAA|NPS|USFWS)(?:\/[\w.\- ]{2,40}){1,4})/)?.[1] ?? '', 120);
     if (korea && /©|저작권|무단|뉴스1|연합|뉴시스/.test(caption)) return;
     seen.add(key);
     items.push({ url: sized(full), thumb: sized(full), title: line(alt, 200), caption: line(caption, 400), credit: credit || (korea ? '대한민국 정책브리핑' : ''), license, page: url, around: line(around, 600), ...(fallback && { fallback: true }) });
@@ -116,18 +121,19 @@ export async function photoData(url) {
 }
 
 // 초안에 자동으로 넣을 사진: 원문 기사에서 앞에 있는 것부터, 걸리는 것이 없는 첫 사진입니다.
-// 저작자 표시가 없으면 NASA 로 적고 '자동 입력' 표시를 남깁니다. korea.kr 사진은 사진별 이용 조건을 확인할 수 없어 자동으로 넣지 않습니다.
+// 저작자 표시가 없으면 NASA·NOAA 는 기관 이름으로 적고 '자동 입력' 표시를 남깁니다. korea.kr 사진은 사진별 이용 조건을 확인할 수 없어 자동으로 넣지 않습니다.
 export async function autoPhoto(url) {
   if (/^https?:\/\/([a-z0-9-]+\.)*korea\.kr\//.test(url)) return { photo: null, note: 'korea.kr 사진은 사진마다 이용 조건을 확인해야 해서 자동으로 넣지 않았어요.', date: '' };
   const page = await fromPage(url);
-  const skipped = [];
+  const skipped = [], [, , agency] = agencyOf(url);
+  const fill = agency === 'NASA' || agency === 'NOAA' ? agency : '';
   for (const x of page.items) {
     // 기사에 사진이 있는데 모두 걸렸다면, 출처를 알 수 없는 대표 그림으로 대신하지 않습니다.
     if (x.fallback && page.figures) continue;
-    const why = photoWarnings({ ...x, credit: x.credit || 'NASA' });
-    if (x.around && OTHER.test(x.around) && !why.some(w => /저작/.test(w))) why.push('사진 설명에 NASA 말고 다른 저작자가 있어요.');
+    const why = photoWarnings({ ...x, credit: x.credit || fill });
+    if (x.around && other(x.around) && !why.some(w => /저작/.test(w))) why.push(`사진 설명에 ${agency} 말고 다른 저작자가 있어요.`);
     if (why.length) { skipped.push(why[0]); continue; }
-    return { photo: { ...x, credit: x.credit || 'NASA', autoCredit: !x.credit, auto: true }, note: skipped.length ? `앞의 사진 ${skipped.length}장은 건너뛰었어요: ${[...new Set(skipped)].join(' ')}` : '', date: page.date };
+    return { photo: { ...x, credit: x.credit || fill, autoCredit: !x.credit, auto: true }, note: skipped.length ? `앞의 사진 ${skipped.length}장은 건너뛰었어요: ${[...new Set(skipped)].join(' ')}` : '', date: page.date };
   }
   return { photo: null, note: skipped.length ? `자동으로 넣지 않았어요: ${[...new Set(skipped)].join(' ')}` : (page.notes[0] || '원문 기사에서 사진을 찾지 못했어요.'), date: page.date || '' };
 }

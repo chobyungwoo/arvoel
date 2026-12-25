@@ -99,7 +99,7 @@ function album() {
     <h2>${T('배경 고르기', 'Backgrounds')}</h2><div class="themes">${THEMES.map(([k, need, icon, ko, en]) => `<button type="button" data-theme-pick="${k}" ${lv < need ? 'disabled' : ''} aria-pressed="${document.body.dataset.theme === k}">${lv < need ? '🔒' : icon}<small>${T(ko, en)}${lv < need ? ' · Lv.' + need : ''}</small></button>`).join('')}</div>
     ${lv > 1 ? `<div class="row" style="justify-content:center"><button type="button" id="cert">📜 ${T('상장 받기', 'Certificate')}</button></div>` : ''}` : ''}
     <h2>${T('모은 도장', 'Stamp book')}</h2>
-    ${list.length ? `<div class="album">${list.map(x => `<div><span class="seal">★</span><small>${kind(x)}</small><b>${esc(title(x))}</b><small>${esc(x.date || T('예전', 'earlier'))}</small></div>`).join('')}</div>` : `<div class="state">${T('아직 도장이 없어요. 뉴스를 읽어 볼까요?', 'No stamps yet. Read some news!')}<a class="btn on" href="#news">${T('뉴스 보기', 'Read news')}</a></div>`}`;
+    ${list.length ? `<div class="album">${list.map(x => `<div><span class="seal">★</span><small>${kind(x)}</small><b>${esc(title(x))}</b><small>${esc(x.date || T('예전', 'earlier'))}</small></div>`).join('')}</div>` : `<div class="state">${T('아직 도장이 없어요. 읽으러 가 볼까요?', 'No stamps yet. Go and read!')}<a class="btn on" href="${newsOpen() ? '#news' : '#stories'}">${newsOpen() ? T('뉴스 보기', 'Read news') : T('동화 보기', 'See stories')}</a></div>`}`;
   app.querySelectorAll('[data-theme-pick]').forEach(b => b.onclick = () => { setTheme(b.dataset.themePick); app.querySelectorAll('[data-theme-pick]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   document.getElementById('cert')?.addEventListener('click', () => certificate(lv));
 }
@@ -108,7 +108,7 @@ function album() {
 const typedKey = () => `type-${current()?.id || 'guest'}-${today()}`;
 function mission() {
   const mine = myStamps().filter(x => x.date === today());
-  return [['#news', '📰', T('읽기', 'Read'), mine.some(isRead) ? 1 : 0, 1], ['#math', '🔢', T('수학', 'Math'), mine.some(isMath) ? 1 : 0, 1], ['#typing', '⌨️', T('타자', 'Typing'), Math.min(5, store.get(typedKey(), 0)), 5]];
+  return [[newsOpen() ? '#news' : '#stories', '📰', T('읽기', 'Read'), mine.some(isRead) ? 1 : 0, 1], ['#math', '🔢', T('수학', 'Math'), mine.some(isMath) ? 1 : 0, 1], ['#typing', '⌨️', T('타자', 'Typing'), Math.min(5, store.get(typedKey(), 0)), 5]];
 }
 function checkMission() {
   if (!current() || !mission().every(m => m[3] >= m[4])) return;
@@ -164,13 +164,17 @@ function profile(arg) {
     <div class="nations" role="group" aria-label="${T('나라', 'Country')}">${Object.entries(NATIONS).map(([k, v]) => `<button type="button" data-nation="${k}" aria-pressed="${k === country}">${v[2]}<small>${T(v[0], v[1])}</small></button>`).join('')}</div>
     <h2>${T('몇 살이에요?', 'How old are you?')}</h2>
     <div class="age"><button id="up" aria-label="${T('나이 올리기', 'Older')}">▲</button><output id="age" aria-live="polite"></output><button id="down" aria-label="${T('나이 내리기', 'Younger')}">▼</button></div>
+    ${ageNote()}<p class="age-mine" id="mine" aria-live="polite"></p>
     <h2>${T('별명 (이 기기에만 저장)', 'Nickname (stays on this device)')}</h2><input id="nick" maxlength="8" autocomplete="off" value="${esc(editing?.nick || '')}">
     <div class="row" style="justify-content:center"><button id="ok" class="on" ${editing ? '' : 'disabled'}>${editing ? T('저장하기', 'Save') : T('시작하기', 'Start')}</button></div>
     ${editing ? `<div class="row" style="justify-content:center"><a href="#profile"><button tabindex="-1">${T('다른 친구 고르기', 'Switch friend')}</button></a></div>` : ''}
     ${list.length ? '' : `<div class="row" style="justify-content:center"><a href="#home"><button class="del" tabindex="-1">${T('건너뛰기', 'Skip')}</button></a></div>`}
     <p class="fine">${T('접속 시각·캐릭터·나이를 30일 동안 기록해요. 이름은 보내지 않아요.', 'We log visit time, character and age for 30 days. Names are never sent.')} <a href="/privacy.html">${T('개인정보 안내', 'Privacy')}</a></p>`;
   const $ = i => document.getElementById(i);
-  const show = () => { $('age').textContent = T(age + '살', age); $('up').disabled = age >= 10; $('down').disabled = age <= 1; };
+  const show = () => {
+    $('age').textContent = T(age + '살', age); $('up').disabled = age >= 10; $('down').disabled = age <= 1;
+    $('mine').textContent = age <= 3 ? T(`${age}살은 동화를 볼 수 있어요.`, `Age ${age}: stories.`) : T(`${age}살은 동화와 뉴스를 모두 볼 수 있어요.`, `Age ${age}: stories and news.`);
+  };
   app.querySelector('.pick').onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;

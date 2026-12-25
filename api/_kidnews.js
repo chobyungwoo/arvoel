@@ -3,6 +3,7 @@ import { redis } from './stats.js';
 import { BLOCK } from './_sources.js';
 import { cleanPhoto, okPhotoUrl } from './_photos.js';
 
+const SOURCE_HOST = /(^|\.)(korea\.kr|nasa\.gov|noaa\.gov|nps\.gov|fws\.gov)$/;
 export const NEWS_KEY = 'arvoel:kidnews';
 export const TOPIC_LIST = ['우주', '과학', '동물·자연', '발명', '문화', '스포츠'];
 const SENTENCES = { B: [3, 4], C: [6, 8] };
@@ -27,7 +28,7 @@ export const clean = d => ({
 
 export function photoProblems(p) {
   const out = [];
-  if (!okPhotoUrl(p.url)) out.push('사진은 NASA 또는 korea.kr 주소만 됩니다.');
+  if (!okPhotoUrl(p.url)) out.push('사진은 NASA·NOAA·국립공원(NPS)·USFWS 또는 korea.kr 주소만 됩니다.');
   if (!p.credit) out.push('사진의 저작자 표시를 적어 주세요.');
   if (!p.altKo || !p.altEn) out.push('사진 설명(한글·English)을 적어 주세요.');
   return out;
@@ -39,7 +40,7 @@ export function problems(n) {
   if (!TOPIC_LIST.includes(n.topic)) out.push('허용 주제를 골라 주세요.');
   let host = '';
   try { const u = new URL(n.url); if (u.protocol === 'https:' || u.protocol === 'http:') host = u.hostname; } catch {}
-  if (!/(^|\.)(korea\.kr|nasa\.gov)$/.test(host)) out.push('원문 주소는 korea.kr 또는 nasa.gov 만 됩니다.');
+  if (!SOURCE_HOST.test(host)) out.push('원문 주소는 korea.kr, nasa.gov, noaa.gov, nps.gov, fws.gov 만 됩니다.');
   if (!n.source || !n.license) out.push('출처와 이용 조건을 적어 주세요.');
   if (!n.date) out.push('원문 기사 날짜를 적어 주세요.');
   if (n.photo) out.push(...photoProblems(n.photo));

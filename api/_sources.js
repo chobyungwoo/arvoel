@@ -1,7 +1,17 @@
 // 키즈 뉴스의 원문 후보를 가져옵니다. 관리자만 쓰며, 아이 화면에는 검수해 게시한 글만 나갑니다.
-// 한글: 정책브리핑 정책뉴스 API(공공누리 1유형 글). 영어: NASA 보도자료 RSS. 사진은 가져오지 않습니다.
+// 한글: 정책브리핑 정책뉴스 API(공공누리 1유형 글). 영어: 아래 FEEDS(미국 정부 기관 자료). 사진은 여기서 가져오지 않습니다.
+// Nature 같은 학술지·잡지와 일반 언론사 글은 저작권이 있어 넣지 않습니다.
 const KO_API = 'https://apis.data.go.kr/1371000/policyNewsService2/policyNewsList2';
-const EN_FEED = 'https://www.nasa.gov/news-release/feed/';
+// topic: 제목에서 분야를 못 찾았을 때 쓰는 분야. page: 목록에 한 줄 요약만 있어 원문 페이지에서 본문을 읽는 곳.
+export const FEEDS = [
+  { name: 'NASA 지구 관측', url: 'https://science.nasa.gov/feed/?science_org=19791%2C22453', topic: '동물·자연', source: 'NASA (nasa.gov)', license: 'NASA 이용 지침 (로고·후원 표시 금지)' },
+  { name: 'NOAA 바다', url: 'https://oceanservice.noaa.gov/rss/nosnews.xml', topic: '동물·자연', page: true, source: 'NOAA National Ocean Service (noaa.gov)', license: '미국 정부 저작물 (따로 표시된 자료 제외)' },
+  { name: '옐로스톤 국립공원', url: 'https://www.nps.gov/feeds/getNewsRSS.htm?id=yell', topic: '동물·자연', page: true, source: 'National Park Service (nps.gov)', license: '미국 정부 저작물 (따로 표시된 자료 제외)' },
+  { name: '그랜드캐니언 국립공원', url: 'https://www.nps.gov/feeds/getNewsRSS.htm?id=grca', topic: '동물·자연', page: true, source: 'National Park Service (nps.gov)', license: '미국 정부 저작물 (따로 표시된 자료 제외)' },
+  { name: 'NASA 보도자료', url: 'https://www.nasa.gov/news-release/feed/', topic: '', source: 'NASA (nasa.gov)', license: 'NASA 이용 지침 (로고·후원 표시 금지)' }
+];
+// 자연 소식에 섞여 오는 재난·행정 글은 제목에서 뺍니다.
+const ROUGH = /\b(fires?|wildfire|flood\w*|hurricane|storm surge|drought|spill|rescue\w*|injur\w*|missing|incident|recover(y|ed)|closures?|closed|fees?|permits?|comment|proposal|proposed|director|superintendent|appoint\w*|serve as|report|economy|economic|sector|lottery|reservation\w*)\b/i;
 
 // 아이에게 맞지 않는 주제는 제목이나 본문에 있으면 통째로 뺍니다.
 export const BLOCK = {
@@ -13,7 +23,7 @@ export const BLOCK = {
 export const TOPICS = {
   '우주': /우주|별|달 |행성|위성|탐사|누리호|망원경|화성|astronaut|space|moon|mars|planet|telescope|rocket|star|galaxy|asteroid|orbit|artemis|webb|satellite/i,
   '과학': /과학|실험|연구|로봇|에너지|날씨|science|research|experiment|earth|weather|climate|physics/i,
-  '동물·자연': /동물|식물|곤충|새 |숲|바다|갯벌|생태|천연기념물|animal|wildlife|forest|ocean|bird|plant/i,
+  '동물·자연': /동물|식물|곤충|새 |숲|바다|갯벌|생태|천연기념물|animal|wildlife|forest|ocean|bird|plant|\b(sea|whales?|corals?|reef|fish|turtles?|sharks?|dolphins?|seals?|bears?|bison|wol(f|ves)|river|lake|mountain|glacier|island|coast|park)\b/i,
   '발명': /발명|특허|신기술|개발했|invent|prototype|technology/i,
   '문화': /문화|박물관|미술관|도서관|전통|국가유산|문화유산|한글|축제|그림책|museum|culture|art /i,
   '스포츠': /우승|금메달|선수단|체육|올림픽|패럴림픽|sports|olympic/i
@@ -55,32 +65,46 @@ async function korean(key) {
   }).sort((a, b) => b.order.localeCompare(a.order));
 }
 
-async function english() {
-  const xml = await load(EN_FEED);
-  return (xml.match(/<item[\s>][\s\S]*?<\/item>/g) ?? []).map(item => {
-    const link = raw(item, 'link'), time = Date.parse(raw(item, 'pubDate'));
-    return { url: link, id: hash(link).toString(36), title: plain(raw(item, 'title')), body: plain(raw(item, 'content:encoded') || raw(item, 'description')), date: time ? new Date(time).toISOString().slice(0, 10) : '' };
+const pageText = html => (html.match(/<p[\s>][\s\S]*?<\/p>/gi) ?? []).map(plain).filter(t => t.length > 60).join('\n').slice(0, 4000);
+
+async function english(feed) {
+  const xml = await load(feed.url);
+  return (xml.match(/<item[\s>][\s\S]*?<\/item>/g) ?? []).slice(0, 25).map(item => {
+    const link = plain(raw(item, 'link')), time = Date.parse(raw(item, 'pubDate'));
+    return { url: link.replace(/^http:/, 'https:'), id: hash(link).toString(36), title: plain(raw(item, 'title')), body: plain(raw(item, 'content:encoded') || raw(item, 'description')), date: time ? new Date(time).toISOString().slice(0, 10) : '' };
   });
 }
 
-
 // 오늘의 후보: 허용 주제이고 금지 낱말이 없는 글만 남깁니다.
-export function filter(items, lang) {
-  return items.map(n => ({ ...n, topic: topicOf(n.title) }))
-    .filter(n => n.topic && n.url && !HARD.test(n.title) && !BLOCK[lang].test(n.title + ' ' + n.body))
-    .slice(0, 12)
+export function filter(items, lang, feed) {
+  return items.map(n => ({ ...n, topic: topicOf(n.title) || feed?.topic || '' }))
+    .filter(n => n.topic && n.url && !HARD.test(n.title) && !(feed && feed.topic && ROUGH.test(n.title)) && !BLOCK[lang].test(n.title + ' ' + n.body))
+    .slice(0, feed ? 4 : 12)
     .map(n => ({ id: n.id, lang, topic: n.topic, title: n.title, body: n.body.slice(0, 4000), date: n.date, url: n.url,
-      source: lang === 'ko' ? '대한민국 정책브리핑 (korea.kr)' : 'NASA (nasa.gov)',
-      license: lang === 'ko' ? '공공누리 1유형 (글마다 확인)' : 'NASA 이용 지침 (로고·후원 표시 금지)' }));
+      source: feed ? feed.source : '대한민국 정책브리핑 (korea.kr)',
+      license: feed ? feed.license : '공공누리 1유형 (글마다 확인)' }));
+}
+
+async function fromFeed(feed) {
+  const items = filter(await english(feed), 'en', feed);
+  if (!feed.page) return items;
+  const full = await Promise.all(items.map(async n => {
+    try { return { ...n, body: pageText(await load(n.url)) || n.body }; } catch { return n; }
+  }));
+  // 본문을 읽고 나서 금지 낱말을 한 번 더 확인합니다.
+  return full.filter(n => !BLOCK.en.test(n.body));
 }
 
 export async function candidates(key) {
   const out = { items: [], errors: [] };
-  const jobs = [['en', english()]];
-  if (key) jobs.push(['ko', korean(key)]); else out.errors.push('DATA_GO_KR_KEY가 없어 한글 원문은 건너뛰었습니다.');
-  for (const [lang, job] of jobs) {
-    try { out.items.push(...filter(await job, lang)); }
-    catch (e) { out.errors.push(`${lang === 'ko' ? '정책브리핑' : 'NASA'}: ${String(e.message).slice(0, 120)}`); }
+  const jobs = FEEDS.map(feed => [feed.name, fromFeed(feed)]);
+  if (key) jobs.push(['정책브리핑', korean(key).then(list => filter(list, 'ko'))]); else out.errors.push('DATA_GO_KR_KEY가 없어 한글 원문은 건너뛰었습니다.');
+  // 모두 동시에 읽고, 한 곳이 실패해도 나머지는 보여줍니다.
+  const seen = new Set();
+  const results = await Promise.all(jobs.map(([name, job]) => job.then(items => ({ items }), e => ({ error: `${name}: ${String(e.message).slice(0, 120)}` }))));
+  for (const r of results) {
+    if (r.error) out.errors.push(r.error);
+    else for (const n of r.items) if (!seen.has(n.url)) { seen.add(n.url); out.items.push(n); }
   }
   return out;
 }

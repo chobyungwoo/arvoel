@@ -86,7 +86,7 @@ function checks(n) {
   const auto = warnings(n), soft = x => /긴 문장|어려운 낱말/.test(x);
   return {
     must: [...(n.problems || []), ...(n.photo?.warnings || []).map(x => `사진: ${x}`), ...auto.filter(x => !soft(x))],
-    note: [...auto.filter(soft), ...(n.photoNote ? [`사진: ${n.photoNote}`] : []), ...(n.photo?.autoCredit ? ['사진 저작자를 원문에서 찾지 못해 "NASA"로 자동 입력했어요.'] : [])]
+    note: [...auto.filter(soft), ...(n.photoNote ? [`사진: ${n.photoNote}`] : []), ...(n.photo?.autoCredit ? [`사진 저작자를 원문에서 찾지 못해 "${n.photo.credit}"(으)로 자동 입력했어요.`] : [])]
   };
 }
 const isDraft = n => n.status !== 'published';
@@ -299,7 +299,7 @@ function mount() {
       <details id="nSchedule"><summary>예약 게시 (펼치면 예약으로 처리)</summary><label>시작 시각<input id="nStart" type="datetime-local"></label><label>하루 게시 수<input id="nPerDay" type="number" min="1" max="10" value="2"></label></details>
     </div>
     <div id="editBar" hidden>
-      <label class="check"><input type="checkbox" id="nChecked"> 원문 이용 조건(공공누리 1유형 표시 / NASA)을 확인했고, 글을 원문과 대조했어요</label>
+      <label class="check"><input type="checkbox" id="nChecked"> 원문 이용 조건(공공누리 1유형 표시 / 미국 기관 이용 조건)을 확인했고, 글을 원문과 대조했어요</label>
       <div class="tools"><button type="button" id="nSave">초안 저장</button><button type="button" id="nPreview">아이 화면 미리보기</button><button type="button" id="nPublish">승인하고 게시</button><button type="button" id="nClose" class="grey">닫기</button></div>
       <label class="when">예약 시각 (비우면 바로 게시)<input id="nWhen" type="datetime-local"></label>
     </div>

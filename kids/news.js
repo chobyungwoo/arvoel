@@ -20,6 +20,8 @@ async function fetchNews() {
 }
 const kst = t => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
 const newsBand = () => (current()?.age ?? 6) <= 7 ? 'B' : 'C';
+const newsOpen = () => (current()?.age ?? 6) >= 4;
+const ageNote = () => `<p class="age-note">${T('3살까지는 <b>동화</b>만, 4살부터는 <b>동화 + 뉴스</b>를 볼 수 있어요.', 'Up to age 3: <b>stories</b>. From age 4: <b>stories + news</b>.')}</p>`;
 const newsDone = id => myStamps().some(x => x.id === 'news-' + id);
 // 사진이 없거나 열리지 않으면 직접 만든 주제 그림을 보여줍니다.
 const photoAlt = (n, lang) => (lang === 'en' ? n.photo.altEn : n.photo.altKo) || n[lang].title;
@@ -76,25 +78,28 @@ function askParent(url) {
 
 const newsCard = n => `<a class="news-card" href="#today/${esc(n.id)}">${newsPic(n, who, true)}<span><span class="badge">${T(n.topic, TOPIC_EN[n.topic] || n.topic)}</span><b>${esc(n[who].title)}</b><small>${newsDone(n.id) ? T('★ 도장 받음', '★ Stamp earned') : T('듣고 도장 받기', 'Listen and win a stamp')}</small>${credit(n)}</span></a>`;
 
-// 새 글이 없으면 지난 뉴스, 그것도 없으면 동화를 보여줍니다.
+// 4살부터는 뉴스 아래에 동화를 함께 보여줍니다.
 function tale() {
   const all = window.STORIES.filter(l => l.lang === who && l.band === myBand()), day = Math.floor((Date.now() + 9 * 3600e3) / 86400e3);
   return all.length ? card(all[day % all.length], myStamps()) : '';
 }
+const taleBlock = () => `<h2>${T('오늘의 동화', "Today's story")}</h2>${tale()}<div class="row end"><a class="btn" href="#stories">${T('동화 더 보기', 'More stories')}</a></div>`;
 async function newsSection(box, limit) {
-  if (myBand() === 'A') { box.innerHTML = `<h2>${T('오늘의 동화', "Today's story")}</h2>${tale()}`; return; }
-  box.innerHTML = `<h2>${T('오늘의 뉴스', "Today's news")}</h2><div class="state" role="status"><span class="spinner" aria-hidden="true"></span>${T('뉴스를 가져오는 중이에요', 'Loading news')}</div>`;
+  if (!newsOpen()) { box.innerHTML = ageNote() + taleBlock(); return; }
+  const head = t => `${ageNote()}<h2>${t}</h2>`;
+  box.innerHTML = `${head(T('오늘의 뉴스', "Today's news"))}<div class="state" role="status"><span class="spinner" aria-hidden="true"></span>${T('뉴스를 가져오는 중이에요', 'Loading news')}</div>${taleBlock()}`;
   let items;
   try { items = await fetchNews(); } catch {
     if (!box.isConnected) return;
-    box.innerHTML = `<h2>${T('오늘의 뉴스', "Today's news")}</h2><div class="state" role="alert">${T('뉴스를 불러오지 못했어요.', 'Could not load the news.')}<button type="button" class="retry">${T('다시 시도', 'Try again')}</button></div><h2>${T('대신 동화를 읽어요', 'Read a story instead')}</h2>${tale()}`;
+    box.innerHTML = `${head(T('오늘의 뉴스', "Today's news"))}<div class="state" role="alert">${T('뉴스를 불러오지 못했어요.', 'Could not load the news.')}<button type="button" class="retry">${T('다시 시도', 'Try again')}</button></div>${taleBlock()}`;
     box.querySelector('.retry').onclick = () => newsSection(box, limit);
     return;
   }
   if (!box.isConnected) return;
   const fresh = items.filter(n => kst(n.publishAt) === kst(Date.now()));
-  if (!items.length) box.innerHTML = `<h2>${T('오늘의 동화', "Today's story")}</h2><p class="state">${T('아직 새 뉴스가 없어요.', 'No news yet.')}</p>${tale()}`;
-  else box.innerHTML = `<h2>${fresh.length ? T('오늘의 뉴스', "Today's news") : T('지난 뉴스', 'Earlier news')}</h2>${(fresh.length ? fresh : items).slice(0, limit).map(newsCard).join('')}${limit < items.length ? `<div class="row end"><a class="btn" href="#news">${T('뉴스 더 보기', 'More news')}</a></div>` : ''}`;
+  const news = !items.length ? `${head(T('오늘의 뉴스', "Today's news"))}<p class="state">${T('아직 새 뉴스가 없어요.', 'No news yet.')}</p>`
+    : `${head(fresh.length ? T('오늘의 뉴스', "Today's news") : T('지난 뉴스', 'Earlier news'))}${(fresh.length ? fresh : items).slice(0, limit).map(newsCard).join('')}${limit < items.length ? `<div class="row end"><a class="btn" href="#news">${T('뉴스 더 보기', 'More news')}</a></div>` : ''}`;
+  box.innerHTML = news + taleBlock();
 }
 function newsList() {
   app.innerHTML = `<h1>${T('뉴스', 'News')}</h1><div id="box"></div>`;
@@ -102,6 +107,8 @@ function newsList() {
 }
 
 function todayPage(id) {
+  // 3살까지는 뉴스 주소로 들어와도 동화를 안내합니다.
+  if (!newsOpen()) { app.innerHTML = `${ageNote()}<div class="state">${T('지금은 동화를 읽어요.', "Let's read a story now.")}<a class="btn on" href="#stories">${T('동화 보기', 'See stories')}</a></div>`; return; }
   app.innerHTML = `<div class="state" role="status"><span class="spinner" aria-hidden="true"></span>${T('불러오는 중이에요', 'Loading')}</div>`;
   const ticket = location.hash;
   fetchNews().then(items => {
