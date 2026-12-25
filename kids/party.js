@@ -31,12 +31,9 @@ function popup(html, label) {
   d.setAttribute('aria-modal', 'true');
   d.setAttribute('aria-label', label);
   d.innerHTML = `<div class="card">${html}</div>`;
-  const others = [...document.body.children].filter(n => !n.inert);
-  others.forEach(n => n.inert = true);
-  d.close = () => { others.forEach(n => n.inert = false); d.remove(); };
-  d.release = () => others.forEach(n => n.inert = false);
-  document.body.append(d);
-  d.querySelector('button')?.focus();
+  const close = ARV.dialog(d, d.firstChild);
+  d.close = keepHistory => close(keepHistory === true);
+  d.querySelector('input, button:not(.x)')?.focus();
   return d;
 }
 
@@ -52,7 +49,7 @@ function levelParty(lv) {
     const r = d.querySelector('.reward');
     r.hidden = false;
     r.innerHTML = `<div class="sticker">${sticker(lv)}</div><p><b>${T('새 스티커를 받았어요!', 'New sticker!')}</b>${theme ? `<br>${theme[2]} ${T(`'${theme[3]}' 배경도 열렸어요.`, `The '${theme[4]}' background is unlocked.`)}` : ''}</p>
-      <div class="row" style="justify-content:center">${theme ? `<button type="button" class="use">${T('배경 바꾸기', 'Use it')}</button>` : ''}<button type="button" class="cert">📜 ${T('상장 받기', 'Certificate')}</button><button type="button" class="on ok">${T('계속하기', 'Continue')}</button></div>`;
+      <div class="row" style="justify-content:center">${theme ? `<button type="button" class="use">${T('배경 바꾸기', 'Use it')}</button>` : ''}<button type="button" class="cert">${ARV.ICON.paper} ${T('상장 받기', 'Certificate')}</button><button type="button" class="on ok">${T('계속하기', 'Continue')}</button></div>`;
     r.querySelector('.ok').onclick = () => d.close();
     r.querySelector('.cert').onclick = () => certificate(lv);
     r.querySelector('.use')?.addEventListener('click', ev => { setTheme(theme[0]); ev.target.textContent = T('바꿨어요 ✓', 'Done ✓'); });

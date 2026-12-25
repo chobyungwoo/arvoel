@@ -67,6 +67,7 @@ function draw() {
     $('ask').outerHTML = `<a class="btn on" id="ig" href="https://www.instagram.com/arvoel.news/" target="_blank" rel="noopener noreferrer">${go}</a>`;
   };
 }
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('ask') && !document.getElementById('ask').hidden) { document.getElementById('ask').hidden = true; const b = document.getElementById('open'); b.hidden = false; b.focus(); } });
 document.getElementById('langs').onclick = e => {
   const b = e.target.closest('button');
   if (!b) return;

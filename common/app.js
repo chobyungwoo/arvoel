@@ -74,7 +74,8 @@ function guide() {
       <button type="button" class="go" id="import">${T('가져오기', 'Import')}</button><p id="moveMsg" role="status"></p></details>
     <div class="links"><button type="button" class="skip">${T('닫기', 'Close')}</button></div></form>`;
   const q = s => d.querySelector(s);
-  const close = () => { d.remove(); document.body.style.overflow = ''; };
+  let shut;
+  const close = () => shut();
   q('form').onsubmit = e => e.preventDefault();
   q('.skip').onclick = close;
   q('#install')?.addEventListener('click', async () => { prompt.prompt(); await prompt.userChoice; prompt = null; close(); });
@@ -90,7 +91,7 @@ function guide() {
     if (!confirm(T('이 기기의 기록을 코드의 내용으로 바꿀까요?', 'Replace the data on this device with the code?'))) return;
     try { importCode(q('#code').value); history.replaceState(null, '', location.pathname); location.reload(); } catch { q('#moveMsg').textContent = T('코드가 올바르지 않아요.', 'That code is not valid.'); }
   };
-  document.body.append(d);
+  shut = ARV.dialog(d, q('form'), () => { document.body.style.overflow = ''; });
   document.body.style.overflow = 'hidden';
 }
 

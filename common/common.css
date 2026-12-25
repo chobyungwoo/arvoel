@@ -41,3 +41,8 @@
 .survey .stars5 button{width:48px;height:48px;border:0;background:none;font-size:32px;line-height:1;color:#c3c8d8;cursor:pointer}.survey .stars5 button.on{color:#ffb300}
 .survey textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #cfd5e3;border-radius:12px;font:inherit;font-size:16px}
 .survey small{display:block;color:#6b7392;font-size:12px;margin:4px 0}.survey .send{width:100%;min-height:46px;border:0;border-radius:12px;background:#1b2a55;color:#fff;font:inherit;font-weight:700;cursor:pointer}.survey .send:disabled{opacity:.45}
+
+.ico{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}
+.sheet form,.break .card{position:relative}
+button.x{position:absolute;top:8px;right:8px;z-index:1;display:grid;place-items:center;width:48px;min-height:48px;height:48px;padding:0;border:2px solid #1d2150;border-radius:50%;background:#fff;color:#1d2150;font-size:19px;box-shadow:none;cursor:pointer}
+.sheet h2,.break .card h1{padding-left:44px;padding-right:44px}

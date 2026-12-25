@@ -20,6 +20,7 @@
     gate.innerHTML = `<img src="/logo-arv.png" alt="ARVOEL"><h1>${T('보호자 확인', 'Grown-ups only')}</h1><p>${T('여기는 어른용 화면이에요. 답을 입력해 주세요.', 'This area is for adults. Type the answer.')}</p>
       <form><output></output><p><input inputmode="numeric" autocomplete="off" aria-label="${T('답', 'Answer')}" required></p><button>${T('들어가기', 'Enter')}</button></form><p role="status"></p><a href="/">${T('키즈홈으로', 'Back to Kids')}</a>`;
     document.body.prepend(gate);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && gate.isConnected) location.href = '/'; });
     ask();
     gate.querySelector('form').onsubmit = e => {
       e.preventDefault();

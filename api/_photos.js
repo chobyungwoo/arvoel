@@ -26,7 +26,7 @@ export function photoWarnings({ credit = '', title = '', caption = '', url = '' 
 const line = (v, max) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 export function cleanPhoto(p) {
   if (!p || !p.url) return null;
-  const photo = { url: line(p.url, 600), credit: line(p.credit, 120), license: line(p.license, 80), page: line(p.page, 500), title: line(p.title, 200), caption: line(p.caption, 400), altKo: line(p.altKo, 150), altEn: line(p.altEn, 150) };
+  const photo = { ...(p.auto && { auto: true }), ...(p.autoCredit && { autoCredit: true }), url: line(p.url, 600), credit: line(p.credit, 120), license: line(p.license, 80), page: line(p.page, 500), title: line(p.title, 200), caption: line(p.caption, 400), altKo: line(p.altKo, 150), altEn: line(p.altEn, 150) };
   return { ...photo, warnings: photoWarnings(photo) };
 }
 
@@ -57,23 +57,26 @@ export async function fromPage(url) {
   if (korea && !/공공누리[\s\S]{0,80}?(제?\s*1\s*유형)|opentype0?1\b|img_opentype01/.test(html)) return { items: [], notes: ['이 원문에서 공공누리 1유형 표시를 찾지 못해 사진을 가져오지 않았어요.'] };
   const license = korea ? '공공누리 1유형 (사진마다 확인)' : 'NASA 이용 지침';
   const items = [], seen = new Set();
-  const add = (src, alt, caption) => {
+  const add = (src, alt, caption, around = caption, fallback = false) => {
     let full;
     try { full = new URL(decode(src), url).href; } catch { return; }
     const key = full.split('?')[0];
     if (seen.has(key) || !okPhotoUrl(full) || !/\.(jpe?g|png|webp)$/i.test(key) || /logo|icon|sprite|avatar|opentype/i.test(key)) return;
-    const credit = line(caption.match(/(?:image |photo )?(?:credits?|courtesy(?: of)?)\s*:?\s*([^|]{2,120})/i)?.[1]?.replace(/[.\s]+$/, '') ?? caption.match(/\b(NASA(?:\/[\w.\- ]{2,40}){1,4})/)?.[1] ?? '', 120);
+    const credit = line(around.match(/(?:image |photo )?(?:credits?|courtesy(?: of)?)\s*:?\s*([^|]{2,120})/i)?.[1]?.replace(/[.\s]+$/, '') ?? around.match(/\b(NASA(?:\/[\w.\- ]{2,40}){1,4})/)?.[1] ?? '', 120);
     if (korea && /©|저작권|무단|뉴스1|연합|뉴시스/.test(caption)) return;
     seen.add(key);
-    items.push({ url: sized(full), thumb: sized(full), title: line(alt, 200), caption: line(caption, 400), credit: credit || (korea ? '대한민국 정책브리핑' : ''), license, page: url });
+    items.push({ url: sized(full), thumb: sized(full), title: line(alt, 200), caption: line(caption, 400), credit: credit || (korea ? '대한민국 정책브리핑' : ''), license, page: url, around: line(around, 600), ...(fallback && { fallback: true }) });
   };
-  for (const figure of html.match(/<figure[\s\S]*?<\/figure>/gi) ?? []) {
+  const figures = html.match(/<figure[\s\S]*?<\/figure>/gi) ?? [];
+  for (const figure of figures) {
     const img = figure.match(/<img[^>]*>/i)?.[0];
-    if (img) add(attr(img, 'src') || attr(img, 'data-src'), attr(img, 'alt'), plain(figure.match(/<figcaption[\s\S]*?<\/figcaption>/i)?.[0] ?? figure));
+    // 저작자가 설명(figcaption) 밖에 따로 적힌 페이지가 있어 figure 전체에서 찾습니다.
+    if (img) add(attr(img, 'src') || attr(img, 'data-src'), attr(img, 'alt'), plain(figure.match(/<figcaption[\s\S]*?<\/figcaption>/i)?.[0] ?? figure), plain(figure));
   }
   const og = html.match(/<meta[^>]+property=["']og:image["'][^>]*>/i)?.[0];
-  if (og && !korea) add(attr(og, 'content'), '', '');
-  return { items: items.slice(0, 12), notes: items.length ? [] : ['원문 페이지에서 쓸 만한 사진을 찾지 못했어요.'] };
+  if (og && !korea) add(attr(og, 'content'), '', '', '', true);
+  const published = html.match(/<meta[^>]+property=["']article:published_time["'][^>]*>/i)?.[0];
+  return { date: published ? attr(published, 'content').slice(0, 10) : '', figures: figures.length, items: items.slice(0, 12), notes: items.length ? [] : ['원문 페이지에서 쓸 만한 사진을 찾지 못했어요.'] };
 }
 
 // NASA 공식 이미지 검색
@@ -110,4 +113,21 @@ export async function photoData(url) {
   const body = Buffer.from(await r.arrayBuffer());
   if (body.length > 3e6) throw new Error('size');
   return `data:${type};base64,${body.toString('base64')}`;
+}
+
+// 초안에 자동으로 넣을 사진: 원문 기사에서 앞에 있는 것부터, 걸리는 것이 없는 첫 사진입니다.
+// 저작자 표시가 없으면 NASA 로 적고 '자동 입력' 표시를 남깁니다. korea.kr 사진은 사진별 이용 조건을 확인할 수 없어 자동으로 넣지 않습니다.
+export async function autoPhoto(url) {
+  if (/^https?:\/\/([a-z0-9-]+\.)*korea\.kr\//.test(url)) return { photo: null, note: 'korea.kr 사진은 사진마다 이용 조건을 확인해야 해서 자동으로 넣지 않았어요.', date: '' };
+  const page = await fromPage(url);
+  const skipped = [];
+  for (const x of page.items) {
+    // 기사에 사진이 있는데 모두 걸렸다면, 출처를 알 수 없는 대표 그림으로 대신하지 않습니다.
+    if (x.fallback && page.figures) continue;
+    const why = photoWarnings({ ...x, credit: x.credit || 'NASA' });
+    if (x.around && OTHER.test(x.around) && !why.some(w => /저작/.test(w))) why.push('사진 설명에 NASA 말고 다른 저작자가 있어요.');
+    if (why.length) { skipped.push(why[0]); continue; }
+    return { photo: { ...x, credit: x.credit || 'NASA', autoCredit: !x.credit, auto: true }, note: skipped.length ? `앞의 사진 ${skipped.length}장은 건너뛰었어요: ${[...new Set(skipped)].join(' ')}` : '', date: page.date };
+  }
+  return { photo: null, note: skipped.length ? `자동으로 넣지 않았어요: ${[...new Set(skipped)].join(' ')}` : (page.notes[0] || '원문 기사에서 사진을 찾지 못했어요.'), date: page.date || '' };
 }

@@ -19,7 +19,7 @@ const level = l => ({
 // 들어온 값에서 필요한 것만 골라 길이를 제한합니다.
 export const clean = d => ({
   topic: text(d?.topic, 10), source: text(d?.source, 60), license: text(d?.license, 80), url: text(d?.url, 500),
-  date: /^\d{4}-\d\d-\d\d$/.test(d?.date) ? d.date : '', photo: cleanPhoto(d?.photo),
+  date: /^\d{4}-\d\d-\d\d$/.test(d?.date) ? d.date : '', photo: cleanPhoto(d?.photo), photoNote: text(d?.photoNote, 400),
   original: { title: text(d?.original?.title, 300), body: String(d?.original?.body ?? '').slice(0, 4000) },
   ko: { title: text(d?.ko?.title, 60), B: level(d?.ko?.B), C: level(d?.ko?.C) },
   en: { title: text(d?.en?.title, 90), B: level(d?.en?.B), C: level(d?.en?.C) }

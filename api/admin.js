@@ -3,7 +3,7 @@ import { redis } from './stats.js';
 import { KEY, readPosts, surveyKey, SURVEY_KEEP } from './notice.js';
 import { LOG_KEY, KEEP } from './log.js';
 import { readNews, writeNews, clean, problems, photoProblems } from './_kidnews.js';
-import { cleanPhoto, okPhotoUrl, findPhotos, photoData } from './_photos.js';
+import { cleanPhoto, okPhotoUrl, findPhotos, photoData, autoPhoto } from './_photos.js';
 import { candidates } from './_sources.js';
 import { DRAFTS } from './_drafts.js';
 
@@ -99,7 +99,7 @@ async function kidNews({ action, id, ids, item, photo, url, query, publishAt, pe
     if (id && !found) return fail(404, '글을 다시 선택해 주세요.');
     if (!id && list.length >= 100) return fail(400, '글은 100개까지입니다. 지난 글을 삭제해 주세요.');
     // 고친 글은 다시 승인해야 게시됩니다. 사진은 따로 고르므로 그대로 둡니다.
-    const saved = { ...clean({ ...item, photo: item?.photo === undefined ? found?.photo : item.photo }), id: id || randomBytes(6).toString('hex'), status: 'draft', publishAt: 0, created: found?.created || Date.now() };
+    const saved = { ...clean({ ...item, photo: item?.photo === undefined ? found?.photo : item.photo, photoNote: item?.photoNote ?? found?.photoNote }), id: id || randomBytes(6).toString('hex'), status: 'draft', publishAt: 0, created: found?.created || Date.now() };
     list = found ? list.map(n => n.id === id ? saved : n) : [saved, ...list];
     await writeNews(list);
     return reply({ saved: saved.id, problems: problems(saved) });
@@ -109,8 +109,19 @@ async function kidNews({ action, id, ids, item, photo, url, query, publishAt, pe
     if (next && !okPhotoUrl(next.url)) return fail(400, '사진은 NASA 또는 korea.kr 주소만 됩니다.');
     // 게시 중인 글의 사진은 저작자와 설명이 모두 있어야 바꿀 수 있습니다.
     if (next && found.status === 'published' && photoProblems(next).length) return fail(400, photoProblems(next)[0]);
-    list = list.map(n => n.id === id ? { ...n, photo: next } : n);
-  } else if (action === 'newsPublish' || action === 'newsPublishMany') {
+    list = list.map(n => n.id === id ? { ...n, photo: next, photoNote: next ? '' : '사진을 뺐어요. 아이 화면에는 그림이 나옵니다.' } : n);
+  } else if (action === 'newsAutofill') {
+    if (!found) return fail(404, '글을 다시 선택해 주세요.');
+    // 게시한 글과 이미 사진이 있는 글은 바꾸지 않습니다.
+    if (found.status === 'published' || found.photo) return reply();
+    let got;
+    try { got = await autoPhoto(found.url); }
+    catch (e) { got = { photo: null, note: `원문 페이지를 열지 못했어요. (${String(e.message).slice(0, 60)})`, date: '' }; }
+    const p = got.photo && cleanPhoto({ ...got.photo, altKo: `${found.ko.title} 관련 사진`, altEn: got.photo.title || `Photo for ${found.en.title}` });
+    // 원문을 읽는 동안 다른 변경이 있었을 수 있어 다시 읽고 이 글만 바꿉니다.
+    list = (await readNews()).map(n => n.id === id && !n.photo ? { ...n, photo: p || null, photoNote: got.note, date: n.date || got.date } : n);
+  } else if (action === 'newsUnpublishMany') list = list.map(n => picked.includes(n.id) ? { ...n, status: 'draft', publishAt: 0 } : n);
+  else if (action === 'newsPublish' || action === 'newsPublishMany') {
     const many = action === 'newsPublishMany';
     if (!many && !found) return fail(404, '글을 다시 선택해 주세요.');
     if (checked !== true) return fail(400, '원문 대조와 이용 조건 확인에 표시해 주세요.');

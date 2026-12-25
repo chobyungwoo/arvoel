@@ -23,13 +23,33 @@ const newsBand = () => (current()?.age ?? 6) <= 7 ? 'B' : 'C';
 const newsDone = id => myStamps().some(x => x.id === 'news-' + id);
 // 사진이 없거나 열리지 않으면 직접 만든 주제 그림을 보여줍니다.
 const photoAlt = (n, lang) => (lang === 'en' ? n.photo.altEn : n.photo.altKo) || n[lang].title;
-const newsPic = (n, lang) => n.photo?.url ? `<img class="news-photo" src="${esc(n.photo.url)}" alt="${esc(photoAlt(n, lang))}" data-topic="${esc(n.topic)}" referrerpolicy="no-referrer" decoding="async">` : topicArt(n.topic);
+// 목록에는 작은 크기를 받습니다. 작은 것이 없으면 원래 주소로 다시 시도합니다.
+const smallPhoto = u => /nasa\.gov\/wp-content\//.test(u) ? u.split('?')[0] + '?w=320' : u.replace(/~(medium|large)\./, '~small.');
+// 사진이 오기 전이나 열리지 않을 때는 직접 만든 주제 그림이 보입니다.
+const newsPic = (n, lang, small) => {
+  if (!n.photo?.url) return topicArt(n.topic);
+  const src = small ? smallPhoto(n.photo.url) : n.photo.url;
+  return `<span class="pic-box">${topicArt(n.topic)}<img class="news-photo" src="${esc(src)}" ${src !== n.photo.url ? `data-full="${esc(n.photo.url)}"` : ''} alt="${esc(photoAlt(n, lang))}" ${small ? 'loading="lazy"' : ''} referrerpolicy="no-referrer" decoding="async"></span>`;
+};
+document.addEventListener('load', e => { if (e.target.matches?.('img.news-photo')) e.target.classList.add('loaded'); }, true);
 document.addEventListener('error', e => {
   const img = e.target;
   if (!img.matches?.('img.news-photo')) return;
-  img.closest('figure, a, span')?.querySelector('.credit')?.remove();
-  img.outerHTML = topicArt(img.dataset.topic);
+  if (img.dataset.full) { img.src = img.dataset.full; delete img.dataset.full; return; }
+  img.closest('figure, a')?.querySelector('.credit')?.remove();
+  img.remove();
 }, true);
+
+// 틀렸을 때 다시 읽어 볼 문장: 질문과 정답에 겹치는 글자가 가장 많은 문장을 고릅니다.
+const pairs = s => { const t = String(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''); return new Set(Array.from({ length: Math.max(0, t.length - 1) }, (_, i) => t.slice(i, i + 2))); };
+function hintFor(sentences, question, answer) {
+  const q = pairs(question), a = pairs(answer);
+  const score = s => [...pairs(s)].reduce((sum, p) => sum + (a.has(p) ? 3 : 0) + (q.has(p) ? 1 : 0), 0);
+  return sentences.reduce((best, s) => score(s) > score(best) ? s : best, sentences[0]);
+}
+const hintBox = s => `<span class="clue">${T('힌트! 이 문장을 다시 들어 봐요', 'Hint! Listen to this again')}<br><b>${esc(s)}</b></span>`;
+const listen = (attrs, label) => `<button type="button" class="listen" ${attrs} aria-label="${label}">${ARV.ICON.speaker}</button>`;
+const optionCard = (o, i, attrs) => `<button type="button" class="option" ${attrs}><i aria-hidden="true">${i + 1}</i><span>${esc(o)}</span></button>`;
 const newsDate = (d, lang) => d ? new Date(d + 'T00:00:00Z').toLocaleDateString(lang === 'en' ? 'en-US' : 'ko-KR', { year: 'numeric', month: lang === 'en' ? 'short' : 'long', day: 'numeric', timeZone: 'UTC' }) : '';
 const credit = n => n.photo?.url ? `<span class="credit">${T('사진', 'Photo')}: ${esc(n.photo.credit)}</span>` : '';
 
@@ -42,12 +62,9 @@ function askParent(url) {
     <p role="status"></p><button type="button" class="shut">${T('닫기', 'Close')}</button>`, T('보호자 확인', 'Grown-ups only'));
   const q = s => d.querySelector(s);
   const ask = () => { a = 12 + Math.floor(Math.random() * 8); b = 6 + Math.floor(Math.random() * 4); q('output').textContent = `${a} × ${b} = ?`; q('input').value = ''; };
-  const shut = () => { removeEventListener('hashchange', shut); d.close(); };
   ask();
   q('input').focus();
-  q('.shut').onclick = shut;
-  d.onkeydown = e => { if (e.key === 'Escape') shut(); };
-  addEventListener('hashchange', shut);
+  q('.shut').onclick = () => d.close();
   q('form').onsubmit = e => {
     e.preventDefault();
     if (Number(q('input').value) !== a * b) { q('[role=status]').textContent = T('답이 달라요. 새 문제를 풀어 주세요.', 'Not quite. Try this one.'); ask(); return; }
@@ -57,7 +74,7 @@ function askParent(url) {
   };
 }
 
-const newsCard = n => `<a class="news-card" href="#today/${esc(n.id)}">${newsPic(n, who)}<span><span class="badge">${T(n.topic, TOPIC_EN[n.topic] || n.topic)}</span><b>${esc(n[who].title)}</b><small>${newsDone(n.id) ? T('★ 도장 받음', '★ Stamp earned') : T('듣고 도장 받기', 'Listen and win a stamp')}</small>${credit(n)}</span></a>`;
+const newsCard = n => `<a class="news-card" href="#today/${esc(n.id)}">${newsPic(n, who, true)}<span><span class="badge">${T(n.topic, TOPIC_EN[n.topic] || n.topic)}</span><b>${esc(n[who].title)}</b><small>${newsDone(n.id) ? T('★ 도장 받음', '★ Stamp earned') : T('듣고 도장 받기', 'Listen and win a stamp')}</small>${credit(n)}</span></a>`;
 
 // 새 글이 없으면 지난 뉴스, 그것도 없으면 동화를 보여줍니다.
 function tale() {
@@ -111,7 +128,8 @@ function newsReader(n, lang, band, preview) {
   let step = 0, quiz = 0, rate = 0.92, playing = false;
   const $ = i => document.getElementById(i);
   const bar = () => `<ol class="steps">${steps.map((s, i) => `<li ${i === step ? 'aria-current="step"' : ''} class="${i < step ? 'done' : ''}"><i>${i < step ? '✓' : i + 1}</i>${s}</li>`).join('')}</ol>`;
-  const stop = () => { playing = false; hush(); if ($('play')) $('play').textContent = T('▶ 듣기', '▶ Listen'); app.querySelectorAll('.now').forEach(s => s.classList.remove('now')); };
+  const playLabel = on => on ? `${ARV.ICON.stop} ${T('멈춤', 'Stop')}` : `${ARV.ICON.play} ${T('듣기', 'Listen')}`;
+  const stop = () => { playing = false; hush(); if ($('play')) $('play').innerHTML = playLabel(false); app.querySelectorAll('.now').forEach(s => s.classList.remove('now')); };
   const go = i => { stop(); step = i; draw(); scrollTo(0, 0); app.querySelector('h1')?.focus({ preventScroll: true }); };
   const speak = i => {
     const spans = app.querySelectorAll('.sentence');
@@ -119,17 +137,18 @@ function newsReader(n, lang, band, preview) {
     if (!playing || i >= spans.length) return stop();
     say(l.s[i], lang, rate, () => playing && speak(i + 1));
   };
-  const nav = (next, label) => `<div class="row split">${step ? `<button type="button" id="prev">← ${T('이전', 'Previous')}</button>` : '<span></span>'}${next === null ? '' : `<button type="button" class="on" id="nextStep">${label} →</button>`}</div>`;
+  // 이전·다음은 화면 아래 같은 자리에 둡니다.
+  const nav = (next, label) => `<div class="pager">${step ? `<button type="button" id="prev" class="step">${ARV.ICON.left} ${T('이전', 'Back')}</button>` : '<span></span>'}${next === null ? '<span></span>' : `<button type="button" class="step next" id="nextStep">${label} ${ARV.ICON.right}</button>`}</div>`;
   const draw = () => {
     let body = '';
     if (step === 0) body = `<figure class="hero">${newsPic(n, lang)}${credit(n)}</figure><h1 tabindex="-1">${esc(n[lang].title)}</h1>
-      <div class="row"><button type="button" id="play" class="on">${T('▶ 듣기', '▶ Listen')}</button><button type="button" id="slow" aria-pressed="${rate < 0.9}" class="${rate < 0.9 ? 'on' : ''}">${T('🐢 천천히', '🐢 Slow')}</button></div>
+      <div class="row"><button type="button" id="play" class="play">${playLabel(false)}</button><button type="button" id="slow" aria-pressed="${rate < 0.9}" class="${rate < 0.9 ? 'on' : ''}">${ARV.ICON.turtle} ${T('천천히', 'Slow')}</button></div>
       <div class="card">${l.s.map(s => `<span class="sentence">${esc(s)}</span> `).join('')}</div>
-      <p class="fine">${T('출처', 'Source')}: ${esc(n.source)}${n.date ? ` · ${newsDate(n.date, lang)}` : ''}<br>${T('원문을 바탕으로 아르볼이 쉽게 다시 썼어요.', 'Rewritten in easy words by Arvoel.')}</p>${n.url ? `<div class="row" style="justify-content:center"><button type="button" id="origin">🔒 ${T('원문 보기', 'Original article')}</button></div>` : ''}${nav(1, T('낱말 보기', 'Words'))}`;
-    else if (step === 1) body = `<h1 tabindex="-1">${T('오늘의 낱말 3개', 'Three new words')}</h1>${l.w.map(([w, m], i) => `<div class="card word-card"><b>${esc(w)}</b><span>${esc(m)}</span><div class="row"><button type="button" data-say="${i}">🔊 ${T('듣기', 'Listen')}</button><button type="button" data-keep="${i}">＋ ${T('담기', 'Save')}</button></div></div>`).join('')}${nav(2, T('퀴즈 풀기', 'Quiz'))}`;
+      <p class="fine">${T('출처', 'Source')}: ${esc(n.source)}${n.date ? ` · ${newsDate(n.date, lang)}` : ''}<br>${T('원문을 바탕으로 아르볼이 쉽게 다시 썼어요.', 'Rewritten in easy words by Arvoel.')}</p>${n.url ? `<div class="row" style="justify-content:center"><button type="button" id="origin">${ARV.ICON.lock} ${T('원문 보기', 'Original article')}</button></div>` : ''}${nav(1, T('낱말 보기', 'Words'))}`;
+    else if (step === 1) body = `<h1 tabindex="-1">${T('오늘의 낱말 3개', 'Three new words')}</h1>${l.w.map(([w, m], i) => `<div class="card word-card"><b>${esc(w)}</b><span>${esc(m)}</span><div class="row">${listen(`data-say="${i}"`, T('듣기', 'Listen'))}<button type="button" data-keep="${i}">${ARV.ICON.plus} ${T('담기', 'Save')}</button></div></div>`).join('')}${nav(2, T('퀴즈 풀기', 'Quiz'))}`;
     else if (step === 2) {
       const q = l.q[quiz];
-      body = `<h1 tabindex="-1">${T('퀴즈', 'Quiz')} ${quiz + 1} / ${l.q.length}</h1><div class="card"><div class="ask">${esc(q.q)}</div><button type="button" id="hearQ">🔊 ${T('들려줘', 'Listen')}</button>${q.o.map((o, i) => `<button type="button" class="option" data-n="${i}">${esc(o)}</button>`).join('')}</div><p id="result" role="status"></p>${nav(null)}`;
+      body = `<h1 tabindex="-1">${T('퀴즈', 'Quiz')} ${quiz + 1} / ${l.q.length}</h1><div class="card"><div class="askline">${listen('id="hearQ"', T('들려줘', 'Read it to me'))}<div class="ask">${esc(q.q)}</div></div>${q.o.map((o, i) => optionCard(o, i, `data-n="${i}"`)).join('')}</div><p id="result" role="status"></p>${nav(null)}`;
     } else body = `<div class="card done-card"><div class="big-star" aria-hidden="true">★</div><h1 tabindex="-1">${T('다 읽었어요!', 'You did it!')}</h1><p id="got" role="status"></p><div class="row" style="justify-content:center"><a class="btn on" href="#news">${T('다른 뉴스', 'More news')}</a><a class="btn" href="#home">${T('키즈홈', 'Kids home')}</a></div></div>`;
     app.innerHTML = bar() + body;
     if ($('prev')) $('prev').onclick = () => go(step - 1);
@@ -138,7 +157,7 @@ function newsReader(n, lang, band, preview) {
       $('play').onclick = () => {
         if (playing) return stop();
         if (!window.speechSynthesis) return;
-        playing = true; $('play').textContent = T('■ 멈춤', '■ Stop'); speak(0);
+        playing = true; $('play').innerHTML = playLabel(true); speak(0);
       };
       if ($('origin')) $('origin').onclick = () => { stop(); askParent(n.url); };
       $('slow').onclick = () => { rate = rate === 0.92 ? 0.65 : 0.92; $('slow').classList.toggle('on', rate < 0.9); $('slow').setAttribute('aria-pressed', rate < 0.9); stop(); };
@@ -148,7 +167,7 @@ function newsReader(n, lang, band, preview) {
       app.querySelectorAll('[data-keep]').forEach(b => b.onclick = () => {
         const i = b.dataset.keep, word = l.w[i][0], list = store.get('words', []);
         if (!preview && !list.some(x => x.word === word)) store.set('words', [...list, { word, meaning: n.ko[band].w[i]?.[1] || l.w[i][1], meaningEn: n.en[band].w[i]?.[1] || l.w[i][1], lang }]);
-        b.textContent = T('담았어요 ★', 'Saved ★');
+        b.innerHTML = `${ARV.ICON.star} ${T('담았어요', 'Saved')}`;
       });
     }
     if (step === 2) {
@@ -158,7 +177,14 @@ function newsReader(n, lang, band, preview) {
         const right = Number(b.dataset.n) === q.a;
         b.classList.add(right ? 'right' : 'wrong');
         effect(right ? 'good' : 'bad');
-        if (!right) { b.disabled = true; $('result').textContent = T('✗ 다시 한 번 골라 볼까요?', '✗ Try another one.'); return; }
+        if (!right) {
+          b.disabled = true;
+          const clue = hintFor(l.s, q.q, q.o[q.a]);
+          $('result').innerHTML = `✗ ${T('다시 골라 볼까요?', 'Try another one.')}${hintBox(clue)}`;
+          say(clue, lang, 0.85);
+          $('result').querySelector('.clue').scrollIntoView({ block: 'nearest' });
+          return;
+        }
         app.querySelectorAll('.option').forEach(x => x.disabled = true);
         $('result').textContent = T('○ 정답이에요!', '○ Correct!');
         timer = setTimeout(() => { if (++quiz < l.q.length) draw(); else go(3); }, 900);
