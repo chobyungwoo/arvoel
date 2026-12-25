@@ -1,7 +1,7 @@
 // 오늘 소식으로 어린이 학습 글 5개를 만듭니다. AI를 쓰지 않고 정해진 규칙으로 만듭니다.
 // 한글: 정책브리핑 정책뉴스 API(공공누리 1유형, 출처표시). 공공데이터포털 인증키(DATA_GO_KR_KEY)가 필요합니다.
 // 영어: NASA 보도자료 RSS. 사진은 가져오지 않습니다.
-const KO_API = 'https://apis.data.go.kr/1371000/policyNewsService2/policyNewsList';
+const KO_API = 'https://apis.data.go.kr/1371000/policyNewsService2/policyNewsList2';
 const EN_FEED = 'https://www.nasa.gov/news-release/feed/';
 
 // 아이에게 맞지 않는 주제는 제목이나 본문에 있으면 통째로 뺍니다.
@@ -73,8 +73,10 @@ const day = back => new Date(Date.now() + 9 * 3600e3 - back * 86400e3).toISOStri
 
 async function load(url) {
   const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (arvoel.com)' }, signal: AbortSignal.timeout(8000) });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return r.text();
+  const text = await r.text();
+  // 거절 이유가 본문에 있으면 함께 알려 원인을 바로 찾습니다.
+  if (!r.ok) throw new Error(`HTTP ${r.status} ${raw(text, 'returnAuthMsg') || raw(text, 'resultMsg') || plain(text)}`.trim());
+  return text;
 }
 
 async function korean(key) {
