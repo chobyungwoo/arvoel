@@ -42,6 +42,7 @@ function chrome() {
   const logo = document.getElementById('logo');
   logo.firstChild.alt = T('아르볼 키즈홈', 'Arvoel Kids home');
   applyTheme();
+  applyMusic();
   document.getElementById('privacy').textContent = T('개인정보 안내', 'Privacy');
   document.title = T('아르볼 어린이 | 읽고, 듣고, 쓰는 놀이터', 'Arvoel Kids | Read, listen and type');
   document.documentElement.lang = who;
@@ -96,7 +97,7 @@ function album() {
   app.innerHTML = `<h1>${T('내 도장', 'My stamps')} <span class="badge">${T(list.length + '개', String(list.length))}</span></h1>
     <div class="card" style="text-align:center">${me ? `${face(me.face, lv)}<br><b class="big">Lv.${lv}</b><br>` : ''}${T(`다음 레벨까지 도장 ${left}개`, `${left} more stamps to level up`)}<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${10 - left}"><span style="width:${(10 - left) * 10}%"></span></div></div>
     ${me ? `<h2>${T('내 스티커', 'My stickers')}</h2><div class="stickers">${Array.from({ length: Math.max(8, lv + 2) }, (_, i) => i + 2).map(n => n <= lv ? `<span>${sticker(n)}</span>` : `<span class="locked" aria-label="${T(`레벨 ${n}에 열려요`, `Unlocks at level ${n}`)}">🔒<small>Lv.${n}</small></span>`).join('')}</div>
-    <h2>${T('배경 고르기', 'Backgrounds')}</h2><div class="themes">${THEMES.map(([k, need, icon, ko, en]) => `<button type="button" data-theme-pick="${k}" ${lv < need ? 'disabled' : ''} aria-pressed="${document.body.dataset.theme === k}">${lv < need ? '🔒' : icon}<small>${T(ko, en)}${lv < need ? ' · Lv.' + need : ''}</small></button>`).join('')}</div>
+    <h2>${T('배경 고르기', 'Backgrounds')}</h2><div class="themes">${themeButtons(lv, document.body.dataset.theme)}</div>
     ${lv > 1 ? `<div class="row" style="justify-content:center"><button type="button" id="cert">📜 ${T('상장 받기', 'Certificate')}</button></div>` : ''}` : ''}
     <h2>${T('모은 도장', 'Stamp book')}</h2>
     ${list.length ? `<div class="album">${list.map(x => `<div><span class="seal">★</span><small>${kind(x)}</small><b>${esc(title(x))}</b><small>${esc(x.date || T('예전', 'earlier'))}</small></div>`).join('')}</div>` : `<div class="state">${T('아직 도장이 없어요. 읽으러 가 볼까요?', 'No stamps yet. Go and read!')}<a class="btn on" href="${newsOpen() ? '#news' : '#stories'}">${newsOpen() ? T('뉴스 보기', 'Read news') : T('동화 보기', 'See stories')}</a></div>`}`;
@@ -158,23 +159,48 @@ function profile(arg) {
     return;
   }
   let picked = editing ? editing.face : null, age = editing ? editing.age : 6, country = editing?.country || '';
-  app.innerHTML = `${closeButton()}<h1>${editing ? T('내 프로필 고치기', 'Edit my profile') : T('안녕! 내 캐릭터를 골라요', 'Hi! Pick your character')}</h1>
+  let theme = editing ? themeName() : 'day', music = musicPrefs();
+  app.innerHTML = `${closeButton()}<div class="profile-form"><h1>${editing ? T('내 프로필 고치기', 'Edit my profile') : T('안녕! 내 캐릭터를 골라요', 'Hi! Pick your character')}</h1>
     <div class="pick">${ARV.KIDS.map((k, i) => `<button data-face="${i}" aria-pressed="${i === picked}" aria-label="${T(k[0], k[1])}">${ARV.kidFace(i)}<small>${T(k[0], k[1])}</small></button>`).join('')}</div>
-    <h2>${T('어느 나라 친구예요? (안 골라도 돼요)', 'Where are you from? (optional)')}</h2>
+    <h2 class="sec">${T('어느 나라 친구예요? (안 골라도 돼요)', 'Where are you from? (optional)')}</h2>
     <div class="nations" role="group" aria-label="${T('나라', 'Country')}">${Object.entries(NATIONS).map(([k, v]) => `<button type="button" data-nation="${k}" aria-pressed="${k === country}">${v[2]}<small>${T(v[0], v[1])}</small></button>`).join('')}</div>
     <h2>${T('몇 살이에요?', 'How old are you?')}</h2>
     <div class="age"><button id="up" aria-label="${T('나이 올리기', 'Older')}">▲</button><output id="age" aria-live="polite"></output><button id="down" aria-label="${T('나이 내리기', 'Younger')}">▼</button></div>
     ${ageNote()}<p class="age-mine" id="mine" aria-live="polite"></p>
+    <h2>${T('배경 고르기', 'Background')}</h2><div class="themes" id="themes">${themeButtons(editing ? level(editing.id) : 1, theme)}</div>
+    <h2>${T('배경음악', 'Music')}</h2><div id="songs">${musicPanel(music)}</div>
     <h2>${T('별명 (이 기기에만 저장)', 'Nickname (stays on this device)')}</h2><input id="nick" maxlength="8" autocomplete="off" value="${esc(editing?.nick || '')}">
     <div class="row" style="justify-content:center"><button id="ok" class="on" ${editing ? '' : 'disabled'}>${editing ? T('저장하기', 'Save') : T('시작하기', 'Start')}</button></div>
     ${editing ? `<div class="row" style="justify-content:center"><a href="#profile"><button tabindex="-1">${T('다른 친구 고르기', 'Switch friend')}</button></a></div>` : ''}
     ${list.length ? '' : `<div class="row" style="justify-content:center"><a href="#home"><button class="del" tabindex="-1">${T('건너뛰기', 'Skip')}</button></a></div>`}
-    <p class="fine">${T('접속 시각·캐릭터·나이를 30일 동안 기록해요. 이름은 보내지 않아요.', 'We log visit time, character and age for 30 days. Names are never sent.')} <a href="/privacy.html">${T('개인정보 안내', 'Privacy')}</a></p>`;
+    <p class="fine">${T('접속 시각·캐릭터·나이를 30일 동안 기록해요. 이름은 보내지 않아요.', 'We log visit time, character and age for 30 days. Names are never sent.')} <a href="/privacy.html">${T('개인정보 안내', 'Privacy')}</a></p></div>`;
   const $ = i => document.getElementById(i);
   const show = () => {
     $('age').textContent = T(age + '살', age); $('up').disabled = age >= 10; $('down').disabled = age <= 1;
     $('mine').textContent = age <= 3 ? T(`${age}살은 동화를 볼 수 있어요.`, `Age ${age}: stories.`) : T(`${age}살은 동화와 뉴스를 모두 볼 수 있어요.`, `Age ${age}: stories and news.`);
   };
+  // 배경과 음악은 누르면 바로 보이고 들립니다. 고치기 화면에서는 바로 저장합니다.
+  $('themes').onclick = e => {
+    const b = e.target.closest('[data-theme-pick]');
+    if (!b || b.disabled) return;
+    theme = b.dataset.themePick;
+    if (editing) setTheme(theme); else document.body.dataset.theme = theme;
+    $('themes').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  };
+  const changeMusic = change => {
+    music = { ...music, ...change };
+    MUSIC.set(music);
+    if (editing) store.set(musicKey(), music);
+    musicButton();
+  };
+  $('songs').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.song !== undefined) changeMusic({ song: Number(b.dataset.song), on: true });
+    else changeMusic({ on: !music.on });
+    $('songs').innerHTML = musicPanel(music);
+  };
+  $('songs').oninput = e => { if (e.target.id === 'vol') changeMusic({ vol: Number(e.target.value) / 100 }); };
   app.querySelector('.pick').onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -200,6 +226,8 @@ function profile(arg) {
     }
     const p = { id: Date.now().toString(36), face: picked, age, nick, country };
     store.set('profiles', [...profiles(), p]);
+    store.set('theme-' + p.id, theme);
+    store.set('music-' + p.id, music);
     enter(p);
     if (!current()) store.set('profiles', []);
     location.hash = current() ? '#home' : '#home/guest';
@@ -256,31 +284,48 @@ function stamps() {
   document.getElementById('stamp').textContent = T(`★ 도장 ${myStamps().length}개`, `★ Stamps ${myStamps().length}`);
 }
 
-// 홈: 친구들이 차례로 기능을 알려줍니다.
+// 홈: 맨 위에 아르·보·엘이 있고, 누르면 자기 소개를 하고 메뉴로 안내합니다.
+const PAL_NAMES = [['아르', 'Ar'], ['보', 'Vo'], ['엘', 'El']];
+const ROLES = ['dino', 'robot', 'princess'];
 const GUIDE = [
-  { go: '#stories', x: '15%', ko: ['나는 공룡이야! 이야기를 듣고 읽어 봐. 모르는 낱말은 콕 눌러!', '이야기 읽으러 가기'], en: ["I'm Dino! Listen to a story and read it. Tap a word you don't know!", 'Read a story'] },
-  { go: '#typing', x: '48%', ko: ['삐리빅! 나는 로봇. 한글과 영어 타자를 같이 연습하자.', '타자 치러 가기'], en: ["Beep beep! I'm Robot. Let's practice typing Korean and English.", 'Start typing'] },
-  { go: '#rest', x: '81%', ko: ['안녕, 나는 공주야. 공부한 다음에는 휴식 시간! 공룡과 로봇도 만나 볼래?', '쉬러 가기'], en: ["Hi, I'm Princess. After study, take a break! Come and meet the dinos and robots.", 'Take a break'] }
+  { go: '#stories', x: '15%', ko: ['안녕! 나는 공룡 아르야. 이야기를 듣고 읽어 봐. 모르는 낱말은 콕 눌러!', '아르와 이야기 읽기'], en: ["Hi! I'm Ar the dinosaur. Listen to a story and read it. Tap a word you don't know!", 'Read with Ar'] },
+  { go: '#typing', x: '50%', ko: ['삐리빅! 나는 로봇 보야. 한글과 영어 타자를 같이 연습하자.', '보와 타자 치기'], en: ["Beep beep! I'm Vo the robot. Let's practice typing Korean and English.", 'Type with Vo'] },
+  { go: '#rest', x: '85%', ko: ['안녕, 나는 공주 엘이야. 공부한 다음에는 휴식 시간! 아르와 보도 만나 볼래?', '엘과 쉬러 가기'], en: ["Hi, I'm Princess El. After study, take a break! Come and meet Ar and Vo.", 'Rest with El'] }
 ];
+let pal = 0, miniWatch = null;
+// 위의 큰 친구들이 화면에서 벗어나면 작은 메뉴를 맨 위에 붙입니다.
+function miniMenu(stage) {
+  const bar = document.getElementById('mini'), cast = stage.querySelectorAll('.friends button');
+  bar.innerHTML = [...cast].map((b, i) => { const svg = b.querySelector('svg').cloneNode(true); svg.querySelector('defs')?.remove(); svg.setAttribute('viewBox', ['40 0 140 140', '25 0 150 140', '30 0 140 135'][i]); return `<button type="button" data-i="${i}">${svg.outerHTML}<span>${T(...PAL_NAMES[i])}</span></button>`; }).join('');
+  bar.onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
+    cast[Number(b.dataset.i)].click();
+  };
+  miniWatch = new IntersectionObserver(([x]) => { bar.hidden = x.isIntersecting || x.boundingClientRect.top > 0; });
+  miniWatch.observe(stage.querySelector('.friends'));
+}
+function dropMini() { miniWatch?.disconnect(); miniWatch = null; document.getElementById('mini').hidden = true; }
 function home() {
   const tile = (href, color, icon, title, small) => `<a href="${href}" style="background:${color}">${icon}${title}<small>${small}</small></a>`;
-  app.innerHTML = `<div id="today"></div>
-  <div class="tiles">
+  app.innerHTML = `<div class="home">
+  <section class="stage" aria-label="${T('친구 메뉴', 'Friends menu')}"><div class="bubble" id="bubble" aria-live="polite"></div><div class="friends" id="cast"></div>
+    <div class="row" style="justify-content:center">${listen('id="hear"', T('들려줘', 'Read it to me'))}<a id="go" class="btn on"></a></div></section>
+  <div id="today"></div>
+  <div class="side"><div class="tiles">
   ${tile('#stories', '#c7a6ff', ICONS.books, T('이야기', 'Stories'), T('한글 · 영어 동화', 'Korean · English'))}
   ${tile('#typing', '#6fe0a0', ICONS.typing, T('타자', 'Typing'), T('한글 · 영어', 'Korean · English'))}
   ${tile('#math', '#8fd3ff', ICONS.math, T('수학', 'Math'), T('내 나이에 맞게', 'For my age'))}
-  ${tile('#rest', '#ff9ccb', ICONS.rest, T('쉼터', 'Rest area'), T('공룡 · 공주 · 로봇', 'Dino · Princess · Robot'))}</div>
+  ${tile('#rest', '#ff9ccb', ICONS.rest, T('쉼터', 'Rest area'), T('아르 · 보 · 엘', 'Ar · Vo · El'))}</div>
   ${missionBox()}
-  <div class="stage"><div class="bubble" id="bubble" aria-live="polite"></div><div class="friends" id="cast"></div></div>
-  <div class="row" style="justify-content:center">${listen('id="hear"', T('들려줘', 'Read it to me'))}<a id="go" class="btn on"></a></div>
-  <div class="row" style="justify-content:center"><a class="btn" href="#words">${ARV.ICON.star} ${T('내 단어장', 'My words')}</a><a class="btn" href="#voice">${ARV.ICON.speaker} ${T('목소리', 'Voice')}</a><button type="button" data-install>📲 ${T('홈 화면에 추가', 'Add to Home Screen')}</button></div>`;
+  <div class="row" style="justify-content:center"><a class="btn" href="#words">${ARV.ICON.star} ${T('내 단어장', 'My words')}</a><a class="btn" href="#voice">${ARV.ICON.speaker} ${T('목소리', 'Voice')}</a><button type="button" data-install>📲 ${T('홈 화면에 추가', 'Add to Home Screen')}</button></div></div></div>`;
   newsSection(document.getElementById('today'), 3);
   const cast = document.getElementById('cast');
   cast.append(document.getElementById('friends').content.cloneNode(true));
-  if (who === 'en') cast.querySelectorAll('span').forEach((n, i) => n.textContent = ['Dino', 'Robot', 'Princess'][i]);
-  let now = 0;
+  cast.querySelectorAll('button').forEach((b, i) => { b.querySelector('span').textContent = T(...PAL_NAMES[i]); b.querySelector('svg').setAttribute('preserveAspectRatio', 'xMidYMax meet'); });
   const show = (i, talk) => {
-    now = i;
+    pal = i;
     const g = GUIDE[i], bubble = document.getElementById('bubble');
     bubble.textContent = g[who][0];
     bubble.style.setProperty('--x', g.x);
@@ -297,15 +342,41 @@ function home() {
     b.classList.remove('talk');
     void b.offsetWidth;
     show(Number(b.dataset.i), true);
-    say(GUIDE[now][who][0], who, 0, null, ['dino', 'robot', 'princess'][now]);
+    say(GUIDE[pal][who][0], who, 0, null, ROLES[pal]);
   };
   document.getElementById('hear').onclick = () => {
     clearInterval(timer);
-    show(now, true);
-    if (!say(GUIDE[now][who][0], who, 0, null, ['dino', 'robot', 'princess'][now])) document.getElementById('bubble').textContent = T('이 브라우저는 읽어주기를 지원하지 않아요.', 'This browser cannot read aloud.');
+    show(pal, true);
+    if (!say(GUIDE[pal][who][0], who, 0, null, ROLES[pal])) document.getElementById('bubble').textContent = T('이 브라우저는 읽어주기를 지원하지 않아요.', 'This browser cannot read aloud.');
   };
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => show((now + 1) % 3, true), 5000);
+  miniMenu(app.querySelector('.stage'));
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => show((pal + 1) % 3, true), 6000);
 }
+
+// 배경음악: 켜짐이 기본이고, 선택은 아이마다 기억합니다.
+const musicKey = () => 'music-' + (current()?.id || 'guest');
+const musicPrefs = () => ({ on: true, song: 0, vol: 0.5, ...store.get(musicKey(), {}) });
+function musicButton() {
+  const b = document.getElementById('music'), on = MUSIC.get().on;
+  b.innerHTML = on ? ARV.ICON.note : ARV.ICON.noteOff;
+  b.setAttribute('aria-pressed', on);
+  b.setAttribute('aria-label', on ? T('배경음악 끄기', 'Turn music off') : T('배경음악 켜기', 'Turn music on'));
+}
+function applyMusic() {
+  MUSIC.set(location.hash.startsWith('#preview') ? { ...musicPrefs(), on: false } : musicPrefs());
+  musicButton();
+}
+document.getElementById('music').onclick = () => {
+  const p = MUSIC.get();
+  // 켜져 있지만 아직 소리가 나기 전(첫 터치)이면 끄지 않고 시작합니다.
+  if (p.on && !MUSIC.playing()) MUSIC.start();
+  else { const next = { ...p, on: !p.on }; store.set(musicKey(), next); MUSIC.set(next); if (next.on) MUSIC.start(); }
+  musicButton();
+  const panel = document.getElementById('songs');
+  if (panel) panel.innerHTML = musicPanel(MUSIC.get());
+};
+const musicPanel = p => `<div class="row songs">${MUSIC.SONGS.map((s, i) => `<button type="button" data-song="${i}" aria-pressed="${p.on && p.song === i}">🎵 ${T(s.ko, s.en)}</button>`).join('')}<button type="button" data-off aria-pressed="${!p.on}">${p.on ? T('음악 끄기', 'Music off') : T('음악 켜기', 'Music on')}</button></div>
+  <label class="vol">${T('음악 크기', 'Volume')}<input type="range" id="vol" min="10" max="100" step="5" value="${Math.round(p.vol * 100)}"></label>`;
 
 let lastList = '#stories';
 const card = (l, done) => `<a href="#read/${esc(l.id)}"><div class="card story">${l.pic ? `<div class="pic">${l.pic}</div>` : ''}<div><span class="badge">${l.lang === 'en' ? 'English' : '한글'}</span> ${l.sample ? `<span class="badge">${T('연습용 예시', 'Practice sample')}</span>` : ''}${l.auto ? `<span class="badge">${T('어른과 함께 · NASA', 'With a grown-up · NASA')}</span>` : ''}
@@ -319,7 +390,7 @@ function stories(lang, band) {
   app.innerHTML = `<h1>${T('이야기', 'Stories')}</h1>
     <div class="row tabs">${[['ko', '한글'], ['en', 'English']].map(([k, name]) => `<a href="#stories/${k}/${band}" class="${k === lang ? 'on' : ''}" ${k === lang ? 'aria-current="true"' : ''}>${name}</a>`).join('')}</div>
     <div class="row tabs">${Object.entries(BANDS).map(([k, name]) => `<a href="#stories/${lang}/${k}" class="${k === band ? 'on' : ''}" ${k === band ? 'aria-current="true"' : ''}>${T(...name)}</a>`).join('')}</div>`
-    + (shelf(lang, band).map(l => card(l, myStamps())).join('') || `<div class="state">${T('아직 이야기가 없어요.', 'No stories yet.')}</div>`)
+    + (shelf(lang, band).length && `<div class="grid">${shelf(lang, band).map(l => card(l, myStamps())).join('')}</div>` || `<div class="state">${T('아직 이야기가 없어요.', 'No stories yet.')}</div>`)
     + `<a href="#make" class="make">✨ ${T('오늘의 이야기 5편', "Today's 5 stories")}</a>`;
 }
 
@@ -330,10 +401,10 @@ function read(id) {
   if (!lastList.startsWith(`#stories/${l.lang}`) && lastList !== '#make') lastList = `#stories/${l.lang}/${band}`;
   document.getElementById('back').href = lastList;
   let level_ = l.story ? 'normal' : store.get('level', 'easy'), rate = 0.92, playing = false;
-  app.innerHTML = `${l.pic ? `<div class="pic big">${l.pic}</div>` : ''}<h1>${esc(l.title)}</h1>${l.sample ? `<span class="badge">${T('연습용 예시', 'Practice sample')}</span>` : ''}
+  app.innerHTML = `<div class="split-read"><div>${l.pic ? `<div class="pic big">${l.pic}</div>` : ''}<h1>${esc(l.title)}</h1>${l.sample ? `<span class="badge">${T('연습용 예시', 'Practice sample')}</span>` : ''}
   <div class="row"><button id="play" class="play">${ARV.ICON.play} ${T('듣기', 'Listen')}</button><button id="slow">${ARV.ICON.turtle} ${T('천천히', 'Slow')}</button>${l.story ? '' : '<button id="level"></button>'}</div>
   <p id="note" role="status"></p><div class="card ${band === 'A' ? 'huge' : ''}" id="text"></div><div class="card" id="mean" hidden></div>
-  ${l.story ? `<p class="fine">${T('옛이야기와 우화를 바탕으로 새로 쓴 글이에요.', 'Retold from old tales and fables.')}</p>` : ''}${l.source ? `<p>${T('출처', 'Source')}: ${esc(l.source)}${l.date ? ' · ' + esc(l.date) : ''}</p>` : ''}<h2>${T('퀴즈', 'Quiz')}</h2><div id="quiz"></div><p id="result" role="status"></p><div class="row" id="after" style="justify-content:center"></div>`;
+  ${l.story ? `<p class="fine">${T('옛이야기와 우화를 바탕으로 새로 쓴 글이에요.', 'Retold from old tales and fables.')}</p>` : ''}${l.source ? `<p>${T('출처', 'Source')}: ${esc(l.source)}${l.date ? ' · ' + esc(l.date) : ''}</p>` : ''}</div><div><h2>${T('퀴즈', 'Quiz')}</h2><div id="quiz"></div><p id="result" role="status"></p><div class="row" id="after" style="justify-content:center"></div></div></div>`;
   const $ = i => document.getElementById(i);
   const stop = () => { playing = false; hush(); $('play').innerHTML = `${ARV.ICON.play} ${T('듣기', 'Listen')}`; $('text').querySelectorAll('.now').forEach(s => s.classList.remove('now')); };
   const draw = () => {
@@ -403,12 +474,12 @@ function make() {
   const band = myBand(), day = Math.floor((Date.now() + 9 * 3600e3) / 86400e3);
   const picks = lang => { const all = window.STORIES.filter(l => l.lang === lang && l.band === band); return Array.from({ length: 5 }, (_, i) => all[(day * 5 + i) % all.length]); };
   app.innerHTML = `<h1>✨ ${T('오늘의 이야기', "Today's stories")}</h1><p>${T(BANDS[band][0] + ' 친구에게 맞춘 5편이에요.', 'Five stories for ' + BANDS[band][1] + '.')}</p>
-  ${picks(who).map(l => card(l, myStamps())).join('')}`;
+  <div class="grid">${picks(who).map(l => card(l, myStamps())).join('')}</div>`;
 }
 
 function words() {
   const list = store.get('words', []);
-  app.innerHTML = `<h1>${T('내 단어장', 'My Words')}</h1>` + (list.length ? list.map((w, i) => `<div class="card"><b>${esc(w.word)}</b> · ${esc(who === 'en' && w.meaningEn || w.meaning)}<div class="row">${listen(`data-say="${i}"`, T('듣기', 'Listen'))}<button data-del="${i}">${T('지우기', 'Delete')}</button></div></div>`).join('') : `<div class="card">${T('아직 담은 낱말이 없어요. 글에서 점선이 있는 낱말을 눌러 보세요.', 'No words yet. Tap a dotted word in a story.')}</div>`);
+  app.innerHTML = `<h1>${T('내 단어장', 'My Words')}</h1>` + (list.length ? '<div class="grid">' + list.map((w, i) => `<div class="card"><b>${esc(w.word)}</b> · ${esc(who === 'en' && w.meaningEn || w.meaning)}<div class="row">${listen(`data-say="${i}"`, T('듣기', 'Listen'))}<button data-del="${i}">${T('지우기', 'Delete')}</button></div></div>`).join('') + '</div>' : `<div class="card">${T('아직 담은 낱말이 없어요. 글에서 점선이 있는 낱말을 눌러 보세요.', 'No words yet. Tap a dotted word in a story.')}</div>`);
   app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => say(list[b.dataset.say].word, list[b.dataset.say].lang));
   app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { list.splice(b.dataset.del, 1); store.set('words', list); words(); });
 }
@@ -516,7 +587,7 @@ function math() {
 
 // 휴식: 3D 장면은 이 화면을 열 때만 불러옵니다.
 let leave = null;
-const MENU = [['dino', '🦖', ['공룡 나라', 'Dino Land']], ['princess', '👑', ['공주 정원', 'Princess Garden']], ['robot', '🤖', ['로봇 마을', 'Robot Town']]];
+const MENU = [['dino', '🦖', ['아르의 공룡 나라', "Ar's Dino Land"]], ['princess', '👑', ['엘의 공주 정원', "El's Garden"]], ['robot', '🤖', ['보의 로봇 마을', "Vo's Robot Town"]]];
 async function rest(world) {
   if (!MENU.some(m => m[0] === world)) {
     app.innerHTML = `<h1>${T('어디에서 쉴까요?', 'Where shall we rest?')}</h1><div class="worlds">${MENU.map(([k, icon, name]) => `<a href="#rest/${k}" class="${k}"><span>${icon}</span>${T(...name)}</a>`).join('')}</div>`;
@@ -563,6 +634,7 @@ let visitNo = 0;
 const PAGES = { home, news: newsList, today: todayPage, preview: previewPage, stories, read, make, words, typing, math, rest, profile, stamps: album, voice: voicePage };
 function route() {
   clearInterval(timer);
+  dropMini();
   hush();
   visitNo++;
   leave?.();
@@ -578,6 +650,7 @@ function route() {
   back.hidden = !PAGES[page] || page === 'home';
   back.href = page === 'rest' && arg ? '#rest' : page === 'today' ? '#news' : '#home';
   document.body.classList.toggle('preview', page === 'preview');
+  document.body.dataset.page = PAGES[page] ? page : 'home';
   (PAGES[page] || home)(arg, more);
   stamps();
   scrollTo(0, 0);

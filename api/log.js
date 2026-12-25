@@ -10,7 +10,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
   const { kind, face, age, nick } = req.body ?? {};
   const kid = kind === 'kid';
-  if (!(kid || kind === 'adult') || !Number.isInteger(face) || face < 0 || face >= (kid ? 8 : 16) || (kid && !(Number.isInteger(age) && age >= 1 && age <= 10)))
+  if (!(kid || kind === 'adult') || !Number.isInteger(face) || face < 0 || face >= 16 || (kid && !(Number.isInteger(age) && age >= 1 && age <= 10)))
     return res.status(400).json({ error: 'input' });
   const now = Date.now();
   const entry = { i: randomBytes(5).toString('hex'), t: now, k: kind, f: face, c: String(req.headers['x-vercel-ip-country'] ?? '').slice(0, 2) };

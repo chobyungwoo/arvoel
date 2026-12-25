@@ -1,6 +1,8 @@
 // 축하 효과: 색종이, 레벨업 선물, 모으는 스티커, 열리는 배경, 상장. 모두 이 기기에서만 동작합니다.
 const STICKERS = ['🦕', '🚀', '🐳', '🦋', '🌈', '🪐', '🐼', '🎨', '⚽', '🤖', '👑', '🐢', '🦄', '🔭', '🌻', '🐧', '🏆', '🎈', '🍉', '⛵'];
-const THEMES = [['day', 1, '☀️', '햇살', 'Sunny'], ['sea', 2, '🐳', '바다', 'Ocean'], ['space', 3, '🪐', '우주', 'Space'], ['rainbow', 4, '🌈', '무지개', 'Rainbow'], ['night', 5, '✨', '별밤', 'Starry']];
+// [이름, 필요한 레벨, 그림, 한글, 영어]. 1레벨 5가지는 처음부터 고를 수 있습니다.
+const THEMES = [['day', 1, '☀️', '기본', 'Basic'], ['sky', 1, '☁️', '하늘', 'Sky'], ['forest', 1, '🌳', '숲', 'Forest'], ['space', 1, '🪐', '우주', 'Space'], ['candy', 1, '🍭', '사탕', 'Candy'], ['sea', 2, '🐳', '바다', 'Ocean'], ['rainbow', 4, '🌈', '무지개', 'Rainbow'], ['night', 5, '✨', '별밤', 'Starry']];
+const themeButtons = (lv, picked) => THEMES.map(([k, need, icon, ko, en]) => `<button type="button" data-theme-pick="${k}" ${lv < need ? 'disabled' : ''} aria-pressed="${picked === k}"><span class="swatch" data-swatch="${k}">${lv < need ? '🔒' : icon}</span><small>${T(ko, en)}${lv < need ? ' · Lv.' + need : ''}</small></button>`).join('');
 const sticker = lv => STICKERS[(lv - 2) % STICKERS.length];
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -57,10 +59,11 @@ function levelParty(lv) {
   };
 }
 
-function applyTheme() {
+function themeName() {
   const me = current(), name = me ? store.get('theme-' + me.id, 'day') : 'day';
-  document.body.dataset.theme = THEMES.some(t => t[0] === name && me && level(me.id) >= t[1]) ? name : 'day';
+  return THEMES.some(t => t[0] === name && me && level(me.id) >= t[1]) ? name : 'day';
 }
+function applyTheme() { document.body.dataset.theme = themeName(); }
 function setTheme(name) { const me = current(); if (me) store.set('theme-' + me.id, name); applyTheme(); }
 
 // 상장 그림을 만들어 저장하거나 공유합니다. 별명은 그림에만 쓰고 서버로 보내지 않습니다.

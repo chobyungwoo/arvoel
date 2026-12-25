@@ -25,7 +25,24 @@ const ADULTS = [
   ['en','음악가 남성','Musician','#b97a52','#8f8a87','side','#394052','phones']
 ];
 const KIDS = [['공룡 모자','Dino hat','#ffd9b8','#4a2f1d','short','#4cd07d','dino'],['우주인','Astronaut','#c98d63','#1d1512','short','#e8eef8','astro'],['왕관','Crown','#ffe0c7','#8a4b2a','long','#ff6fae','crown'],['야구 모자','Ball cap','#f4c9a0','#1f1a24','short','#5aa9ff','cap'],
-  ['곰 귀','Bear ears','#ffd9b8','#6b4226','bob','#ff9f68','bear'],['꽃핀','Flower','#8d5a3b','#141010','curly','#ffd23f','flower'],['안경 박사','Glasses','#ffdcc0','#2b2233','bun','#8b7bff','glasses'],['헤드폰','Headphones','#e8b48a','#b5562b','side','#3dbb6b','phones']];
+  ['곰 귀','Bear ears','#ffd9b8','#6b4226','bob','#ff9f68','bear'],['꽃핀','Flower','#8d5a3b','#141010','curly','#ffd23f','flower'],['안경 박사','Glasses','#ffdcc0','#2b2233','bun','#8b7bff','glasses'],['헤드폰','Headphones','#e8b48a','#b5562b','side','#3dbb6b','phones'],
+  ['공룡 아르','Ar the dino','ar'],['로봇 보','Vo the robot','bo'],['공주 엘','El the princess','el'],['강아지','Puppy','puppy'],['고양이','Kitten','cat'],['토끼','Bunny','rabbit'],['판다','Panda','panda'],['펭귄','Penguin','penguin']];
+// 친구 캐릭터: 머리만 직접 그렸습니다. 번호는 저장된 프로필에 쓰이므로 뒤에만 더합니다.
+const eyes2 = (y = 32, l = 24, r = 40) => [l, r].map(x => `<circle cx="${x}" cy="${y}" r="3.4" fill="#1d2150"/><circle cx="${x + 1.2}" cy="${y - 1.3}" r="1.2" fill="#fff"/>`).join('');
+const blush = (y = 40) => `<circle cx="17" cy="${y}" r="3.2" fill="#ff8fa9" opacity=".6"/><circle cx="47" cy="${y}" r="3.2" fill="#ff8fa9" opacity=".6"/>`;
+const smile = (y = 42) => `<path d="M26 ${y}q6 5 12 0" stroke="#1d2150" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+const PALS = {
+  ar: `<path d="M16 14l5-10 6 8 5-11 6 11 6-8 4 10z" fill="#ff8a3d"/><ellipse cx="32" cy="36" rx="26" ry="24" fill="#4fca82"/>${eyes2(31)}<circle cx="28" cy="39" r="1.3" fill="#1c6b47"/><circle cx="36" cy="39" r="1.3" fill="#1c6b47"/><path d="M22 45q10 10 20 0z" fill="#7a2f45"/><path d="M25 45l2 4 3-4zM34 45l3 4 2-4z" fill="#fff"/>${blush()}`,
+  bo: `<path d="M32 12V6" stroke="#7d8bb8" stroke-width="3"/><circle cx="32" cy="5" r="4" fill="#ff5c7c"/><rect x="3" y="28" width="8" height="16" rx="4" fill="#4f8ff0"/><rect x="53" y="28" width="8" height="16" rx="4" fill="#4f8ff0"/><rect x="8" y="12" width="48" height="46" rx="19" fill="#e3eafb" stroke="#a9b8df" stroke-width="1.5"/><rect x="14" y="20" width="36" height="30" rx="13" fill="#1f2450"/><ellipse cx="25" cy="32" rx="4" ry="5.5" fill="#6ff4ff"/><ellipse cx="39" cy="32" rx="4" ry="5.5" fill="#6ff4ff"/><path d="M27 42q5 4 10 0" stroke="#6ff4ff" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+  el: `<path d="M9 56Q4 12 32 12t23 44q-10 4-13-4H22q-3 8-13 4z" fill="#7b4029"/><circle cx="32" cy="36" r="19" fill="#ffd9b8"/><path d="M13 34Q14 16 32 17t19 19q-9-5-13-12-8 10-25 10z" fill="#7b4029"/><path d="M20 18L18 5l8 6 6-10 6 10 8-6-2 13q-12-4-24 0z" fill="#ffc400" stroke="#e59a00"/><circle cx="32" cy="11" r="2.3" fill="#ff4d7d"/>${eyes2(37)}${smile(45)}${blush(43)}`,
+  puppy: `<ellipse cx="32" cy="34" rx="23" ry="24" fill="#f2c98e"/><ellipse cx="10" cy="30" rx="8" ry="17" fill="#a8704a" transform="rotate(18 10 30)"/><ellipse cx="54" cy="30" rx="8" ry="17" fill="#a8704a" transform="rotate(-18 54 30)"/><ellipse cx="32" cy="45" rx="13" ry="10" fill="#fff3df"/>${eyes2(30)}<ellipse cx="32" cy="40" rx="5" ry="3.6" fill="#1d2150"/><path d="M26 47q6 4 12 0" stroke="#1d2150" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M29 49q3 9 6 0z" fill="#ff7a8a"/>`,
+  cat: `<path d="M9 34L12 5l18 14zM55 34L52 5 34 19z" fill="#ffab4a"/><path d="M14 22l1-10 8 7zM50 22l-1-10-8 7z" fill="#ffd0d8"/><ellipse cx="32" cy="37" rx="24" ry="22" fill="#ffab4a"/>${eyes2(34)}<path d="M29 41h6l-3 3z" fill="#c0436a"/>${smile(46)}<path d="M4 38l12 3M4 47l12-2M60 38l-12 3M60 47l-12-2" stroke="#8a5a2a" stroke-width="1.6" stroke-linecap="round"/>${blush(42)}`,
+  rabbit: `<ellipse cx="22" cy="16" rx="7" ry="16" fill="#fff" stroke="#d5dae6"/><ellipse cx="42" cy="16" rx="7" ry="16" fill="#fff" stroke="#d5dae6"/><ellipse cx="22" cy="17" rx="3" ry="11" fill="#ffb8c8"/><ellipse cx="42" cy="17" rx="3" ry="11" fill="#ffb8c8"/><ellipse cx="32" cy="42" rx="22" ry="19" fill="#fff" stroke="#d5dae6"/>${eyes2(39)}<path d="M29 46h6l-3 3z" fill="#ff7aa8"/>${smile(50)}${blush(47)}`,
+  panda: `<circle cx="13" cy="15" r="9" fill="#2b2f3a"/><circle cx="51" cy="15" r="9" fill="#2b2f3a"/><ellipse cx="32" cy="35" rx="25" ry="23" fill="#fff" stroke="#d5dae6"/><ellipse cx="22" cy="33" rx="7" ry="9" fill="#2b2f3a" transform="rotate(35 22 33)"/><ellipse cx="42" cy="33" rx="7" ry="9" fill="#2b2f3a" transform="rotate(-35 42 33)"/><circle cx="23" cy="33" r="3" fill="#fff"/><circle cx="41" cy="33" r="3" fill="#fff"/><circle cx="23" cy="33" r="1.7" fill="#1d2150"/><circle cx="41" cy="33" r="1.7" fill="#1d2150"/><ellipse cx="32" cy="43" rx="4" ry="3" fill="#1d2150"/>${smile(48)}${blush(45)}`,
+  penguin: `<ellipse cx="32" cy="34" rx="25" ry="27" fill="#2f3a6b"/><path d="M32 22q-6-9-13-4t-6 16q2 22 19 22t19-22q1-11-6-16t-13 4z" fill="#fff"/>${eyes2(32)}<path d="M25 40h14l-7 8z" fill="#ffab2e"/>${blush(42)}`
+};
+const palFace = name => `<svg viewBox="0 0 64 64" aria-hidden="true">${PALS[name]}</svg>`;
+
 
 function draw(skin, hair, style, cloth, acc) {
   const back = { long: `<path d="M13 34Q10 8 32 8t19 26l2 18H11z"/>`, bob: `<path d="M13 40Q9 8 32 8t19 32z"/>`, curly: [[18,20],[32,13],[46,20],[14,32],[50,32]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="9"/>`).join(''), bun: `<circle cx="32" cy="9" r="7"/><circle cx="32" cy="28" r="20"/>`, perm: [[18,18],[28,12],[40,13],[48,22],[15,30],[49,32]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="7"/>`).join(''), short: `<circle cx="32" cy="27" r="20"/>`, side: `<circle cx="32" cy="27" r="19.5"/>`, buzz: `<circle cx="32" cy="28" r="18.5"/>` }[style];
@@ -52,7 +69,7 @@ function draw(skin, hair, style, cloth, acc) {
   return `<svg viewBox="0 0 64 64" aria-hidden="true">${under}<g fill="${hair}">${back}</g><path d="M9 64q3-18 23-18t23 18z" fill="${cloth}" stroke="#d5dae6"/><circle cx="32" cy="30" r="17" fill="${skin}"/><path d="${fringe}" fill="${hair}"/><circle cx="25" cy="31" r="2.3" fill="#1d2150"/><circle cx="39" cy="31" r="2.3" fill="#1d2150"/><path d="M26 38q6 5.5 12 0" stroke="#1d2150" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="20" cy="37" r="2.6" fill="#ff8fa9" opacity=".55"/><circle cx="44" cy="37" r="2.6" fill="#ff8fa9" opacity=".55"/>${under ? '' : extra}</svg>`;
 }
 const adultFace = i => draw(...ADULTS[i].slice(3));
-const kidFace = i => draw(...KIDS[i].slice(2));
+const kidFace = i => KIDS[i].length === 3 ? palFace(KIDS[i][2]) : draw(...KIDS[i].slice(2));
 
 const read = (k, d = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const write = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
@@ -202,6 +219,8 @@ const ICON = {
   home: icon('<path d="M3 11 12 4l9 7M6 10v10h12V10M10 20v-5h4v5"/>'),
   star: icon('<path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.4l-5.6 2.9 1.1-6.2L3 9.7l6.2-.9z"/>', true),
   plus: icon('<path d="M12 5v14M5 12h14"/>'),
+  note: icon('<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.6" fill="currentColor"/><circle cx="17.5" cy="16" r="2.6" fill="currentColor"/>'),
+  noteOff: icon('<path d="M9 18V6l11-2v12M4 3l17 18"/><circle cx="6.5" cy="18" r="2.6"/>'),
   lock: icon('<rect x="5" y="11" width="14" height="10" rx="3" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
   paper: icon('<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h6M9 16h6"/>')
 };

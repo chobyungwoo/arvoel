@@ -162,8 +162,6 @@ button:disabled{cursor:default}.option:disabled:not(.wrong):not(.right){opacity:
 .gift{font-size:84px;line-height:1.2;border:0;background:none;animation:wiggle 1s ease-in-out infinite}
 .sticker{font-size:96px;line-height:1.25;animation:pop .7s ease-out}
 .stickers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stickers span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:74px;background:#fff;border-radius:18px;font-size:40px}.stickers .locked{font-size:22px;background:#eef0f6}.stickers small{font-size:12px}
-.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.themes button{display:flex;flex-direction:column;align-items:center;font-size:26px;padding:8px 2px}.themes small{font-size:13px}.themes button[aria-pressed=true]{background:#ffd23f}.themes button:disabled{opacity:.55}
-body[data-theme=sea]{background:#dcf3ff}body[data-theme=space]{background:#ece5ff}body[data-theme=rainbow]{background:linear-gradient(180deg,#ffe3e3,#fff3cf,#e2f8d8,#dcefff,#eee3ff) fixed}body[data-theme=night]{background:#dfe5ff radial-gradient(#fff 2px,transparent 2.5px) 0 0/46px 46px}
 body.preview header,body.preview footer{display:none}
 /* 버튼: 로고 색, 눌리는 느낌. 종류마다 모양이 다릅니다. */
 button,.btn,#back,#kidsHome{box-shadow:0 4px 0 #1d2150;transition:transform .08s,box-shadow .08s}
@@ -193,11 +191,14 @@ body:has(.pager) footer{padding-bottom:96px}
 .age-note{margin:10px 0;padding:10px 14px;border-radius:16px;background:#fff;border:3px dashed #8fe0f4;text-align:center;font-size:15px;line-height:1.6}.age-note b{font-weight:400;color:#7a1f8a}.age-mine{margin:4px 0;text-align:center;font-size:17px}
 </style>
 <link rel="stylesheet" href="/common/common.css">
+<link rel="stylesheet" href="/kids/look.css">
 </head>
 <body>
-<header><div class="bar"><div class="brand"><a href="#home" id="logo"><img src="/logo-arv.png" alt="아르볼 키즈홈" width="403" height="120"></a></div><div id="langs"></div></div>
+<div id="deco" aria-hidden="true"></div>
+<header><div class="bar"><div class="brand"><a href="#home" id="logo"><img src="/logo-arv.png" alt="아르볼 키즈홈" width="403" height="120"></a></div><div class="tools"><button type="button" id="music"></button><div id="langs"></div></div></div>
 <div class="bar"><a href="#profile" id="me"></a><a href="#stamps" class="stamp" id="stamp"></a></div>
 <nav class="moves" aria-label="이동 Navigation"><a href="#home" id="back" hidden>← 뒤로</a><a href="#home" id="kidsHome">🏠 홈</a></nav></header>
+<nav id="mini" hidden aria-label="아르 · 보 · 엘"></nav>
 <main id="app"></main>
 <footer><a href="/about" id="about">소개</a><a href="/parents/" id="parents">보호자</a><a href="/privacy.html" id="privacy">개인정보 안내</a></footer>
 
@@ -221,7 +222,7 @@ body:has(.pager) footer{padding-bottom:96px}
 <path d="M92 104Q118 128 152 104Q146 124 122 125Q101 124 92 104Z" fill="#7a2f45"/><path d="M110 119q12-7 24 0q-12 9-24 0Z" fill="#ff8c9c"/><path d="M100 110l6 8 5-5ZM138 114l5-9 4 6Z" fill="#fff"/>
 <ellipse cx="73" cy="99" rx="11" ry="7" fill="#ff8f8f" opacity=".55"/><ellipse cx="163" cy="100" rx="7" ry="5" fill="#ff8f8f" opacity=".55"/>
 <path d="M66 146C52 152 50 172 62 176C72 178 76 168 84 160Z" fill="#3fbc77"/><path d="M146 146C160 150 166 170 154 176C144 178 138 168 130 160Z" fill="#3fbc77"/>
-<path d="M68 228v3M80 230v3M92 228v3M118 228v3M130 230v3M142 228v3" stroke="#f6fff2" stroke-width="7" stroke-linecap="round"/></svg><span>공룡</span></button>
+<path d="M68 228v3M80 230v3M92 228v3M118 228v3M130 230v3M142 228v3" stroke="#f6fff2" stroke-width="7" stroke-linecap="round"/></svg><span>아르</span></button>
 <button type="button" class="robot" data-i="1"><svg viewBox="0 0 200 240" aria-hidden="true"><defs>
 <radialGradient id="m-rw" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e3eafb"/><stop offset="1" stop-color="#a9b8df"/></radialGradient>
 <radialGradient id="m-rb" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#9fd2ff"/><stop offset=".55" stop-color="#4f8ff0"/><stop offset="1" stop-color="#3559c4"/></radialGradient>
@@ -244,7 +245,7 @@ body:has(.pager) footer{padding-bottom:96px}
 <g class="eye"><ellipse cx="78" cy="80" rx="10" ry="13" fill="#6ff4ff"/><circle cx="82" cy="74" r="3.6" fill="#fff"/></g><g class="eye"><ellipse cx="122" cy="80" rx="10" ry="13" fill="#6ff4ff"/><circle cx="126" cy="74" r="3.6" fill="#fff"/></g>
 <path d="M88 98Q100 107 112 98" stroke="#6ff4ff" stroke-width="4.5" fill="none" stroke-linecap="round"/>
 <ellipse cx="65" cy="98" rx="7" ry="4" fill="#ff7fa8" opacity=".7"/><ellipse cx="135" cy="98" rx="7" ry="4" fill="#ff7fa8" opacity=".7"/>
-<path d="M58 50Q76 39 100 40" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg><span>로봇</span></button>
+<path d="M58 50Q76 39 100 40" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg><span>보</span></button>
 <button type="button" class="princess" data-i="2"><svg viewBox="0 0 200 240" aria-hidden="true"><defs>
 <linearGradient id="m-ph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5603a"/><stop offset="1" stop-color="#5c2c1d"/></linearGradient>
 <radialGradient id="m-ps" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffead9"/><stop offset=".7" stop-color="#ffd2b0"/><stop offset="1" stop-color="#f2b390"/></radialGradient>
@@ -274,7 +275,7 @@ body:has(.pager) footer{padding-bottom:96px}
 <ellipse cx="69" cy="103" rx="9" ry="5.5" fill="#ff85a1" opacity=".55"/><ellipse cx="131" cy="103" rx="9" ry="5.5" fill="#ff85a1" opacity=".55"/>
 <path d="M99 97q-2 4 2 4" stroke="#d99070" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M90 108Q100 120 110 108Q100 113 90 108Z" fill="#c9355f" stroke="#c9355f" stroke-width="2.5" stroke-linejoin="round"/>
 <path d="M72 38L68 10L84 23L100 2L116 23L132 10L128 38Q100 28 72 38Z" fill="url(#m-pg)" stroke="#e59a00" stroke-width="1.5" stroke-linejoin="round"/>
-<circle cx="68" cy="10" r="4" fill="#fff3b0"/><circle cx="100" cy="3" r="4" fill="#fff3b0"/><circle cx="132" cy="10" r="4" fill="#fff3b0"/><path d="M100 17l6 9-6 7-6-7Z" fill="#ff4d7d" stroke="#fff" stroke-width="1.5"/></svg><span>공주</span></button>
+<circle cx="68" cy="10" r="4" fill="#fff3b0"/><circle cx="100" cy="3" r="4" fill="#fff3b0"/><circle cx="132" cy="10" r="4" fill="#fff3b0"/><path d="M100 17l6 9-6 7-6-7Z" fill="#ff4d7d" stroke="#fff" stroke-width="1.5"/></svg><span>엘</span></button>
 </template>
 
 <script src="/common/common.js"></script>
@@ -283,6 +284,7 @@ body:has(.pager) footer{padding-bottom:96px}
 <script src="/kids/math.js"></script>
 <script src="/kids/stories.js"></script>
 <script src="/kids/sound.js"></script>
+<script src="/kids/music.js"></script>
 <script src="/kids/news.js"></script>
 <script src="/kids/party.js"></script>
 <script src="/kids/app.js"></script>

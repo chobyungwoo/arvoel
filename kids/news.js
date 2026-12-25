@@ -148,10 +148,10 @@ function newsReader(n, lang, band, preview) {
   const nav = (next, label) => `<div class="pager">${step ? `<button type="button" id="prev" class="step">${ARV.ICON.left} ${T('이전', 'Back')}</button>` : '<span></span>'}${next === null ? '<span></span>' : `<button type="button" class="step next" id="nextStep">${label} ${ARV.ICON.right}</button>`}</div>`;
   const draw = () => {
     let body = '';
-    if (step === 0) body = `<figure class="hero">${newsPic(n, lang)}${credit(n)}</figure><h1 tabindex="-1">${esc(n[lang].title)}</h1>
+    if (step === 0) body = `<div class="news-read"><figure class="hero">${newsPic(n, lang)}${credit(n)}</figure><div><h1 tabindex="-1">${esc(n[lang].title)}</h1>
       <div class="row"><button type="button" id="play" class="play">${playLabel(false)}</button><button type="button" id="slow" aria-pressed="${rate < 0.9}" class="${rate < 0.9 ? 'on' : ''}">${ARV.ICON.turtle} ${T('천천히', 'Slow')}</button></div>
       <div class="card">${l.s.map(s => `<span class="sentence">${esc(s)}</span> `).join('')}</div>
-      <p class="fine">${T('출처', 'Source')}: ${esc(n.source)}${n.date ? ` · ${newsDate(n.date, lang)}` : ''}<br>${T('원문을 바탕으로 아르볼이 쉽게 다시 썼어요.', 'Rewritten in easy words by Arvoel.')}</p>${n.url ? `<div class="row" style="justify-content:center"><button type="button" id="origin">${ARV.ICON.lock} ${T('원문 보기', 'Original article')}</button></div>` : ''}${nav(1, T('낱말 보기', 'Words'))}`;
+      <p class="fine">${T('출처', 'Source')}: ${esc(n.source)}${n.date ? ` · ${newsDate(n.date, lang)}` : ''}<br>${T('원문을 바탕으로 아르볼이 쉽게 다시 썼어요.', 'Rewritten in easy words by Arvoel.')}</p>${n.url ? `<div class="row" style="justify-content:center"><button type="button" id="origin">${ARV.ICON.lock} ${T('원문 보기', 'Original article')}</button></div>` : ''}</div></div>${nav(1, T('낱말 보기', 'Words'))}`;
     else if (step === 1) body = `<h1 tabindex="-1">${T('오늘의 낱말 3개', 'Three new words')}</h1>${l.w.map(([w, m], i) => `<div class="card word-card"><b>${esc(w)}</b><span>${esc(m)}</span><div class="row">${listen(`data-say="${i}"`, T('듣기', 'Listen'))}<button type="button" data-keep="${i}">${ARV.ICON.plus} ${T('담기', 'Save')}</button></div></div>`).join('')}${nav(2, T('퀴즈 풀기', 'Quiz'))}`;
     else if (step === 2) {
       const q = l.q[quiz];
