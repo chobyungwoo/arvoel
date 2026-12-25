@@ -23,7 +23,7 @@ export default async function handler(req, res) {
   if (!n) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    return res.status(404).send('<meta charset="utf-8"><p>공유된 기사를 찾을 수 없어요.</p><a href="/">아르볼 홈으로</a>');
+    return res.status(404).send('<meta charset="utf-8"><p>공유된 기사를 찾을 수 없어요.</p><a href="/parents/">아르볼 홈으로</a>');
   }
   const date = n.time ? new Date(n.time).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short' }) : '';
   if (req.query.json) {
@@ -42,7 +42,7 @@ export default async function handler(req, res) {
 <meta property="og:site_name" content="아르볼">
 <meta property="og:title" content="${esc(n.title)}">
 <meta property="og:description" content="${esc(n.source)} | 아르볼 뉴스">
-<meta property="og:image" content="https://www.arvoel.com/og-av.png">
+<meta property="og:image" content="https://www.arvoel.com/og-kids.png">
 <style>
 body{margin:0;background:#f7f8fb;color:#141c33;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 main{max-width:520px;margin:auto;padding:24px 20px}
@@ -51,12 +51,12 @@ h1{font-size:24px;line-height:1.45}
 p{color:#5b657c}
 a{display:block;margin-top:12px;padding:14px;border-radius:12px;text-align:center;text-decoration:none;font-weight:700;background:#edf0f6;color:#1b2a55}
 </style></head><body><main>
-<header><img src="/logo-av.png" alt="아르볼" height="40"></header>
+<header><img src="/logo-arv.png" alt="아르볼" height="40"></header>
 <h1>${esc(n.title)}</h1>
 <p>${esc(n.source)} ${esc(date)}</p>
 <a href="${esc(n.link)}" rel="noopener noreferrer">${esc(n.source)} 기사 원문 보기</a>
-<a href="/">최신 경제뉴스 더 보기</a>
+<a href="/parents/">최신 뉴스 더 보기</a>
 </main>
-<script>location.replace('/?${param}');</script>
+<script>location.replace('/parents/?${param}');</script>
 </body></html>`);
 }

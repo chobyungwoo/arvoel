@@ -2,20 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="/common/gate.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arvoel | Korea News in English: Markets, Tech, K-Culture</title>
 <meta name="description" content="Headlines about Korea in English: markets, tech, K-culture, politics and living in Korea, with links to the original sources.">
-<link rel="canonical" href="https://www.arvoel.com/en/">
-<link rel="alternate" hreflang="ko" href="https://www.arvoel.com/">
-<link rel="alternate" hreflang="en" href="https://www.arvoel.com/en/">
-<link rel="alternate" hreflang="x-default" href="https://www.arvoel.com/en/">
+<link rel="canonical" href="https://www.arvoel.com/parents/en/">
+<link rel="alternate" hreflang="ko" href="https://www.arvoel.com/parents/">
+<link rel="alternate" hreflang="en" href="https://www.arvoel.com/parents/en/">
+<link rel="alternate" hreflang="x-default" href="https://www.arvoel.com/parents/en/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Arvoel | Korea News in English">
 <meta property="og:description" content="Markets, tech, K-culture, politics and living in Korea.">
-<meta property="og:url" content="https://www.arvoel.com/en/">
-<meta property="og:image" content="https://www.arvoel.com/og-av.png">
-<link rel="icon" type="image/png" href="/favicon-av.png">
+<meta property="og:url" content="https://www.arvoel.com/parents/en/">
+<meta property="og:image" content="https://www.arvoel.com/og-kids.png">
+<link rel="icon" type="image/png" href="/favicon-kids.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
 *{box-sizing:border-box;margin:0}
@@ -61,7 +62,7 @@ footer{padding-left:24px}
 article>.headline{padding:0}
 </style>
 <link rel="stylesheet" href="/common/common.css">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="/parents/manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -83,8 +84,8 @@ article>.headline{padding:0}
 <header>
   <div id="util"></div>
   <div class="top">
-    <a href="/en/" aria-label="Arvoel home"><img src="/logo-av.png" alt="ARVOEL"></a>
-    <a class="kids-btn" href="/kids/?who=en">🦖 Kids</a>
+    <a href="/parents/en/" aria-label="Arvoel home"><img src="/logo-arv.png" alt="ARVOEL"></a>
+    <a class="kids-btn" href="/?who=en">🦖 Kids</a>
     <button id="savedBtn" aria-pressed="false">Saved</button>
   </div>
   <input id="q" type="search" placeholder="Search headlines" aria-label="Search headlines" autocomplete="off">
@@ -231,7 +232,7 @@ load();
 (async () => {
   let chosen = '';
   try { chosen = localStorage.getItem('lang') || ''; } catch {}
-  if (!chosen && !ARV.isBot() && await ARV.country() === 'KR') return location.replace('/');
+  if (!chosen && !ARV.isBot() && await ARV.country() === 'KR') return location.replace('/parents/');
   ARV.news('en');
 })();
 </script>

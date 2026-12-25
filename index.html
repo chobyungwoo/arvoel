@@ -3,141 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&display=swap">
-<title>아르볼 | 모든 뉴스</title>
-<link rel="icon" type="image/png" href="/favicon-av.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="description" content="경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 뉴스를 모바일에서 모아 보는 아르볼.">
-<link rel="canonical" href="https://www.arvoel.com/">
-<link rel="alternate" hreflang="ko" href="https://www.arvoel.com/">
-<link rel="alternate" hreflang="en" href="https://www.arvoel.com/en/">
-<link rel="alternate" hreflang="x-default" href="https://www.arvoel.com/en/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="아르볼 | 모든 뉴스">
-<meta property="og:image" content="https://www.arvoel.com/og-av.png">
-<meta property="og:description" content="경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 뉴스를 모바일에서 모아 보는 아르볼.">
-<meta property="og:url" content="https://www.arvoel.com">
-<style>
-:root{color-scheme:light;--bg:#f7f8fb;--card:#fff;--ink:#141c33;--sub:#5b657c;--line:#e3e7ef;--accent:#1b2a55;--head:#edf0f6}
-*{box-sizing:border-box;margin:0}
-html{overscroll-behavior-y:contain}
-body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-.wrap{max-width:520px;margin:auto}
-header{position:sticky;top:0;z-index:1;background:var(--head);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 12px) 16px 10px}
-.top{display:flex;justify-content:space-between;align-items:center}
-h1{display:flex;align-items:center;gap:9px;font-size:23px;letter-spacing:-.03em}
-h1 span{line-height:1.15}
-h1 small{display:block;font-size:12px;font-weight:500;letter-spacing:0;color:var(--sub)}
-.side{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--sub);text-align:right;line-height:1.4}
-#reload{display:grid;place-items:center;padding:8px}
-button{font:inherit;border:0;background:none;color:var(--sub);padding:8px 10px;cursor:pointer}
-#pull{height:0;overflow:hidden;display:grid;place-items:center;color:var(--sub);font-size:13px}
-#status{padding:8px 16px;color:var(--sub);font-size:13px}
-article{background:var(--card);border-bottom:8px solid var(--line);padding:16px 0}
-.meta{display:flex;justify-content:space-between;padding:0 16px 10px;font-size:13px;color:var(--sub)}
-.meta b{color:var(--accent)}
-article img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:12px}
-h2{font-size:21px;line-height:1.4;letter-spacing:-.02em;padding:0 16px}
-p{padding:8px 16px 0;line-height:1.65;color:var(--sub);font-size:15px}
-a{color:inherit;text-decoration:none}
-.more{display:inline-block;padding:12px 16px 0;color:var(--accent);font-weight:700;font-size:14px}
-.share{float:right;margin:4px 6px 0 0;font-size:14px}
-#q{width:100%;margin-top:10px;padding:10px 14px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
-#found{text-align:center;padding:24px 16px;color:var(--sub);font-size:14px}
-#found a{color:var(--accent);font-weight:700}
-.stars{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 16px 10px;font-size:13px;color:var(--sub)}
-.stars b{font-weight:400;color:#f0a800}
-.stars span:nth-child(2) b{color:#e5484d}
-.stars i{font-style:normal;color:var(--line)}
-#visitBtn{font-size:12px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
-header{transition:transform .25s}
-header.hide{transform:translateY(-100%)}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(/bg.svg) repeat;pointer-events:none}
-article{background:rgba(255,255,255,.8)}
-h1,.slogan{font-family:"Playfair Display",Georgia,"Times New Roman",serif}
-h1{font-size:28px;font-weight:800;color:#1b2a55}
-.slogan{margin-top:4px;font-size:12px;font-weight:600;color:var(--sub);opacity:.7}
-h1 a{display:flex;align-items:center;gap:9px}
-html,body{max-width:100%;overflow-x:clip}
-.wrap{width:100%}
-header{padding-left:12px;padding-right:12px}
-.top{position:relative;gap:6px}
-h1{flex:none;font-size:23px}
-h1 a{gap:6px}
-h1 img{width:30px;height:30px}
-#q{flex:1;min-width:0;width:auto;margin:0;padding:8px 10px}
-#visitBtn,#scrapBtn{flex:none}
-#scrapBtn{display:grid;place-items:center;padding:6px}
-#scrapBtn[aria-pressed=true]{color:var(--accent)}
-#scrapBtn[aria-pressed=true] svg{fill:currentColor}
-#stats{position:absolute;right:0;top:100%;z-index:2;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--sub);white-space:nowrap}
-#stats[hidden]{display:none}
-.sub{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
-.sub .slogan{margin:0;min-width:0}
-h1 img{display:block;width:auto;height:32px}
-.top{gap:10px}
-.follow{display:inline-block;margin-top:8px;padding:8px 14px;border-radius:999px;background:var(--card);color:var(--accent);border:1px solid var(--line);font-weight:700;font-size:13px;line-height:1.4}
-.follow img{width:18px;height:18px;margin-right:6px;vertical-align:-4px}
-#insta{display:flex;flex-direction:column;align-items:center;padding:18px 16px;text-align:center;font-size:14px;background:var(--head);border-bottom:8px solid var(--line)}
-.wrap footer{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
-.dm{color:var(--accent);font-weight:700;text-decoration:underline}
-#banner,#auto{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;height:42px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--accent);box-shadow:0 4px 14px rgba(60,40,110,.16);font-size:13px;font-weight:700}
-#banner{left:max(12px,calc(50% - 248px));display:flex;align-items:center;padding-left:14px}
-#banner[hidden]{display:none}
-#banner img{width:20px;height:20px;margin-right:7px;vertical-align:-5px}
-#banner button{padding:0 14px 0 10px;height:100%}
-#auto{right:max(12px,calc(50% - 248px));padding:0 15px}
-#auto[aria-pressed=true]{background:var(--accent);color:#fff}
-h1 img{height:34px}
-.top{gap:6px}
-.sub{justify-content:flex-end}
-#langBtn{flex:none;width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--accent);font-size:12px;font-weight:700}
-article.latest{background:#fdf1f1;box-shadow:inset 4px 0 #b8252d}
-.badge{margin:0 auto 0 8px;padding:1px 8px;border-radius:999px;background:#b8252d;color:#fff;font-size:11px;font-weight:700}
-header .top{justify-content:flex-start;gap:8px;height:40px}
-header h1{margin-right:auto}
-header h1 img{height:38px}
-#langBtn,#scrapBtn{width:40px;height:40px;padding:0}
-header .sub{gap:8px;margin-top:8px}
-header .sub #q{flex:1;min-width:0;padding:0 12px}
-#end{height:24px}
-footer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;padding:0 16px calc(32px + env(safe-area-inset-bottom));font-size:13px;line-height:1.7;color:var(--sub)}
-footer p{padding:0;font-size:13px;flex:1 0 100%}
-.count{position:relative;flex:none}
-#visitBtn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--accent)}
-#stats{top:auto;bottom:calc(100% + 6px);right:0}
-.share{margin:6px 8px 0 0;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px}
-@media (min-width:900px){
-.wrap{max-width:1280px}
-header{padding:12px 24px}
-header .top{max-width:none}
-#status{padding:12px 24px}
-#feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));grid-auto-flow:dense;gap:16px;padding:0 24px}
-#feed article{display:flow-root;border:1px solid var(--line);border-radius:16px}
-#feed article.latest{box-shadow:inset 4px 0 #b8252d}
-#feed #insta{grid-column:1/-1;border:0;border-radius:16px}
-.wrap footer{padding:24px 24px 88px}
-#banner{left:24px}
-#auto{right:24px}
-}
-.notice{background:#fff8e1!important;border-left:4px solid #1b2a55!important}
-.notice p{padding:8px 0 0;white-space:pre-wrap;color:inherit;font-size:16px;line-height:1.7}
-#cats{display:flex;gap:6px;margin-top:8px;overflow-x:auto;white-space:nowrap}
-#cats[hidden]{display:none}
-#cats button{flex:none;font-size:13px;font-weight:600;border:1px solid #e3e7ef;border-radius:999px;background:#fff;color:#1b2a55;padding:7px 12px}
-#cats button[aria-pressed=true]{background:#1b2a55;color:#fff}
-header .sub #q{height:40px;margin:0;border:1px solid var(--line);border-radius:12px;font-size:16px}
-.kids-btn{display:flex;align-items:center;justify-content:center;height:40px;padding:0 14px;border-radius:999px;border:2px solid #1d2150;background:linear-gradient(90deg,#ff9ccb,#ffd23f,#6fe0a0,#8fd3ff);color:#1d2150;font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap;flex:none}
-@media (max-width:420px){header h1 img{height:30px}.kids-btn{padding:0 10px;font-size:13px}}
-</style>
-<link rel="stylesheet" href="/common/common.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"아르볼","alternateName":"Arvoel","url":"https://www.arvoel.com/","logo":"https://www.arvoel.com/apple-touch-icon.png","sameAs":["https://www.instagram.com/arvoel.news/"]}</script>
+<meta name="description" content="아이 눈높이 뉴스를 듣고 낱말과 퀴즈로 배우는 아르볼 키즈. 이야기, 타자, 수학, 쉼터. 광고 없음.">
+<meta property="og:title" content="아르볼 키즈 | 키즈 뉴스 + 키즈 러닝">
+<meta property="og:url" content="https://www.arvoel.com/">
+<meta property="og:description" content="오늘의 쉬운 뉴스, 이야기, 타자, 수학">
+<meta property="og:image" content="https://www.arvoel.com/og-kids.png">
+<link rel="apple-touch-icon" href="/icons/kids-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#fff7d6">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="아르볼">
+<meta name="apple-mobile-web-app-title" content="아르볼 키즈">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/splash-750x1334.png">
 <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1125x2436.png">
@@ -149,442 +25,233 @@ header .sub #q{height:40px;margin:0;border:1px solid var(--line);border-radius:1
 <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1284x2778.png">
 <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1290x2796.png">
 <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1320x2868.png">
+<link rel="canonical" href="https://www.arvoel.com/">
+<title>아르볼 키즈 | 키즈 뉴스 + 키즈 러닝</title>
+<link rel="icon" href="/favicon-kids.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:clip}
+body{margin:0;background:#fff7d6;color:#1d2150;font-family:Jua,"Apple SD Gothic Neo",sans-serif;font-size:17px;padding-bottom:env(safe-area-inset-bottom)}
+header,main{max-width:560px;margin:auto}
+header{padding:calc(env(safe-area-inset-top) + 10px) 16px 10px}.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+header img{display:block;height:44px;width:auto}
+header .right{flex:none}
+#me{display:flex;align-items:center;gap:6px;min-width:0;min-height:44px}#me svg{width:42px;height:42px;flex:none;background:#fff;border-radius:50%}#me span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.right{display:flex;align-items:center;gap:6px}
+.stamp{background:#ffd23f;border-radius:20px;padding:8px 12px;font-size:15px;white-space:nowrap}
+#logo{display:flex;align-items:center;min-height:44px}
+body{word-break:keep-all;overflow-wrap:break-word}
+:focus-visible{outline:3px solid #7a1f8a;outline-offset:2px}
+footer{text-align:center;font-size:13px;color:#5b6180;padding:0 16px 16px}footer a{display:inline-block;padding:12px;text-decoration:underline}
+main{padding:0 16px 24px}
+h1{font-size:28px;font-weight:400;margin:14px 0 8px}
+h2{font-size:21px;font-weight:400;margin:24px 0 8px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:3px solid #1d2150;background:#fff;border-radius:24px;min-height:48px;padding:6px 18px}
+button.on{background:#ffd23f}
+a{color:inherit;text-decoration:none}
+.stage{background:linear-gradient(#bfe8ff 75%,#a8e6a1 75%);border-radius:28px;padding:14px 8px 6px;text-align:center}
+.bubble{position:relative;background:#fff;border-radius:20px;padding:12px 16px;min-height:78px;line-height:1.5;display:flex;align-items:center;justify-content:center}
+.bubble::after{content:"";position:absolute;bottom:-9px;left:var(--x,50%);border:10px solid transparent;border-bottom:0;border-top-color:#fff;transition:left .3s}
+.friends{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;margin-top:12px}
+.friends button{border:0;background:none;padding:0;border-radius:16px}
+.friends button{position:relative}.friends button::before{content:"";position:absolute;left:16%;right:16%;top:148px;height:13px;border-radius:50%;background:radial-gradient(closest-side,#1d215040,transparent)}
+.friends svg{position:relative;width:100%;height:158px;overflow:visible;transform-origin:50% 100%}
+.friends span{display:block;background:#fff;border-radius:14px;padding:3px;margin:0 8px;font-size:15px}
+.dino svg{animation:hop 1.8s ease-in-out infinite}
+.robot svg{animation:wiggle 2.4s ease-in-out infinite}
+.princess svg{animation:sway 3s ease-in-out infinite}
+.friends button.talk svg{animation:jump .7s ease 2}
+.arm{transform-origin:152px 146px;animation:wave 1.4s ease-in-out infinite}
+.tail{transform-origin:80px 186px;animation:wag .8s ease-in-out infinite}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 3.5s infinite}
+.star{animation:twinkle 1.4s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0) scaleY(1)}20%{transform:translateY(0) scaleY(.94)}50%{transform:translateY(-16px) scaleY(1.04)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}60%{transform:rotate(6deg)}}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-6px)}}
+@keyframes jump{50%{transform:translateY(-26px) rotate(8deg) scale(1.08)}}
+@keyframes wave{50%{transform:rotate(-18deg)}}
+@keyframes wag{50%{transform:rotate(9deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes twinkle{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.tiles a:last-child:nth-child(odd){grid-column:1/-1}
+.tiles a{border-radius:24px;padding:14px 8px;text-align:center;font-size:21px;line-height:1.4}
+.tiles svg{display:block;width:76px;height:76px;margin:0 auto 4px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 12px}
+.who button{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:22px;padding:6px;border-color:transparent}
+.who button[aria-pressed=true]{border-color:#1d2150;background:#ffd23f}
+.who svg{width:58px;height:58px;flex:none}
+.word-wrap{white-space:nowrap}
+.tiles small{display:block;font-size:14px}
+.card{background:#fff;border-radius:22px;padding:18px;margin-top:12px;line-height:1.7}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.sentence{border-radius:8px;padding:2px 4px;font-size:21px;line-height:2}
+.sentence.now{background:#fff0a8}
+.word{border:0;border-bottom:3px dotted #7a1f8a;border-radius:0;padding:0 2px;min-height:0;background:none}
+.option{display:block;width:100%;text-align:left;margin-top:8px}
+.option.right{background:#b9f2c4}.option.wrong{background:#ffc9d2}
+.target{font-size:40px;text-align:center;overflow-wrap:anywhere}
+.target .ok{color:#14803c}.target .bad{color:#c0143c;text-decoration:underline}
+#typed{width:100%;font-size:28px;text-align:center;border:3px solid #3dbb6b;border-radius:18px;padding:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:#fff;border-radius:16px;padding:10px;font-size:14px}
+.stats b{display:block;font-size:26px;font-weight:400}
+.badge{display:inline-block;background:#e8eaf6;border-radius:12px;padding:2px 10px;font-size:13px}
+.make{display:block;text-align:center;margin:12px 0;padding:14px;border-radius:24px;background:linear-gradient(90deg,#ffd23f,#ff9ccb);border:3px solid #1d2150;font-size:21px;color:#1d2150;text-decoration:none}.make small{display:block;font-size:14px}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pick button{padding:6px 2px;border-color:transparent;border-radius:18px}.pick button[aria-pressed=true]{border-color:#1d2150;background:#ffd23f}.pick svg{width:100%;display:block}.pick small{font-size:13px}
+.age{display:flex;justify-content:center;align-items:center;gap:16px}.age button{width:64px;min-height:64px;font-size:24px;padding:0;background:#8fd3ff}.age button:disabled{opacity:.35}.age output{min-width:110px;text-align:center;font-size:36px}
+#nick{width:100%;min-height:52px;border:3px solid #1d2150;border-radius:18px;padding:0 14px;text-align:center;font-size:22px}
+.people{display:grid;grid-template-columns:1fr 1fr;gap:12px}.people .card{text-align:center}.people button{display:block;width:100%;border:0;background:none;padding:0}.people svg{width:84px;display:block;margin:auto}.people b{display:block;font-weight:400;font-size:21px}button.del{border:0;background:none;min-height:44px;font-size:15px;color:#6b7190;text-decoration:underline}
+.fine{font-size:13px;color:#5b6180;text-align:center}.fine a{text-decoration:underline}
+.quiz{text-align:center;font-size:26px}.quiz .show{font-size:34px;white-space:pre-line;line-height:1.5;word-break:break-all;margin:10px 0}
+.answers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.answers button{min-height:72px;font-size:28px;padding:4px}.answers button.right{background:#b9f2c4}.answers button.wrong{background:#ffc9d2}
+.worlds a{display:flex;align-items:center;gap:16px;padding:22px;margin-top:12px;border-radius:26px;font-size:26px;border:3px solid #1d2150}.worlds span{font-size:52px}.worlds .dino{background:#b9ec9f}.worlds .princess{background:#ffc7e6}.worlds .robot{background:#c4ceff}
+#scene{scroll-margin-top:8px;height:min(52vh,520px);border-radius:26px;overflow:hidden;background:#bfe8ff;border:3px solid #1d2150;display:grid;place-items:center}#scene canvas{display:block;width:100%;height:100%;touch-action:pan-y}#scene.flat{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;font-size:72px;gap:16px}
+.break{position:fixed;inset:0;z-index:20;background:#10172be6;display:grid;place-items:center;text-align:center;padding:24px}
+.brand{display:flex;align-items:center;gap:6px;min-width:0}
+#kidsHome{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:50px;padding:0 10px;border:2px solid #1d2150;border-radius:999px;background:linear-gradient(90deg,#ff9ccb,#ffd23f,#6fe0a0,#8fd3ff);font-size:16px;white-space:nowrap}
+.stamp{display:flex;align-items:center;min-height:44px}
+body:has(#back[hidden]) .moves{display:none}.moves{display:flex;justify-content:space-between;align-items:center}#kidsHome{margin-left:auto}
+#back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid #1d2150;border-radius:999px;background:#fff}#back[hidden]{display:none}
+#me small{display:inline-block;margin-left:6px;background:#1d2150;color:#fff;border-radius:10px;padding:0 7px;font-size:12px}
+.face{position:relative;display:inline-block;border-radius:50%;line-height:0;border:3px solid transparent;background:#fff}.face i{position:absolute;right:-6px;top:-6px;font-style:normal;font-size:16px;line-height:1}
+.face.lv2{border-color:#3dbb6b}.face.lv3{border-color:#4aa3ff}.face.lv4{border-color:#b07bff}.face.lv5{border-color:#ffb300;box-shadow:0 0 0 3px #ffe08a}
+#me .face svg{width:40px;height:40px}.people .face,.card .face svg,.break .face svg{width:84px;height:84px}
+.meter{height:14px;background:#e8eaf6;border-radius:9px;overflow:hidden;margin-top:8px}.meter span{display:block;height:100%;background:#ffb300}
+.album{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.album div{background:#fff;border-radius:18px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px;font-size:14px}.album b{font-weight:400;line-height:1.3}.album small{color:#5b6180;font-size:12px}
+.seal{font-size:30px;line-height:1;color:#ffb300}.big{font-size:28px;font-weight:400}
+.tabs a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border:2px solid #1d2150;border-radius:999px;background:#fff;font-size:15px}.tabs a.on{background:#ffd23f}
+.story{display:flex;gap:12px;align-items:center}.story .name{font-size:21px}.pic{font-size:34px;line-height:1.3;width:76px;flex:none;text-align:center;word-break:break-all}.pic.big{width:auto;font-size:56px;margin-top:12px}
+.huge .sentence{font-size:27px;display:block}
+.break .card .face{margin:auto}
+#langs{flex:none}.brand{flex:none}
+@media (max-width:520px){header{padding:calc(env(safe-area-inset-top) + 10px) 10px 10px}header img{height:34px}#kidsHome{min-width:44px;padding:0 8px;font-size:14px}#langs button{padding:0 7px;gap:3px;font-size:13px}#langs .flag{width:20px;height:auto}#langs .langs{gap:0}}
+@media (max-width:340px){#langs .flag{display:none}header img{height:28px}}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:6px 18px;border:3px solid #1d2150;border-radius:24px;background:#fff}.btn.on{background:#ffd23f}
+#today h2{margin-top:8px}
+.news-card{display:flex;gap:12px;align-items:center;background:#fff;border:3px solid #1d2150;border-radius:22px;padding:10px;margin-top:10px}
+.news-card svg.topic{width:92px;height:72px;flex:none;border-radius:14px}
+.news-card>span{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}.news-card b{font-size:19px;font-weight:400;line-height:1.35}.news-card small{color:#4a506f;font-size:14px}
+.row.end{justify-content:flex-end}.row.split{justify-content:space-between}
+svg.topic{display:block;width:100%;height:auto;border-radius:22px;margin-top:8px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;margin:8px 0;padding:0;text-align:center;font-size:14px;color:#4a506f}
+.steps i{display:grid;place-items:center;width:30px;height:30px;margin:0 auto 2px;border-radius:50%;background:#fff;border:2px solid #1d2150;font-style:normal}
+.steps [aria-current] i{background:#ffd23f}.steps [aria-current]{color:#1d2150}.steps .done i{background:#b9f2c4}
+.word-card{display:flex;flex-direction:column;gap:2px}.word-card b{font-size:28px;font-weight:400}
+.ask{font-size:23px;margin-bottom:8px}.option{min-height:56px;font-size:19px}
+button:disabled{cursor:default}.option:disabled:not(.wrong):not(.right){opacity:.55}
+.done-card{text-align:center}.big-star{font-size:110px;line-height:1.1;color:#ffb300;animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(.2) rotate(-30deg)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.state{display:flex;flex-direction:column;align-items:center;gap:10px;background:#fff;border-radius:22px;padding:22px;margin-top:10px;text-align:center}
+.spinner{width:34px;height:34px;border-radius:50%;border:5px solid #e3e6f5;border-top-color:#42a5f5;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.goals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.goals a{display:flex;flex-direction:column;align-items:center;background:#fff;border:2px solid #1d2150;border-radius:18px;padding:8px 2px;font-size:22px}.goals b{font-size:16px;font-weight:400}.goals small{font-size:13px}.goals .done{background:#dcf8e2}
+.mission h2{margin-top:20px}
+.confetti{position:fixed;inset:0;z-index:30;pointer-events:none}
+.break .card{max-width:420px;width:100%;max-height:90vh;overflow:auto;margin:0}
+.burst{animation:pop .7s ease-out}
+.gift{font-size:84px;line-height:1.2;border:0;background:none;animation:wiggle 1s ease-in-out infinite}
+.sticker{font-size:96px;line-height:1.25;animation:pop .7s ease-out}
+.stickers{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stickers span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:74px;background:#fff;border-radius:18px;font-size:40px}.stickers .locked{font-size:22px;background:#eef0f6}.stickers small{font-size:12px}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.themes button{display:flex;flex-direction:column;align-items:center;font-size:26px;padding:8px 2px}.themes small{font-size:13px}.themes button[aria-pressed=true]{background:#ffd23f}.themes button:disabled{opacity:.55}
+body[data-theme=sea]{background:#dcf3ff}body[data-theme=space]{background:#ece5ff}body[data-theme=rainbow]{background:linear-gradient(180deg,#ffe3e3,#fff3cf,#e2f8d8,#dcefff,#eee3ff) fixed}body[data-theme=night]{background:#dfe5ff radial-gradient(#fff 2px,transparent 2.5px) 0 0/46px 46px}
+body.preview header,body.preview footer{display:none}
+</style>
+<link rel="stylesheet" href="/common/common.css">
 </head>
 <body>
-<div class="wrap">
-<header>
-  <div id="util"></div>
-  <div class="top"><h1><a href="/" aria-label="아르볼 홈"><img src="/logo-av.png" alt="아르볼 ARVOEL"></a></h1>
-    <a class="kids-btn" id="kidsBtn" href="/kids/">🦖 키즈</a>
-    <button id="scrapBtn" aria-pressed="false" aria-label="스크랩한 기사 보기" title="스크랩한 기사"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
-  </div>
-  <div class="sub"><input id="q" type="search" placeholder="뉴스 검색" aria-label="뉴스 검색" enterkeyhint="search" autocomplete="off"></div>
-  <nav id="cats" aria-label="분야"></nav>
-</header>
-<div id="pull"></div>
-<div id="status" role="status"></div>
-<main id="feed"></main>
-<div id="found"></div>
-<div id="end"></div>
-<div id="banner" hidden>
-  <a href="https://www.instagram.com/arvoel.news/" rel="noreferrer"><img src="/instagram.png" alt="" onerror="this.remove()">@arvoel.news 구경하기</a>
-  <button id="closeBanner" aria-label="배너 닫기">✕</button>
-</div>
-<button id="auto" aria-pressed="false">▼ 자동</button>
-<footer>
-  <p>아르볼은 경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 분야의 뉴스를 여러 출처에서 모아 중요와 긴급 별점으로 보여줍니다.<br>필요한 사항은 <a class="dm" href="https://ig.me/m/arvoel.news" rel="noreferrer">인스타그램 메시지</a>로 보내주시면 반영할게요.<br><a class="follow" href="https://www.instagram.com/arvoel.news/" rel="noreferrer"><img src="/instagram.png" alt="" onerror="this.remove()">@arvoel.news 팔로우&개선의견DM</a></p>
-  <div class="count">
-    <button id="visitBtn" aria-expanded="false" aria-controls="stats" aria-label="방문자·공유 수 보기" title="방문자·공유 수"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-10"/></svg></button>
-    <span id="stats" hidden>방문 <b id="visits"></b><br>공유 <b id="shares"></b></span>
-  </div>
-  <a href="/privacy.html" style="display:inline-block;padding:12px;color:inherit;font-size:13px">개인정보 안내 · Privacy</a>
-  <button type="button" data-install style="min-height:44px;padding:0 14px;border:1px solid #cfd5e3;border-radius:999px;background:#fff;color:#1b2a55;font:inherit;font-size:13px;cursor:pointer">📲 홈 화면에 추가</button>
-</footer>
-</div>
+<header><div class="bar"><div class="brand"><a href="#home" id="logo"><img src="/logo-arv.png" alt="아르볼 키즈홈" width="403" height="120"></a></div><div id="langs"></div></div>
+<div class="bar"><a href="#profile" id="me"></a><a href="#stamps" class="stamp" id="stamp"></a></div>
+<nav class="moves" aria-label="이동 Navigation"><a href="#home" id="back" hidden>← 뒤로</a><a href="#home" id="kidsHome">🏠 홈</a></nav></header>
+<main id="app"></main>
+<footer><a href="/parents/" id="parents">보호자</a><a href="/privacy.html" id="privacy">개인정보 안내</a></footer>
+
+<template id="friends">
+<button type="button" class="dino" data-i="0"><svg viewBox="0 0 200 240" aria-hidden="true"><defs>
+<radialGradient id="m-dg" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#a8f0b8"/><stop offset=".55" stop-color="#4fca82"/><stop offset="1" stop-color="#259a66"/></radialGradient>
+<linearGradient id="m-db" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#ffdf8e"/></linearGradient>
+<linearGradient id="m-ds" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc56b"/><stop offset="1" stop-color="#f4783c"/></linearGradient>
+</defs>
+<g class="tail"><path d="M70 160C40 172 24 190 8 188C14 212 52 224 96 204Z" fill="url(#m-dg)"/><path d="M28 188l-2-14 15 7zM47 178l1-15 14 10z" fill="url(#m-ds)"/></g>
+<path d="M62 34Q62 12 76 14Q86 18 88 30ZM88 26Q96 0 110 6Q120 14 118 28ZM118 30Q134 12 144 22Q150 34 140 46Z" fill="url(#m-ds)"/>
+<ellipse cx="80" cy="218" rx="24" ry="17" fill="#2aa56c"/><ellipse cx="130" cy="218" rx="24" ry="17" fill="#2aa56c"/>
+<path d="M105 116C62 116 52 156 58 184C64 214 84 222 105 222S150 214 154 184C160 150 146 116 105 116Z" fill="url(#m-dg)"/>
+<path d="M107 134C84 134 76 158 78 180C80 204 92 214 108 214S136 204 137 180C138 158 130 134 107 134Z" fill="url(#m-db)"/>
+<path d="M84 164q23 7 47 0M82 181q26 8 51 0M87 198q20 7 41 0" stroke="#efc25c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<path d="M104 24C62 24 46 54 46 80C46 112 70 134 108 134C152 134 172 112 172 90C172 76 164 70 154 66C148 40 132 24 104 24Z" fill="url(#m-dg)"/>
+<path d="M62 66Q68 40 94 34" stroke="#fff" stroke-width="7" opacity=".35" fill="none" stroke-linecap="round"/>
+<g class="eye"><ellipse cx="91" cy="72" rx="12" ry="14" fill="#1b1d3a"/><ellipse cx="91" cy="75.92" rx="8.64" ry="8.12" fill="#3f8f7a" opacity=".75"/><circle cx="91" cy="73.68" r="5.04" fill="#10122a"/><circle cx="95.08" cy="66.4" r="4.32" fill="#fff"/><circle cx="86.44" cy="77.88" r="2.04" fill="#fff"/></g><g class="eye"><ellipse cx="137" cy="72" rx="11" ry="13" fill="#1b1d3a"/><ellipse cx="137" cy="75.64" rx="7.92" ry="7.539999999999999" fill="#3f8f7a" opacity=".75"/><circle cx="137" cy="73.56" r="4.62" fill="#10122a"/><circle cx="140.74" cy="66.8" r="3.96" fill="#fff"/><circle cx="132.82" cy="77.46" r="1.87" fill="#fff"/></g>
+<path d="M78 52q10-8 23-3M128 49q11-5 20 4" stroke="#1c7a50" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<circle cx="142" cy="93" r="2.6" fill="#1c6b47"/><circle cx="156" cy="92" r="2.6" fill="#1c6b47"/>
+<path d="M92 104Q118 128 152 104Q146 124 122 125Q101 124 92 104Z" fill="#7a2f45"/><path d="M110 119q12-7 24 0q-12 9-24 0Z" fill="#ff8c9c"/><path d="M100 110l6 8 5-5ZM138 114l5-9 4 6Z" fill="#fff"/>
+<ellipse cx="73" cy="99" rx="11" ry="7" fill="#ff8f8f" opacity=".55"/><ellipse cx="163" cy="100" rx="7" ry="5" fill="#ff8f8f" opacity=".55"/>
+<path d="M66 146C52 152 50 172 62 176C72 178 76 168 84 160Z" fill="#3fbc77"/><path d="M146 146C160 150 166 170 154 176C144 178 138 168 130 160Z" fill="#3fbc77"/>
+<path d="M68 228v3M80 230v3M92 228v3M118 228v3M130 230v3M142 228v3" stroke="#f6fff2" stroke-width="7" stroke-linecap="round"/></svg><span>공룡</span></button>
+<button type="button" class="robot" data-i="1"><svg viewBox="0 0 200 240" aria-hidden="true"><defs>
+<radialGradient id="m-rw" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e3eafb"/><stop offset="1" stop-color="#a9b8df"/></radialGradient>
+<radialGradient id="m-rb" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#9fd2ff"/><stop offset=".55" stop-color="#4f8ff0"/><stop offset="1" stop-color="#3559c4"/></radialGradient>
+<linearGradient id="m-rv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3163"/><stop offset="1" stop-color="#10132f"/></linearGradient>
+<radialGradient id="m-ro" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ff9db0"/><stop offset="1" stop-color="#f0325c"/></radialGradient>
+</defs>
+<path d="M100 40V20" stroke="#7d8bb8" stroke-width="6" stroke-linecap="round"/><circle class="star" cx="100" cy="16" r="17" fill="#ff5c7c" opacity=".3"/><circle cx="100" cy="16" r="10" fill="url(#m-ro)"/>
+<rect x="68" y="196" width="24" height="28" rx="10" fill="#8593bd"/><rect x="108" y="196" width="24" height="28" rx="10" fill="#8593bd"/>
+<rect x="58" y="212" width="40" height="20" rx="10" fill="url(#m-rb)"/><rect x="102" y="212" width="40" height="20" rx="10" fill="url(#m-rb)"/>
+<g><rect x="30" y="138" width="24" height="52" rx="12" fill="url(#m-rw)" transform="rotate(14 42 144)"/><circle cx="30" cy="190" r="13" fill="url(#m-rb)"/></g>
+<g class="arm"><rect x="146" y="102" width="24" height="52" rx="12" fill="url(#m-rw)" transform="rotate(34 158 148)"/><circle cx="182" cy="108" r="14" fill="url(#m-rb)"/></g>
+<path d="M66 134H134Q154 134 152 158L146 190Q142 204 124 204H76Q58 204 54 190L48 158Q46 134 66 134Z" fill="url(#m-rw)"/>
+<rect x="74" y="150" width="52" height="34" rx="12" fill="url(#m-rv)"/>
+<path class="star" d="M100 178C86 169 88 158 95 158q4 0 5 4q1-4 5-4c7 0 9 11-5 20Z" fill="#ff6d8d"/>
+<circle cx="63" cy="146" r="9" fill="url(#m-rb)"/><circle cx="137" cy="146" r="9" fill="url(#m-rb)"/><rect x="84" y="124" width="32" height="14" rx="6" fill="#8593bd"/>
+<rect x="28" y="66" width="18" height="34" rx="9" fill="url(#m-rb)"/><rect x="154" y="66" width="18" height="34" rx="9" fill="url(#m-rb)"/>
+<rect x="38" y="36" width="124" height="94" rx="42" fill="url(#m-rw)"/>
+<rect x="52" y="52" width="96" height="62" rx="28" fill="url(#m-rv)"/>
+<path d="M62 68Q68 57 84 57" stroke="#fff" stroke-width="5" opacity=".3" fill="none" stroke-linecap="round"/>
+<g class="eye"><ellipse cx="78" cy="80" rx="10" ry="13" fill="#6ff4ff"/><circle cx="82" cy="74" r="3.6" fill="#fff"/></g><g class="eye"><ellipse cx="122" cy="80" rx="10" ry="13" fill="#6ff4ff"/><circle cx="126" cy="74" r="3.6" fill="#fff"/></g>
+<path d="M88 98Q100 107 112 98" stroke="#6ff4ff" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+<ellipse cx="65" cy="98" rx="7" ry="4" fill="#ff7fa8" opacity=".7"/><ellipse cx="135" cy="98" rx="7" ry="4" fill="#ff7fa8" opacity=".7"/>
+<path d="M58 50Q76 39 100 40" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg><span>로봇</span></button>
+<button type="button" class="princess" data-i="2"><svg viewBox="0 0 200 240" aria-hidden="true"><defs>
+<linearGradient id="m-ph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5603a"/><stop offset="1" stop-color="#5c2c1d"/></linearGradient>
+<radialGradient id="m-ps" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffead9"/><stop offset=".7" stop-color="#ffd2b0"/><stop offset="1" stop-color="#f2b390"/></radialGradient>
+<linearGradient id="m-pd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9ccc"/><stop offset="1" stop-color="#e5468f"/></linearGradient>
+<linearGradient id="m-pv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d4ff"/><stop offset="1" stop-color="#a877ee"/></linearGradient>
+<linearGradient id="m-pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#f0a80c"/></linearGradient>
+</defs>
+<path d="M100 26C50 26 40 70 44 104C46 128 34 142 36 160C52 170 70 160 76 146H124C130 160 148 170 164 160C166 142 154 128 156 104C160 70 150 26 100 26Z" fill="url(#m-ph)"/>
+<ellipse cx="84" cy="226" rx="13" ry="7" fill="#c8327a"/><ellipse cx="116" cy="226" rx="13" ry="7" fill="#c8327a"/>
+<path d="M76 158H124C142 176 162 206 170 222Q154 232 135 224Q118 234 100 225Q82 234 65 224Q46 232 30 222C38 206 58 176 76 158Z" fill="url(#m-pd)"/>
+<path d="M86 162H114L128 224Q114 230 100 225Q86 230 72 224Z" fill="url(#m-pv)"/>
+<path d="M36 219q14 8 29 1q17 11 35 1q18 10 35-1q15 7 29-1" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="1 7"/>
+<path d="M62 184q-8 14-16 24M138 184q8 14 16 24" stroke="#ffc4e0" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M90 110h20v22q-10 8-20 0Z" fill="#f4bd9a"/>
+<path d="M78 128Q100 140 122 128L126 162Q100 172 74 162Z" fill="url(#m-pd)"/>
+<path d="M78 142C66 154 56 164 50 176" stroke="#ffd2b0" stroke-width="12" fill="none" stroke-linecap="round"/>
+<path d="M122 142C136 154 148 156 160 144" stroke="#ffd2b0" stroke-width="12" fill="none" stroke-linecap="round"/>
+<ellipse cx="76" cy="138" rx="15" ry="13" fill="url(#m-pv)"/><ellipse cx="124" cy="138" rx="15" ry="13" fill="url(#m-pv)"/>
+<path d="M160 148L176 108" stroke="url(#m-pg)" stroke-width="5" stroke-linecap="round"/><g transform="translate(179 99)"><g class="star"><path d="M0-17 5-6 17-5 8 4 11 16 0 10-11 16-8 4-17-5-5-6Z" fill="#ffd23f" opacity=".35" transform="scale(1.45)"/></g><path d="M0-17 5-6 17-5 8 4 11 16 0 10-11 16-8 4-17-5-5-6Z" fill="url(#m-pg)"/></g>
+<circle cx="160" cy="145" r="8" fill="#ffd2b0"/>
+<rect x="76" y="156" width="48" height="10" rx="5" fill="url(#m-pg)"/><path d="M100 152l8 9-8 10-8-10Z" fill="#7fe3ff" stroke="#fff" stroke-width="1.5"/>
+<ellipse cx="100" cy="80" rx="44" ry="43" fill="url(#m-ps)"/>
+<path d="M54 84C48 44 72 30 100 30C132 30 154 48 146 88C140 72 130 62 120 52C106 70 80 76 62 74C58 76 56 80 54 84Z" fill="url(#m-ph)"/>
+<path d="M62 56Q72 41 92 38" stroke="#d99066" stroke-width="5" opacity=".7" fill="none" stroke-linecap="round"/>
+<g class="eye"><ellipse cx="82" cy="88" rx="9" ry="11.5" fill="#1b1d3a"/><ellipse cx="82" cy="91.22" rx="6.4799999999999995" ry="6.67" fill="#7a55c9" opacity=".75"/><circle cx="82" cy="89.38" r="3.78" fill="#10122a"/><circle cx="85.06" cy="83.4" r="3.2399999999999998" fill="#fff"/><circle cx="78.58" cy="92.83" r="1.53" fill="#fff"/></g><g class="eye"><ellipse cx="119" cy="88" rx="9" ry="11.5" fill="#1b1d3a"/><ellipse cx="119" cy="91.22" rx="6.4799999999999995" ry="6.67" fill="#7a55c9" opacity=".75"/><circle cx="119" cy="89.38" r="3.78" fill="#10122a"/><circle cx="122.06" cy="83.4" r="3.2399999999999998" fill="#fff"/><circle cx="115.58" cy="92.83" r="1.53" fill="#fff"/></g>
+<path d="M71 77q9-8 20-2M110 75q11-6 20 2M73 82l-6-4M128 82l6-4" stroke="#4a2418" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<ellipse cx="69" cy="103" rx="9" ry="5.5" fill="#ff85a1" opacity=".55"/><ellipse cx="131" cy="103" rx="9" ry="5.5" fill="#ff85a1" opacity=".55"/>
+<path d="M99 97q-2 4 2 4" stroke="#d99070" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M90 108Q100 120 110 108Q100 113 90 108Z" fill="#c9355f" stroke="#c9355f" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M72 38L68 10L84 23L100 2L116 23L132 10L128 38Q100 28 72 38Z" fill="url(#m-pg)" stroke="#e59a00" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="68" cy="10" r="4" fill="#fff3b0"/><circle cx="100" cy="3" r="4" fill="#fff3b0"/><circle cx="132" cy="10" r="4" fill="#fff3b0"/><path d="M100 17l6 9-6 7-6-7Z" fill="#ff4d7d" stroke="#fff" stroke-width="1.5"/></svg><span>공주</span></button>
+</template>
+
 <script src="/common/common.js"></script>
 <script src="/common/app.js"></script>
-<script>
-const $ = id => document.getElementById(id);
-let items = [], shown = 0, busy = false, last = 0;
-
-const el = (tag, props = {}, ...kids) => {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...kids);
-  return node;
-};
-const ago = t => {
-  if (!t) return '';
-  const m = Math.max(0, Math.floor((Date.now() - t) / 60000));
-  const h = Math.floor(m / 60), d = Math.floor(m / 1440);
-  return m < 1 ? L('방금', 'now') : m < 60 ? L(m + '분 전', m + 'm ago') : m < 1440 ? L(h + '시간 전', h + 'h ago') : L(d + '일 전', d + 'd ago');
-};
-let lang = 'ko', newestLink = '';
-const L = (ko, en) => lang === 'en' ? en : ko;
-const EN = { 전체: 'All', 국내: 'Korea', 미국: 'US', 경제: 'Economy', 정치: 'Politics', IT: 'Tech', 사회: 'Society', 국제: 'World', 연예: 'Entertainment', 스포츠: 'Sports', 기타: 'Other',
-  연합뉴스: 'Yonhap', 한국경제: 'Hankyung', 매일경제: 'Maeil Business', 조선일보: 'Chosun', 'IT 뉴스': 'IT News', 'Google 뉴스': 'Google News' };
-const name = v => L(v, EN[v] || v);
-// 띄어 쓴 단어가 모두 들어 있는 기사를 찾습니다.
-let pinned = null;
-// 공유 링크로 들어온 경우, 주소에 있는 기사를 먼저 불러와 맨 위에 고정합니다.
-const params = new URLSearchParams(location.search);
-const sharedKey = ['id', 'd'].find(k => params.has(k));
-let sharedError = false, canShorten = false;
-async function loadShared() {
-  if (!sharedKey) return;
-  history.scrollRestoration = 'manual';
-  scrollTo(0, 0);
-  try {
-    const r = await fetch(`/api/article?json=1&${sharedKey}=${encodeURIComponent(params.get(sharedKey))}`);
-    if (!r.ok) throw new Error();
-    pinned = await r.json();
-    render();
-  } catch { sharedError = true; }
-}
-let scraps = [], scrapView = false;
-try { scraps = JSON.parse(localStorage.getItem('scraps')) || []; } catch {}
-const isScrapped = n => scraps.some(s => s.link === n.link);
-function toggleScrap(n, button) {
-  const next = isScrapped(n) ? scraps.filter(s => s.link !== n.link) : [n, ...scraps];
-  try { localStorage.setItem('scraps', JSON.stringify(next)); } catch { button.textContent = L('저장 실패', 'Not saved'); return; }
-  scraps = next;
-  if (scrapView) { const y = scrollY; render(); scrollTo(0, y); }
-  else button.textContent = isScrapped(n) ? L('스크랩됨', 'Saved') : L('스크랩', 'Save');
-}
-const showPin = () => !scrapView && pinned && !$('q').value.trim();
-const words = () => $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
-const when = t => t ? new Date(t).toLocaleString(L('ko-KR', 'en-US'), { ...(lang === 'ko' && { timeZone: 'Asia/Seoul' }), month: L('long', 'short'), day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) + ` (${ago(t)})` : '';
-let results = [], searching = '', timer;
-const CATS = ['경제', '정치', 'IT', '사회', '국제', '연예', '스포츠', '기타'];
-let cat = '전체';
-try { if (CATS.includes(localStorage.getItem('cat-ko'))) cat = localStorage.getItem('cat-ko'); } catch {}
-const list = () => {
-  const all = filtered();
-  if (scrapView) return all;
-  // 가장 최근 기사는 맨 위에 올려 강조합니다.
-  const limit = Date.now() + 300000;
-  const newest = all.reduce((best, n) => n.time <= limit && (!best || n.time > best.time) ? n : best, null);
-  newestLink = newest?.link || '';
-  return newest ? [newest, ...all.filter(n => n !== newest)] : all;
-};
-const filtered = () => {
-  const q = words();
-  const matches = n => q.every(w => (n.title + ' ' + n.source).toLowerCase().includes(w));
-  if (scrapView) return scraps.filter(matches);
-  const inTab = n => cat === '전체' || (n.category || '기타') === cat;
-  const local = items.filter(n => inTab(n) && !(showPin() && n.link === pinned.link) &&
-    q.every(w => (n.title + ' ' + n.source).toLowerCase().includes(w)));
-  if (!q.length) return local;
-  const titles = new Set(local.map(n => n.title));
-  return [...local, ...results.filter(n => inTab(n) && !titles.has(n.title))];
-};
-function found() {
-  const count = list().length;
-  if (scrapView) {
-    $('found').textContent = count ? L(`스크랩한 기사 ${count}건`, `${count} saved`) : scraps.length ? L('검색 결과가 없어요.', 'No results.') : L('스크랩한 기사가 없어요. 기사의 스크랩 버튼을 눌러 저장하세요.', 'Nothing saved yet. Tap Save on a story.');
-    return;
-  }
-  $('found').textContent = !$('q').value.trim() ? '' : searching || (count ? L(`검색 결과 ${count}건`, `${count} results`) : L('검색 결과가 없어요. 다른 검색어를 입력해 보세요.', 'No results. Try another word.'));
-}
-// 입력을 잠시 멈추면 새 뉴스를 찾아 목록을 다시 그립니다.
-function search() {
-  clearTimeout(timer);
-  const q = $('q').value.trim();
-  if (scrapView) { render(); return; }
-  results = [];
-  searching = q ? L('새 뉴스를 찾는 중…', 'Searching…') : '';
-  render();
-  scrollTo(0, 0);
-  if (!q) return;
-  timer = setTimeout(async () => {
-    let next = [], message = '';
-    try {
-      const r = await fetch('/api/search?q=' + encodeURIComponent(q));
-      if (!r.ok) throw new Error();
-      next = (await r.json()).items;
-    } catch { message = L('새 검색에 실패해 불러온 뉴스만 보여드려요.', 'Search failed. Showing loaded stories only.'); }
-    if ($('q').value.trim() !== q) return;
-    results = next;
-    searching = message;
-    render();
-  }, 500);
-}
-function card(n) {
-  const link = { href: n.link, rel: 'noreferrer' };
-  const a = el('article', {}, el('div', { className: 'meta' }, el('b', { textContent: name(n.source) }), el('time', { textContent: when(n.time), dateTime: n.time ? new Date(n.time).toISOString() : '' })));
-  const stars = (label, k) => el('span', { ariaLabel: L(`${label} 별 ${k}개 (5개 만점)`, `${label} ${k} of 5`), role: 'img' },
-    label + ' ', el('b', { textContent: '★'.repeat(k) }), el('i', { textContent: '★'.repeat(5 - k) }));
-  const note = [n.outlets > 1 ? L(`${n.outlets}개 언론사 보도`, `${n.outlets} outlets`) : '', n.views ? L(`조회 ${n.views}`, `${n.views} views`) : ''].filter(Boolean).join(', ');
-  if (n.importance) a.append(el('div', { className: 'stars' }, stars(L('중요', 'Key'), n.importance), stars(L('긴급', 'Urgent'), n.urgency), el('small', { textContent: note })));
-  a.append(el('a', { ...link, onclick() { stats('view&id=' + n.id); } }, el('h2', { textContent: n.title })));
-  a.append(el('a', { ...link, className: 'more', textContent: L('기사 원문 보기', 'Read original'), onclick() { stats('view&id=' + n.id); } }));
-  ARV.media(a, a.querySelector('h2').parentElement, n);
-  a.append(el('button', { className: 'share', textContent: L('공유', 'Share'), onclick() { share(n, this); } }));
-  a.append(el('button', { className: 'share', textContent: isScrapped(n) ? L('스크랩됨', 'Saved') : L('스크랩', 'Save'), onclick() { toggleScrap(n, this); } }));
-  if (!scrapView && n.link === newestLink) {
-    a.classList.add('latest');
-    a.querySelector('.meta b').after(el('span', { className: 'badge', textContent: L('최신', 'LATEST') }));
-  }
-  return a;
-}
-async function stats(type) {
-  try {
-    const r = await fetch('/api/stats' + (type ? '?type=' + type : ''), { method: type ? 'POST' : 'GET', keepalive: true });
-    if (!r.ok) return false;
-    const d = await r.json();
-    canShorten = true;
-    if (!$('visits')) setStats();
-    $('visits').textContent = d.visits.toLocaleString();
-    $('shares').textContent = d.shares.toLocaleString();
-    return true;
-  } catch { return false; }
-}
-// 방문자는 브라우저마다 하루 한 번만 셉니다.
-async function visit() {
-  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
-  let seen = false;
-  try { seen = localStorage.getItem('visited') === today; } catch {}
-  if (await stats(seen ? '' : 'visits')) {
-    try { localStorage.setItem('visited', today); } catch {}
-  }
-}
-$('visitBtn').onclick = () => {
-  const open = $('stats').hidden;
-  if (open && !$('visits').textContent) $('stats').textContent = L('집계 준비 중', 'Not ready');
-  $('stats').hidden = !open;
-  $('visitBtn').setAttribute('aria-expanded', open);
-};
-// 이미 맨 위에서 본 기사는 뒤로 보냅니다 (최근 24시간 기사가 항상 먼저).
-let seen = {};
-try { seen = JSON.parse(localStorage.getItem('seenTop')) || {}; } catch {}
-function rotate(all) {
-  const recent = n => Date.now() - n.time < 86400000;
-  return [...all].sort((a, b) => recent(b) - recent(a) || (seen[a.link] || 0) - (seen[b.link] || 0));
-}
-function remember() {
-  if (scrapView) return;
-  list().slice(0, 5).forEach(n => { seen[n.link] = (seen[n.link] || 0) + 1; });
-  const current = new Set(items.map(n => n.link));
-  seen = Object.fromEntries(Object.entries(seen).filter(([link]) => current.has(link)));
-  try { localStorage.setItem('seenTop', JSON.stringify(seen)); } catch {}
-}
-async function share(n, button) {
-  if (!n.share) { button.textContent = L('공유를 준비 중이에요', 'Sharing not ready'); return; }
-  const url = location.origin + (canShorten && n.id ? '/news?id=' + n.id : '/news?d=' + n.share);
-  if (canShorten && n.id) fetch('/api/save?d=' + n.share, { method: 'POST', keepalive: true }).catch(() => {});
-  const data = { title: n.title, text: n.title, url };
-  try {
-    if (navigator.share) {
-      await navigator.share(data);
-      stats('shares');
-    } else {
-      await navigator.clipboard.writeText(data.title + '\n' + data.url);
-      button.textContent = L('링크 복사됨', 'Link copied');
-      stats('shares');
-    }
-  } catch (e) {
-    if (e.name !== 'AbortError') button.textContent = L('공유하지 못했어요', 'Share failed');
-  }
-}
-let observer;
-function recheck() {
-  if (!observer) return;
-  observer.unobserve($('end'));
-  observer.observe($('end'));
-}
-function more() {
-  const next = list().slice(shown, shown + 10);
-  $('feed').append(...next.map(card));
-  shown += next.length;
-  if (next.length) recheck();
-  // 기사를 어느 정도 읽은 지점에 한 번만 안내합니다.
-  if (!scrapView && !document.getElementById('insta') && $('feed').children.length >= 8) {
-    $('feed').children[7].after(el('aside', { id: 'insta' },
-      el('span', { textContent: L('주요 뉴스를 인스타그램에서도 만나보세요', 'Top stories on Instagram too') }),
-      el('a', { className: 'follow', href: 'https://www.instagram.com/arvoel.news/', rel: 'noreferrer', }, el('img', { src: '/instagram.png', alt: '', onerror() { this.remove(); } }), L('@arvoel.news 팔로우', 'Follow & DM @arvoel.news'))));
-  }
-}
-let posts = [];
-// 공지는 첫 화면의 첫 기사 바로 다음에 넣습니다. 검색과 스크랩 화면에서는 숨깁니다.
-function placeNotices() {
-  if (scrapView || $('q').value.trim() || !posts.length) return;
-  const cards = posts.map(p => el('article', { className: 'notice' },
-    el('div', { className: 'meta' }, el('b', { textContent: '📢 공지' }), el('time', { textContent: new Date(p.time).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }) })),
-    el('p', { textContent: p.text, style: 'padding:0 16px' }), ARV.survey(p, 'ko') || ''));
-  const first = $('feed').querySelector('article');
-  if (first) first.after(...cards);
-  else $('feed').prepend(...cards);
-}
-function render() {
-  $('feed').replaceChildren();
-  shown = 0;
-  if (showPin()) {
-    const first = card({ ...pinned, ...items.find(n => n.link === pinned.link) });
-    first.prepend(el('div', { className: 'meta', textContent: L('공유받은 기사', 'Shared with you') }));
-    $('feed').append(first);
-  }
-  more();
-  placeNotices();
-  found();
-}
-async function load() {
-  if (busy) return;
-  busy = true;
-  $('status').textContent = L('뉴스를 불러오는 중…', 'Loading news…');
-  try {
-    // 공지를 함께 받아 첫 화면부터 보이게 합니다.
-    const notices = fetch('/api/notice', { signal: AbortSignal.timeout(4000) }).then(r => r.json()).then(d => { posts = d.posts || []; }).catch(() => {});
-    const r = await fetch('/api/news', { cache: 'no-store' });
-    if (!r.ok) throw new Error();
-    const data = await r.json();
-    await notices;
-    items = rotate(data.items);
-    last = Date.now();
-    render();
-    remember();
-    $('status').textContent = data.failed.length ? L(data.failed.join(', ') + ' 뉴스를 가져오지 못했어요.', 'Some sources are unavailable.') : L('업데이트 ', 'Updated ') + new Date().toLocaleTimeString(L('ko-KR', 'en-US'), { hour: '2-digit', minute: '2-digit' });
-  } catch {
-    render();
-    $('status').textContent = L('뉴스를 불러오지 못했어요. 화면을 당겨 다시 시도해 주세요.', 'Could not load news. Pull down to retry.');
-  }
-  busy = false;
-}
-
-let startY = null, dist = 0;
-addEventListener('touchstart', e => { startY = scrollY <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; dist = 0; }, { passive: true });
-addEventListener('touchmove', e => {
-  if (startY === null) return;
-  dist = e.touches[0].clientY - startY;
-  if (dist > 0 && scrollY <= 0) {
-    e.preventDefault();
-    $('pull').style.height = Math.min(dist / 2, 70) + 'px';
-    $('pull').textContent = dist > 120 ? L('놓으면 새로고침', 'Release to refresh') : L('당겨서 새로고침', 'Pull to refresh');
-  }
-}, { passive: false });
-const release = e => {
-  if (startY !== null && e.type === 'touchend' && dist > 120 && scrollY <= 0) load();
-  startY = null;
-  $('pull').style.height = 0;
-};
-addEventListener('touchend', release);
-addEventListener('touchcancel', release);
-observer = new IntersectionObserver(([e]) => e.isIntersecting && (items.length || results.length || scrapView) && more(), { rootMargin: '600px' });
-observer.observe($('end'));
-document.addEventListener('visibilitychange', () => { if (!document.hidden && scrollY < 200 && Date.now() - last > 180000) load(); });
-// 아래로 내리면 상단 메뉴를 숨기고, 올리면 다시 보여줍니다.
-let lastY = 0;
-addEventListener('scroll', () => {
-  const y = Math.max(0, scrollY), header = document.querySelector('header');
-  if (Math.abs(y - lastY) < 8) return;
-  header.classList.toggle('hide', y > lastY && y > header.offsetHeight && document.activeElement !== $('q'));
-  lastY = y;
-}, { passive: true });
-$('q').addEventListener('input', search);
-function markCats() {
-  [...$('cats').children].forEach((b, i) => b.setAttribute('aria-pressed', ['전체', ...CATS][i] === cat));
-}
-$('cats').append(...['전체', ...CATS].map(c => el('button', { type: 'button', textContent: c, onclick() {
-  cat = c;
-  try { localStorage.setItem('cat-ko', c); } catch {}
-  markCats();
-  render();
-  scrollTo(0, 0);
-} })));
-markCats();
-$('scrapBtn').onclick = () => {
-  scrapView = !scrapView;
-  $('q').value = '';
-  results = []; searching = '';
-  clearTimeout(timer);
-  $('scrapBtn').setAttribute('aria-pressed', scrapView);
-  $('cats').hidden = scrapView;
-  render();
-  scrollTo(0, 0);
-};
-$('q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-const FOOT = {
-  ko: ['아르볼은 경제, 정치, IT, 사회, 국제, 연예, 스포츠까지 모든 분야의 뉴스를 여러 출처에서 모아 중요와 긴급 별점으로 보여줍니다.', '필요한 사항은 ', '인스타그램 메시지', '로 보내주시면 반영할게요.', '@arvoel.news 팔로우&개선의견DM'],
-  en: ['Arvoel gathers news on every topic from many sources and rates each story for importance and urgency. Headlines stay in their original language.', 'Requests? Send us an ', 'Instagram message', '.', 'Follow & DM @arvoel.news'],
-};
-function setStats() {
-  const v = $('visits')?.textContent || '', c = $('shares')?.textContent || '';
-  $('stats').innerHTML = `${L('방문', 'Visits')} <b id="visits">${v}</b><br>${L('공유', 'Shares')} <b id="shares">${c}</b>`;
-}
-function applyLang() {
-  document.documentElement.lang = lang;
-  document.title = L('아르볼 | 모든 뉴스', 'Arvoel | All News');
-  $('q').placeholder = $('q').ariaLabel = L('뉴스 검색', 'Search');
-  $('scrapBtn').title = $('scrapBtn').ariaLabel = L('스크랩한 기사', 'Saved stories');
-  [...$('cats').children].forEach((b, i) => { b.textContent = name(['전체', ...CATS][i]); });
-  const [about, ask, dm, tail, follow] = FOOT[lang];
-  const p = document.querySelector('footer p');
-  const [br1, dmLink, br2, followLink] = [el('br'), p.querySelector('.dm'), el('br'), p.querySelector('.follow')];
-  dmLink.textContent = dm;
-  followLink.lastChild.textContent = follow;
-  p.replaceChildren(about, br1, ask, dmLink, tail, br2, followLink);
-  $('banner').querySelector('a').lastChild.textContent = L('@arvoel.news 구경하기', 'Visit @arvoel.news');
-  $('closeBanner').ariaLabel = L('배너 닫기', 'Close banner');
-  $('status').textContent = '';
-  setStats();
-  autoLabel();
-}
-// 국내 접속은 한국어·국내 언론, 국외 접속은 영어·미국 언론으로 시작합니다.
-async function initLocale() {
-  let country = '';
-  try { country = (await (await fetch('/api/geo', { signal: AbortSignal.timeout(2500) })).json()).country; } catch {}
-  const abroad = country ? country !== 'KR' : !navigator.language.startsWith('ko');
-  let chosen = '';
-  try {
-    if (params.get('lang') === 'ko') localStorage.setItem('lang', 'ko');
-    chosen = localStorage.getItem('lang') || '';
-  } catch {}
-  if (params.get('lang') === 'ko') chosen = 'ko';
-  const bot = /bot|crawl|spider|slurp|yeti|facebookexternalhit|kakaotalk-scrap/i.test(navigator.userAgent);
-  if (!sharedKey && !bot && (chosen === 'en' || (!chosen && abroad))) {
-    location.replace('/en/');
-    await new Promise(() => {});
-  }
-  applyLang();
-  // 공유받은 기사로 들어온 경우에는 프로필 창을 띄우지 않습니다.
-  ARV.news('ko', { ask: !sharedKey });
-}
-initLocale().then(loadShared).then(load).then(() => {
-  if (sharedError) $('status').textContent = L('공유된 기사를 불러오지 못했어요. 아래는 최신 뉴스예요.', 'Shared story unavailable. Showing latest news.');
-});
-visit();
-
-// 인스타 배너: 조금 읽은 뒤에 나타나고, 닫으면 그날은 다시 나오지 않습니다.
-const today = new Date().toDateString();
-let bannerClosed = false;
-try { bannerClosed = localStorage.getItem('bannerClosed') === today; } catch {}
-// 맨 아래 설명이 보이면 같은 안내가 있으므로 배너를 숨겨 가리지 않게 합니다.
-let footerSeen = false;
-const showBanner = () => { $('banner').hidden = bannerClosed || footerSeen || scrollY < 600; };
-addEventListener('scroll', showBanner, { passive: true });
-new IntersectionObserver(([e]) => { footerSeen = e.isIntersecting; showBanner(); }).observe(document.querySelector('footer'));
-$('closeBanner').onclick = () => {
-  bannerClosed = true;
-  $('banner').hidden = true;
-  try { localStorage.setItem('bannerClosed', today); } catch {}
-};
-
-// 자동 스크롤: 화면을 직접 만지면 멈춥니다.
-let frame = 0, prev = 0, rest = 0, stuck = 0, level = 0;
-function autoLabel() {
-  $('auto').textContent = level ? `${L('자동', 'Auto')} ×${level}` : `▼ ${L('자동', 'Auto')}`;
-  $('auto').setAttribute('aria-pressed', level > 0);
-}
-function stopAuto() {
-  cancelAnimationFrame(frame);
-  frame = level = 0;
-  autoLabel();
-}
-function step(now) {
-  const gap = Math.min(now - prev, 100);
-  prev = now;
-  rest += gap * 0.08 * level; // ×1은 1초에 약 80px, ×2는 160px
-  const px = Math.floor(rest);
-  if (px) {
-    rest -= px;
-    scrollBy(0, px);
-  }
-  const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-  stuck = bottom ? stuck + gap : 0;
-  if (stuck > 1500) return stopAuto();
-  frame = requestAnimationFrame(step);
-}
-$('auto').onclick = () => {
-  if (level === 2) return stopAuto();
-  level++;
-  autoLabel();
-  if (frame) return;
-  prev = performance.now();
-  rest = stuck = 0;
-  frame = requestAnimationFrame(step);
-};
-for (const type of ['touchstart', 'wheel', 'mousedown', 'keydown']) {
-  addEventListener(type, e => { if (frame && !$('auto').contains(e.target)) stopAuto(); }, { passive: true });
-}
-document.addEventListener('visibilitychange', () => { if (document.hidden) stopAuto(); });
-</script>
+<script src="/kids/content.js"></script>
+<script src="/kids/math.js"></script>
+<script src="/kids/stories.js"></script>
+<script src="/kids/sound.js"></script>
+<script src="/kids/news.js"></script>
+<script src="/kids/party.js"></script>
+<script src="/kids/app.js"></script>
 </body>
 </html>

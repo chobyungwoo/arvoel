@@ -78,7 +78,7 @@ function news(lang, { ask = true } = {}) {
     const b = e.target.closest('button');
     if (!b || b.dataset.lang === lang) return;
     try { localStorage.setItem('lang', b.dataset.lang); } catch {}
-    location.href = b.dataset.lang === 'en' ? '/en/' : '/?lang=ko';
+    location.href = b.dataset.lang === 'en' ? '/parents/en/' : '/parents/?lang=ko';
   };
   const me = bar.querySelector('.me');
   const chip = () => {
@@ -99,7 +99,7 @@ function news(lang, { ask = true } = {}) {
     d.setAttribute('aria-modal', 'true');
     d.setAttribute('aria-labelledby', 'sheetTitle');
     d.innerHTML = `<form><h2 id="sheetTitle">${T('안녕하세요, 프로필을 선택해 주세요', 'Hello! Choose your profile')}</h2>
-      <div class="faces">${ADULTS.map((a, i) => `<button type="button" data-i="${i}" aria-pressed="${i === pick}">${adultFace(i)}<small>${FLAG[a[0]]} ${T(a[1], a[2])}</small></button>`).join('')}</div>
+      <div class="faces">${ADULTS.map((a, i) => `<button type="button" data-i="${i}" aria-pressed="${i === pick}" aria-label="${T('캐릭터', 'Character')} ${i + 1}">${adultFace(i)}</button>`).join('')}</div>
       <label>${T('별명 (실명은 쓰지 마세요)', 'Nickname (not your real name)')}<input maxlength="12" autocomplete="off"></label>
       <label class="check"><input type="checkbox">${T('만 14세 이상이에요. 별명을 접속 기록에 남겨도 좋아요.', "I'm 14 or older. My nickname may be saved in the visit log.")}</label>
       <p>${T('접속 시각·국가·캐릭터를 30일 동안 기록해요.', 'We log visit time, country and character for 30 days.')} <a href="/privacy.html">${T('개인정보 안내', 'Privacy')}</a></p>
@@ -135,7 +135,10 @@ function news(lang, { ask = true } = {}) {
   let skipped = false;
   try { skipped = !!sessionStorage.getItem('arv-skip'); } catch {}
   if (read('arv-profile')) record();
-  else if (ask && !skipped && !isBot()) open();
+  else if (ask && !skipped && !isBot()) {
+    if (document.documentElement.classList.contains('gated')) addEventListener('arv-parent', open, { once: true });
+    else open();
+  }
 }
 
 window.ARV = { FLAG, ADULTS, KIDS, adultFace, kidFace, toggle, log, news, country, isBot, read, write };

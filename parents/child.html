@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>우리 아이 학습 | 아르볼</title>
+<link rel="icon" href="/favicon-kids.png">
+<script src="/common/gate.js"></script>
+<style>
+body{margin:0;background:#f7f8fb;color:#141c33;font:16px/1.6 system-ui,"Apple SD Gothic Neo",sans-serif;word-break:keep-all}main{max-width:640px;margin:auto;padding:16px}
+h1{font-size:22px}h2{font-size:18px;margin-top:28px}nav{display:flex;justify-content:space-between;gap:8px}a{color:#1b2a55}nav a,select{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #1d2150;background:#fff;font:inherit;text-decoration:none}
+.card{background:#fff;border-radius:18px;padding:16px;margin-top:10px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.stats b{display:block;font-size:24px}.fine{font-size:13px;color:#555b77}li{margin:10px 0}
+</style></head><body><main>
+<nav><a href="/">← 키즈홈</a><a href="/parents/">보호자 뉴스</a></nav>
+<h1>우리 아이 학습</h1>
+<p class="fine">이 기기에 저장된 기록만 보여줍니다. 서버로 보내지 않습니다.</p>
+<div id="kids"></div>
+<h2>쉬는 시간 알림</h2>
+<label>이만큼 보면 눈 쉬기 안내 <select id="break"><option value="15">15분</option><option value="20">20분</option><option value="30">30분</option><option value="0">끄기</option></select></label>
+<h2>아이 뉴스의 원문</h2>
+<ul id="sources"><li>불러오는 중…</li></ul>
+</main>
+<script>
+const get = (k, d) => { try { return JSON.parse(localStorage.getItem('kids-' + k)) ?? d; } catch { return d; } };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const day = t => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
+const since = Date.now() - 6 * 86400e3;
+const profiles = get('profiles', []), words = get('words', []);
+document.getElementById('kids').innerHTML = profiles.length ? profiles.map((p, i) => {
+  const all = get('st-' + p.id, []), week = all.filter(x => x.date >= day(since));
+  return `<div class="card"><b>${esc(p.nick || '아이 ' + (i + 1))}</b> · ${Number(p.age)}살 · Lv.${Math.floor(all.length / 10) + 1}
+    <div class="stats"><div><b>${week.length}</b>7일 도장</div><div><b>${new Set(week.map(x => x.date)).size}</b>7일 중 배운 날</div><div><b>${all.length}</b>전체 도장</div></div></div>`;
+}).join('') + `<p>단어장에 담은 낱말 ${words.length}개${words.length ? ': ' + words.slice(-12).map(w => esc(w.word)).join(', ') : ''}</p>` : '<div class="card">아직 이 기기에 아이 프로필이 없어요.</div>';
+const rest = document.getElementById('break');
+rest.value = String(get('break', 20));
+rest.onchange = () => { try { localStorage.setItem('kids-break', rest.value); } catch {} };
+fetch('/api/learn?parents=1').then(r => { if (!r.ok) throw 0; return r.json(); }).then(({ items }) => {
+  document.getElementById('sources').innerHTML = items.length ? items.filter(n => /^https?:\/\//.test(n.url)).map(n => `<li>${esc(n.ko.title)}<br><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.originalTitle || '원문')} ↗</a><br><span class="fine">${esc(n.source)}</span></li>`).join('') : '<li>아직 게시한 뉴스가 없어요.</li>';
+}).catch(() => { document.getElementById('sources').innerHTML = '<li>원문 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</li>'; });
+</script>
+</body></html>

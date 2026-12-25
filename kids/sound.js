@@ -17,7 +17,9 @@ const SOUNDS = {
   bad: () => { tone(220, 0, 0.14, 'sawtooth', 0.06); tone(175, 0.13, 0.2, 'sawtooth', 0.06); },
   level: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.22))
 };
+// 아이폰 무음 스위치가 켜져 있어도 효과음이 나도록 합니다(지원하는 기기만).
 window.SFX = name => {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
   try {
     ctx ||= new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === 'suspended') ctx.resume();

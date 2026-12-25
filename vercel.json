@@ -14,8 +14,62 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "d"
+        }
+      ],
+      "destination": "/parents/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "id"
+        }
+      ],
+      "destination": "/parents/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "ko"
+        }
+      ],
+      "destination": "/parents/",
+      "permanent": false
+    },
+    {
       "source": "/notice",
+      "destination": "/parents/",
+      "permanent": false
+    },
+    {
+      "source": "/kids",
       "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/en",
+      "destination": "/parents/en/",
+      "permanent": false
+    },
+    {
+      "source": "/kids/index.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/en/index.html",
+      "destination": "/parents/en/",
       "permanent": false
     }
   ]
