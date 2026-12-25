@@ -6,7 +6,7 @@
 <link rel="icon" href="/favicon-av.png">
 <style>
 body{margin:0;background:#edf0f6;color:#141c33;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif}
-main{max-width:520px;margin:auto;padding:32px 20px}
+main{max-width:720px;margin:auto;padding:32px 16px}table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}th,td{padding:8px 6px;border-bottom:1px solid #e3e7ef;text-align:left;vertical-align:middle}td svg{width:32px;height:32px;display:block}td button{width:auto;margin:0;padding:6px 10px;background:#b8252d;font-size:12px}.scroll{overflow-x:auto}
 h1{font-size:22px}h2{font-size:16px;margin-top:28px}
 input,textarea,button{box-sizing:border-box;width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid #cfd5e3;margin-top:10px}
 button{background:#1b2a55;color:#fff;border:0;font-weight:700;cursor:pointer}
@@ -27,9 +27,15 @@ ul{padding:0}[hidden]{display:none}
   </form>
   <h2>게시 중인 공지</h2>
   <ul id="posts"></ul>
+  <h2>접속 기록 (최근 30일)</h2>
+  <button type="button" id="loadLogs">기록 불러오기</button>
+  <input id="find" type="search" placeholder="별명, 국가, 구분 검색">
+  <p id="total"></p>
+  <div class="scroll"><table><thead><tr><th>시각</th><th>캐릭터</th><th>별명</th><th>구분</th><th>나이</th><th>국가</th><th></th></tr></thead><tbody id="logs"></tbody></table></div>
 </section>
 <p id="status" role="status"></p>
 </main>
+<script src="/common/common.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 let password = '';
@@ -39,13 +45,35 @@ async function call(body) {
     const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password, ...body }) });
     const data = await r.json();
     $('status').textContent = r.ok ? '' : data.error;
-    if (r.ok) show(data.posts);
+    if (r.ok) data.logs ? (logs = data.logs, showLogs()) : show(data.posts);
     return r.ok;
   } catch {
     $('status').textContent = '연결에 실패했습니다.';
     return false;
   }
 }
+let logs = [];
+function showLogs() {
+  const q = $('find').value.trim().toLowerCase();
+  const rows = logs.map(raw => ({ raw, e: JSON.parse(raw) })).map(x => ({ ...x, cells: [new Date(x.e.t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }), '', x.e.n || '-', x.e.k === 'kid' ? '키즈' : '뉴스', x.e.a ?? '-', x.e.c || '-'] }))
+    .filter(x => x.cells.join(' ').toLowerCase().includes(q));
+  $('total').textContent = rows.length + '건';
+  $('logs').replaceChildren(...rows.map(x => {
+    const tr = document.createElement('tr');
+    x.cells.forEach((c, i) => {
+      const td = document.createElement('td');
+      if (i === 1) { td.innerHTML = x.e.k === 'kid' ? ARV.kidFace(x.e.f) : ARV.adultFace(x.e.f); td.title = x.e.k === 'kid' ? ARV.KIDS[x.e.f][0] : ARV.ADULTS[x.e.f][1]; }
+      else td.textContent = c;
+      tr.append(td);
+    });
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: '삭제' });
+    b.onclick = () => { if (confirm('이 기록을 삭제할까요?')) call({ action: 'logdel', entry: x.raw }); };
+    const td = document.createElement('td'); td.append(b); tr.append(td);
+    return tr;
+  }));
+}
+$('loadLogs').onclick = () => call({ action: 'logs' });
+$('find').oninput = showLogs;
 function show(posts) {
   $('posts').replaceChildren(...posts.map(p => {
     const li = document.createElement('li');

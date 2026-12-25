@@ -1,0 +1,142 @@
+// 뉴스홈과 키즈가 함께 쓰는 국기 버튼, 캐릭터 얼굴, 프로필, 접속 기록
+(() => {
+const FLAG = {
+  ko: `<svg class="flag" viewBox="0 0 36 24" aria-hidden="true"><rect width="36" height="24" fill="#fff"/><g transform="rotate(33.7 18 12)"><path d="M12 12a6 6 0 0 1 12 0z" fill="#cd2e3a"/><path d="M12 12a6 6 0 0 0 12 0z" fill="#0047a0"/><circle cx="15" cy="12" r="3" fill="#cd2e3a"/><circle cx="21" cy="12" r="3" fill="#0047a0"/></g>${[[7,6.5,-56],[29,6.5,56],[7,17.5,56],[29,17.5,-56]].map(([x,y,r], i) => `<g transform="translate(${x} ${y}) rotate(${r})" stroke="#111" stroke-width="1.1">${[-1.8,0,1.8].map((d, j) => ((i === 1 && j !== 1) || (i === 2 && j === 1) || i === 3) ? `<path d="M-3 ${d}h2.6M.4 ${d}h2.6"/>` : `<path d="M-3 ${d}h6"/>`).join('')}</g>`).join('')}</svg>`,
+  en: `<svg class="flag" viewBox="0 0 36 24" aria-hidden="true"><rect width="36" height="24" fill="#fff"/>${[0,2,4,6,8,10,12].map(i => `<rect y="${i * 24 / 13}" width="36" height="${24 / 13}" fill="#b22234"/>`).join('')}<rect width="16" height="${24 * 7 / 13}" fill="#3c3b6e"/>${Array.from({ length: 20 }, (_, i) => `<circle cx="${2 + (i % 5) * 3}" cy="${2 + Math.floor(i / 5) * 3}" r=".7" fill="#fff"/>`).join('')}</svg>`
+};
+
+// 얼굴은 모두 직접 그린 도형입니다. [국가, 한글 설명, 영어 설명, 피부, 머리색, 머리모양, 옷, 소품]
+const ADULTS = [
+  ['ko','대학생 여성','Student','#ffd9b8','#2b2233','long','#ff9f68','phones'],
+  ['ko','개발자 남성','Developer','#f4c9a0','#1f1a24','short','#5a6b8c','glasses'],
+  ['ko','의사 여성','Doctor','#ffdcc0','#33261f','bob','#ffffff','steth'],
+  ['ko','요리사 남성','Chef','#f0c29a','#241c1c','short','#ffffff','chef'],
+  ['ko','선생님 여성','Teacher','#ffd5b0','#3a2a24','bun','#7aa874','glasses'],
+  ['ko','소방관 남성','Firefighter','#eab98d','#1c1a1a','buzz','#c94b3a','helmet'],
+  ['ko','은퇴 후 정원사 여성','Retired gardener','#f3c8a2','#b9b4b0','perm','#8a6bbf','flower'],
+  ['ko','은퇴 후 사진가 남성','Retired photographer','#e9bc93','#a9a5a2','side','#6b7f5a','camera'],
+  ['en','간호사 여성','Nurse','#8d5a3b','#1d1512','curly','#4fb3bf','steth'],
+  ['en','건설 기술자 남성','Builder','#c98d63','#3a261b','short','#f2a33a','hardhat'],
+  ['en','과학자 여성','Scientist','#ffe0c7','#b5562b','long','#ffffff','goggles'],
+  ['en','화가 남성','Painter','#6e442c','#141010','curly','#d46a9c','beret'],
+  ['en','조종사 여성','Pilot','#e8b48a','#4a2f1d','bun','#2f4a7a','cap'],
+  ['en','농부 남성','Farmer','#f2c7a5','#b9792f','short','#5f8a4c','straw'],
+  ['en','작가 여성','Writer','#f6d0b2','#cfcac6','bob','#8d4f5f','glasses'],
+  ['en','음악가 남성','Musician','#b97a52','#8f8a87','side','#394052','phones']
+];
+const KIDS = [['공룡 모자','Dino hat','#ffd9b8','#4a2f1d','short','#4cd07d','dino'],['우주인','Astronaut','#c98d63','#1d1512','short','#e8eef8','astro'],['왕관','Crown','#ffe0c7','#8a4b2a','long','#ff6fae','crown'],['야구 모자','Ball cap','#f4c9a0','#1f1a24','short','#5aa9ff','cap'],
+  ['곰 귀','Bear ears','#ffd9b8','#6b4226','bob','#ff9f68','bear'],['꽃핀','Flower','#8d5a3b','#141010','curly','#ffd23f','flower'],['안경 박사','Glasses','#ffdcc0','#2b2233','bun','#8b7bff','glasses'],['헤드폰','Headphones','#e8b48a','#b5562b','side','#3dbb6b','phones']];
+
+function draw(skin, hair, style, cloth, acc) {
+  const back = { long: `<path d="M13 34Q10 8 32 8t19 26l2 18H11z"/>`, bob: `<path d="M13 40Q9 8 32 8t19 32z"/>`, curly: [[18,20],[32,13],[46,20],[14,32],[50,32]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="9"/>`).join(''), bun: `<circle cx="32" cy="9" r="7"/><circle cx="32" cy="28" r="20"/>`, perm: [[18,18],[28,12],[40,13],[48,22],[15,30],[49,32]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="7"/>`).join(''), short: `<circle cx="32" cy="27" r="20"/>`, side: `<circle cx="32" cy="27" r="19.5"/>`, buzz: `<circle cx="32" cy="28" r="18.5"/>` }[style];
+  const fringe = { long: 'M16 28Q22 12 40 15Q48 19 48 28Q38 24 34 20Q27 28 16 28Z', bob: 'M16 27Q20 13 32 13t16 14Q32 20 16 27Z', curly: 'M17 25Q22 14 32 15t15 10Q32 19 17 25Z', bun: 'M16 27Q22 13 32 14t16 13Q36 17 16 27Z', perm: 'M17 24Q24 14 32 16t15 8Q32 18 17 24Z', short: 'M16 27Q18 12 34 13Q47 15 48 27Q42 19 30 22Q22 24 16 27Z', side: 'M16 28Q18 12 36 13L48 27Q32 14 16 28Z', buzz: 'M17 24Q24 14 32 14t15 10Q32 19 17 24Z' }[style];
+  const extra = {
+    glasses: `<g fill="none" stroke="#1d2150" stroke-width="1.6"><circle cx="25" cy="31" r="5.5"/><circle cx="39" cy="31" r="5.5"/><path d="M30.5 31h3"/></g>`,
+    goggles: `<g fill="#bfe8ff99" stroke="#2f6f8f" stroke-width="2"><rect x="18" y="16" width="13" height="8" rx="4"/><rect x="33" y="16" width="13" height="8" rx="4"/></g>`,
+    phones: `<path d="M13 32Q13 7 32 7t19 25" fill="none" stroke="#394052" stroke-width="3.5"/><rect x="9" y="28" width="8" height="13" rx="4" fill="#394052"/><rect x="47" y="28" width="8" height="13" rx="4" fill="#394052"/>`,
+    steth: `<path d="M24 50q-2 10 8 10t8-10" fill="none" stroke="#33415c" stroke-width="2"/><circle cx="40" cy="50" r="3" fill="#8fa0bf"/>`,
+    chef: `<path d="M20 17Q11 14 16 7q4-5 9-1q7-8 14 0q6-4 10 2q4 7-5 9v5H20z" fill="#fff" stroke="#c9cede"/>`,
+    helmet: `<path d="M13 23Q15 4 32 4t19 19z" fill="#c92f22"/><rect x="11" y="21" width="42" height="4" rx="2" fill="#a3231a"/><path d="M28 8h8v9l-4 3-4-3z" fill="#ffd23f"/>`,
+    hardhat: `<path d="M15 21Q17 5 32 5t17 16z" fill="#ffc400"/><rect x="11" y="20" width="42" height="4" rx="2" fill="#e0a800"/>`,
+    cap: `<path d="M16 21Q18 7 32 7t16 14z" fill="#2f4a7a"/><path d="M40 19h16q0 5-8 4z" fill="#1d2150"/><circle cx="32" cy="13" r="3" fill="#ffd23f"/>`,
+    straw: `<ellipse cx="32" cy="20" rx="27" ry="5" fill="#e8c268"/><path d="M19 20q1-14 13-14t13 14z" fill="#f2d27e"/><path d="M19 17h26" stroke="#a4542f" stroke-width="3"/>`,
+    beret: `<ellipse cx="29" cy="14" rx="20" ry="8" fill="#b8252d"/><circle cx="31" cy="6" r="2.5" fill="#b8252d"/>`,
+    flower: `<g transform="translate(46 17)">${[0,72,144,216,288].map(a => `<circle r="4" cx="0" cy="-5" transform="rotate(${a})" fill="#ff7aa8"/>`).join('')}<circle r="3" fill="#ffd23f"/></g>`,
+    camera: `<rect x="22" y="52" width="20" height="12" rx="3" fill="#2b2f3a"/><circle cx="32" cy="58" r="4" fill="#9fb2d8"/>`,
+    dino: `<path d="M14 24Q14 6 32 6t18 18Q32 12 14 24z" fill="#4cd07d"/><path d="M22 10l4-7 4 6 4-7 4 7 4-5 1 8z" fill="#ff8a3d"/>`,
+    astro: `<circle cx="32" cy="30" r="24" fill="#bfe8ff33" stroke="#aab6cc" stroke-width="3"/>`,
+    crown: `<path d="M20 17l1-12 6 6 5-9 5 9 6-6 1 12z" fill="#ffc400"/>`,
+    bear: `<circle cx="17" cy="13" r="8" fill="#a8704a"/><circle cx="47" cy="13" r="8" fill="#a8704a"/><circle cx="17" cy="13" r="4" fill="#f3c8a2"/><circle cx="47" cy="13" r="4" fill="#f3c8a2"/>`
+  }[acc] || '';
+  const under = acc === 'bear' ? extra : '';
+  return `<svg viewBox="0 0 64 64" aria-hidden="true">${under}<g fill="${hair}">${back}</g><path d="M9 64q3-18 23-18t23 18z" fill="${cloth}" stroke="#d5dae6"/><circle cx="32" cy="30" r="17" fill="${skin}"/><path d="${fringe}" fill="${hair}"/><circle cx="25" cy="31" r="2.3" fill="#1d2150"/><circle cx="39" cy="31" r="2.3" fill="#1d2150"/><path d="M26 38q6 5.5 12 0" stroke="#1d2150" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="20" cy="37" r="2.6" fill="#ff8fa9" opacity=".55"/><circle cx="44" cy="37" r="2.6" fill="#ff8fa9" opacity=".55"/>${under ? '' : extra}</svg>`;
+}
+const adultFace = i => draw(...ADULTS[i].slice(3));
+const kidFace = i => draw(...KIDS[i].slice(2));
+
+const read = (k, d = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const write = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+const isBot = () => /bot|crawl|spider|slurp|yeti|facebookexternalhit|kakaotalk-scrap/i.test(navigator.userAgent);
+async function country() {
+  try { return (await (await fetch('/api/geo', { signal: AbortSignal.timeout(2500) })).json()).country || ''; } catch { return ''; }
+}
+
+// 접속 기록: 브라우저를 한 번 열 때 한 번. 아이의 별명은 보내지 않습니다.
+function log(data, key) {
+  try { if (sessionStorage.getItem('arv-log-' + key)) return; sessionStorage.setItem('arv-log-' + key, '1'); } catch {}
+  fetch('/api/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), keepalive: true }).catch(() => {});
+}
+
+const toggle = lang => `<div class="langs" role="group" aria-label="언어 Language">${[['ko', '한글'], ['en', 'English']].map(([v, t]) => `<button type="button" data-lang="${v}" lang="${v}" aria-pressed="${v === lang}">${FLAG[v]}<span>${t}</span></button>`).join('')}</div>`;
+
+// 뉴스홈 상단 줄(프로필 + 언어)과 첫 접속 프로필 선택 창
+function news(lang, { ask = true } = {}) {
+  const T = (ko, en) => lang === 'en' ? en : ko;
+  const bar = document.getElementById('util');
+  bar.innerHTML = `<button type="button" class="me"></button>${toggle(lang)}`;
+  bar.querySelector('.langs').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b || b.dataset.lang === lang) return;
+    try { localStorage.setItem('lang', b.dataset.lang); } catch {}
+    location.href = b.dataset.lang === 'en' ? '/en/' : '/?lang=ko';
+  };
+  const me = bar.querySelector('.me');
+  const chip = () => {
+    const p = read('arv-profile');
+    me.innerHTML = p ? `${adultFace(p.face)}<span></span>` : `<span>${T('프로필 선택', 'Choose profile')}</span>`;
+    if (p) me.querySelector('span').textContent = p.nick ? T(`${p.nick}님, 반가워요`, `Hi, ${p.nick}`) : T('반가워요', 'Welcome back');
+  };
+  const record = () => {
+    const p = read('arv-profile');
+    if (p) log({ kind: 'adult', face: p.face, nick: p.over14 ? p.nick : '' }, 'adult');
+  };
+  const open = () => {
+    const current = read('arv-profile');
+    let pick = current?.face ?? null;
+    const d = document.createElement('div');
+    d.className = 'sheet';
+    d.setAttribute('role', 'dialog');
+    d.setAttribute('aria-modal', 'true');
+    d.setAttribute('aria-labelledby', 'sheetTitle');
+    d.innerHTML = `<form><h2 id="sheetTitle">${T('안녕하세요, 프로필을 선택해 주세요', 'Hello! Choose your profile')}</h2>
+      <div class="faces">${ADULTS.map((a, i) => `<button type="button" data-i="${i}" aria-pressed="${i === pick}">${adultFace(i)}<small>${FLAG[a[0]]} ${T(a[1], a[2])}</small></button>`).join('')}</div>
+      <label>${T('별명 (실명은 쓰지 마세요)', 'Nickname (not your real name)')}<input maxlength="12" autocomplete="off"></label>
+      <label class="check"><input type="checkbox">${T('만 14세 이상이에요. 별명을 접속 기록에 남겨도 좋아요.', "I'm 14 or older. My nickname may be saved in the visit log.")}</label>
+      <p>${T('접속 시각·국가·캐릭터를 30일 동안 기록해요.', 'We log visit time, country and character for 30 days.')} <a href="/privacy.html">${T('개인정보 안내', 'Privacy')}</a></p>
+      <button class="go" disabled>${T('시작하기', 'Start')}</button>
+      <div class="links"><button type="button" class="skip">${current ? T('닫기', 'Close') : T('둘러보기(건너뛰기)', 'Just browse (skip)')}</button>${current ? `<button type="button" class="del">${T('프로필 삭제', 'Delete profile')}</button>` : ''}</div></form>`;
+    const form = d.querySelector('form'), nick = form.querySelector('input'), over = form.querySelector('[type=checkbox]'), go = form.querySelector('.go');
+    nick.value = current?.nick || '';
+    over.checked = !!current?.over14;
+    go.disabled = pick === null;
+    const close = () => { d.remove(); document.body.style.overflow = ''; chip(); };
+    d.querySelector('.faces').onclick = e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      pick = Number(b.dataset.i);
+      d.querySelectorAll('.faces button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      go.disabled = false;
+    };
+    form.onsubmit = e => {
+      e.preventDefault();
+      if (pick === null) return;
+      write('arv-profile', { face: pick, nick: nick.value.trim(), over14: over.checked });
+      close();
+      record();
+    };
+    form.querySelector('.skip').onclick = () => { try { sessionStorage.setItem('arv-skip', '1'); } catch {} close(); };
+    form.querySelector('.del')?.addEventListener('click', () => { write('arv-profile', null); close(); });
+    document.body.append(d);
+    document.body.style.overflow = 'hidden';
+    d.querySelector('.faces button').focus({ preventScroll: true });
+  };
+  me.onclick = open;
+  chip();
+  let skipped = false;
+  try { skipped = !!sessionStorage.getItem('arv-skip'); } catch {}
+  if (read('arv-profile')) record();
+  else if (ask && !skipped && !isBot()) open();
+}
+
+window.ARV = { FLAG, ADULTS, KIDS, adultFace, kidFace, toggle, log, news, country, isBot, read, write };
+})();

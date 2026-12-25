@@ -59,14 +59,15 @@ footer{padding-left:24px}
 .kids-btn{padding:0 11px}
 @media (max-width:420px){.top img{height:28px}.top .pill,.top button,.top .kids-btn{padding:0 8px;font-size:12px}}
 </style>
+<link rel="stylesheet" href="/common/common.css">
 </head>
 <body>
 <div class="wrap">
 <header>
+  <div id="util"></div>
   <div class="top">
     <a href="/en/" aria-label="Arvoel home"><img src="/logo-av.png" alt="ARVOEL"></a>
     <a class="kids-btn" href="/kids/?who=en">🦖 Kids</a>
-    <a class="pill" href="/?lang=ko" hreflang="ko" lang="ko">한국어</a>
     <button id="savedBtn" aria-pressed="false">Saved</button>
   </div>
   <input id="q" type="search" placeholder="Search headlines" aria-label="Search headlines" autocomplete="off">
@@ -79,12 +80,12 @@ footer{padding-left:24px}
 <footer>Arvoel collects English headlines about Korea and links to the original publishers. Copyright in each story belongs to its publisher. Questions or requests: <a href="https://ig.me/m/arvoel.news" rel="noreferrer">Instagram @arvoel.news</a></footer>
 </div>
 <button id="auto" aria-pressed="false">▼ Auto</button>
+<script src="/common/common.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const CATS = ['All', 'Markets', 'Tech', 'K-Culture', 'Politics', 'Living in Korea'];
 let posts = [], items = [], saved = [], cat = 'All', savedView = false, shown = 0;
 try {
-  localStorage.setItem('lang', 'en');
   saved = JSON.parse(localStorage.getItem('saved-en')) || [];
   if (CATS.includes(localStorage.getItem('cat-en'))) cat = localStorage.getItem('cat-en');
 } catch {}
@@ -204,6 +205,15 @@ $('auto').onclick = () => {
 for (const type of ['touchstart', 'wheel', 'keydown']) addEventListener(type, e => { if (timer && e.target !== $('auto')) stop(); }, { passive: true });
 render();
 load();
+</script>
+<script>
+// 직접 고른 언어가 없으면 접속 국가를 따릅니다. 한국에서 오면 한글 화면으로 갑니다.
+(async () => {
+  let chosen = '';
+  try { chosen = localStorage.getItem('lang') || ''; } catch {}
+  if (!chosen && !ARV.isBot() && await ARV.country() === 'KR') return location.replace('/');
+  ARV.news('en');
+})();
 </script>
 </body>
 </html>

@@ -131,14 +131,15 @@ header .sub #q{height:40px;margin:0;border:1px solid var(--line);border-radius:1
 .kids-btn{display:flex;align-items:center;justify-content:center;height:40px;padding:0 14px;border-radius:999px;border:2px solid #1d2150;background:linear-gradient(90deg,#ff9ccb,#ffd23f,#6fe0a0,#8fd3ff);color:#1d2150;font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap;flex:none}
 @media (max-width:420px){header h1 img{height:30px}.kids-btn{padding:0 10px;font-size:13px}}
 </style>
+<link rel="stylesheet" href="/common/common.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"아르볼","alternateName":"Arvoel","url":"https://www.arvoel.com/","logo":"https://www.arvoel.com/apple-touch-icon.png","sameAs":["https://www.instagram.com/arvoel.news/"]}</script>
 </head>
 <body>
 <div class="wrap">
 <header>
+  <div id="util"></div>
   <div class="top"><h1><a href="/" aria-label="아르볼 홈"><img src="/logo-av.png" alt="아르볼 ARVOEL"></a></h1>
     <a class="kids-btn" id="kidsBtn" href="/kids/">🦖 키즈</a>
-    <button id="langBtn" type="button">EN</button>
     <button id="scrapBtn" aria-pressed="false" aria-label="스크랩한 기사 보기" title="스크랩한 기사"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
   </div>
   <div class="sub"><input id="q" type="search" placeholder="뉴스 검색" aria-label="뉴스 검색" enterkeyhint="search" autocomplete="off"></div>
@@ -162,6 +163,7 @@ header .sub #q{height:40px;margin:0;border:1px solid var(--line);border-radius:1
   </div>
 </footer>
 </div>
+<script src="/common/common.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 let items = [], shown = 0, busy = false, last = 0;
@@ -470,8 +472,6 @@ function setStats() {
 function applyLang() {
   document.documentElement.lang = lang;
   document.title = L('아르볼 | 모든 뉴스', 'Arvoel | All News');
-  $('langBtn').textContent = L('EN', '한');
-  $('langBtn').ariaLabel = L('Switch to English', '한국어로 보기');
   $('q').placeholder = $('q').ariaLabel = L('뉴스 검색', 'Search');
   $('scrapBtn').title = $('scrapBtn').ariaLabel = L('스크랩한 기사', 'Saved stories');
   [...$('cats').children].forEach((b, i) => { b.textContent = name(['전체', ...CATS][i]); });
@@ -487,7 +487,6 @@ function applyLang() {
   setStats();
   autoLabel();
 }
-$('langBtn').onclick = () => { location.href = '/en/'; };
 // 국내 접속은 한국어·국내 언론, 국외 접속은 영어·미국 언론으로 시작합니다.
 async function initLocale() {
   let country = '';
@@ -505,6 +504,8 @@ async function initLocale() {
     await new Promise(() => {});
   }
   applyLang();
+  // 공유받은 기사로 들어온 경우에는 프로필 창을 띄우지 않습니다.
+  ARV.news('ko', { ask: !sharedKey });
 }
 initLocale().then(loadShared).then(load).then(() => {
   if (sharedError) $('status').textContent = L('공유된 기사를 불러오지 못했어요. 아래는 최신 뉴스예요.', 'Shared story unavailable. Showing latest news.');
