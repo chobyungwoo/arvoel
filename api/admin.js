@@ -2,7 +2,8 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { redis } from './stats.js';
 import { KEY, readPosts, surveyKey, SURVEY_KEEP } from './notice.js';
 import { LOG_KEY, KEEP } from './log.js';
-import { readNews, writeNews, clean, problems } from './_kidnews.js';
+import { readNews, writeNews, clean, problems, photoProblems } from './_kidnews.js';
+import { cleanPhoto, okPhotoUrl, findPhotos, photoData } from './_photos.js';
 import { candidates } from './_sources.js';
 import { DRAFTS } from './_drafts.js';
 
@@ -67,11 +68,29 @@ export default async function handler(req, res) {
   }
 }
 
-// 키즈 뉴스 검수: 저장(초안) → 확인 → 게시(지금 또는 예약) → 취소·삭제
-async function kidNews({ action, id, item, publishAt, checked }, res, fail) {
+// 키즈 뉴스 검수: 저장(초안) → 확인 → 게시(지금 또는 예약) → 취소·삭제. 여러 글을 한 번에 처리할 수도 있습니다.
+async function kidNews({ action, id, ids, item, photo, url, query, publishAt, perDay, checked }, res, fail) {
   if (action === 'newsCandidates') return res.status(200).json({ candidates: await candidates(process.env.DATA_GO_KR_KEY) });
+  if (action === 'newsPhotos') return res.status(200).json({ photos: await findPhotos({ url, query }) });
   let list = await readNews();
   const found = list.find(n => n.id === id);
+  if (action === 'newsPhotoData') {
+    // 인스타 카드에 사진을 넣기 위해 저장된 사진을 대신 받아 줍니다.
+    try { return res.status(200).json({ image: await photoData(found?.photo?.url) }); }
+    catch { return fail(502, '사진을 받아오지 못했습니다.'); }
+  }
+  // 화면에는 게시할 수 없는 이유를 함께 보냅니다(저장하지는 않습니다).
+  const reply = extra => res.status(200).json({ news: list.map(n => ({ ...n, problems: problems(n) })), ...extra });
+  const picked = Array.isArray(ids) ? ids.slice(0, 100).map(String) : [];
+  const at = publishAt ? Number(publishAt) : Date.now();
+  if (action === 'newsList') {
+    // 날짜가 없는 예전 초안은 초안 목록의 원문 날짜를 채웁니다.
+    const dates = new Map(DRAFTS.map(d => [d.url, d.date]));
+    let filled = false;
+    list = list.map(n => !n.date && dates.has(n.url) ? (filled = true, { ...n, date: dates.get(n.url) }) : n);
+    if (filled) await writeNews(list);
+    return reply();
+  }
   if (action === 'newsSeed') {
     const have = new Set(list.map(n => n.url));
     const fresh = DRAFTS.filter(d => !have.has(d.url)).map(d => ({ ...clean(d), id: randomBytes(6).toString('hex'), status: 'draft', publishAt: 0, created: Date.now() }));
@@ -79,21 +98,45 @@ async function kidNews({ action, id, item, publishAt, checked }, res, fail) {
   } else if (action === 'newsSave') {
     if (id && !found) return fail(404, '글을 다시 선택해 주세요.');
     if (!id && list.length >= 100) return fail(400, '글은 100개까지입니다. 지난 글을 삭제해 주세요.');
-    // 고친 글은 다시 승인해야 게시됩니다.
-    const saved = { ...clean(item), id: id || randomBytes(6).toString('hex'), status: 'draft', publishAt: 0, created: found?.created || Date.now() };
+    // 고친 글은 다시 승인해야 게시됩니다. 사진은 따로 고르므로 그대로 둡니다.
+    const saved = { ...clean({ ...item, photo: item?.photo === undefined ? found?.photo : item.photo }), id: id || randomBytes(6).toString('hex'), status: 'draft', publishAt: 0, created: found?.created || Date.now() };
     list = found ? list.map(n => n.id === id ? saved : n) : [saved, ...list];
     await writeNews(list);
-    return res.status(200).json({ news: list, saved: saved.id, problems: problems(saved) });
-  } else if (action === 'newsPublish') {
+    return reply({ saved: saved.id, problems: problems(saved) });
+  } else if (action === 'newsPhoto') {
     if (!found) return fail(404, '글을 다시 선택해 주세요.');
+    const next = cleanPhoto(photo);
+    if (next && !okPhotoUrl(next.url)) return fail(400, '사진은 NASA 또는 korea.kr 주소만 됩니다.');
+    // 게시 중인 글의 사진은 저작자와 설명이 모두 있어야 바꿀 수 있습니다.
+    if (next && found.status === 'published' && photoProblems(next).length) return fail(400, photoProblems(next)[0]);
+    list = list.map(n => n.id === id ? { ...n, photo: next } : n);
+  } else if (action === 'newsPublish' || action === 'newsPublishMany') {
+    const many = action === 'newsPublishMany';
+    if (!many && !found) return fail(404, '글을 다시 선택해 주세요.');
     if (checked !== true) return fail(400, '원문 대조와 이용 조건 확인에 표시해 주세요.');
-    const why = problems(found);
-    if (why.length) return fail(400, why[0]);
-    const at = publishAt ? Number(publishAt) : Date.now();
     if (!Number.isFinite(at)) return fail(400, '예약 시각을 확인해 주세요.');
-    list = list.map(n => n.id === id ? { ...n, status: 'published', publishAt: at } : n);
+    if (!many) {
+      const why = problems(found);
+      if (why.length) return fail(400, why[0]);
+      list = list.map(n => n.id === id ? { ...n, status: 'published', publishAt: at } : n);
+    } else {
+      // 하루에 perDay개씩 나눠 예약합니다. 0이면 모두 같은 시각입니다.
+      const each = Math.max(0, Math.floor(Number(perDay) || 0)), when = new Map(), failed = [];
+      for (const key of new Set(picked)) {
+        const n = list.find(x => x.id === key);
+        if (!n) continue;
+        const why = n.status === 'published' ? '이미 게시했거나 예약한 글입니다.' : problems(n)[0];
+        if (why) failed.push({ id: key, title: n.ko.title || n.original.title, why });
+        else when.set(key, at + (each ? Math.floor(when.size / each) * 86400e3 : 0));
+      }
+      list = list.map(n => when.has(n.id) ? { ...n, status: 'published', publishAt: when.get(n.id) } : n);
+      await writeNews(list);
+      return reply({ done: [...when.keys()], failed });
+    }
   } else if (action === 'newsUnpublish') list = list.map(n => n.id === id ? { ...n, status: 'draft', publishAt: 0 } : n);
   else if (action === 'newsDelete') list = list.filter(n => n.id !== id);
-  if (action !== 'newsList') await writeNews(list);
-  res.status(200).json({ news: list });
+  else if (action === 'newsDeleteMany') list = list.filter(n => !picked.includes(n.id));
+  else return fail(400, '잘못된 요청입니다.');
+  await writeNews(list);
+  reply();
 }

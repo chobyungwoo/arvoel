@@ -47,11 +47,12 @@ function chrome() {
   document.documentElement.lang = who;
   document.getElementById('langs').innerHTML = ARV.toggle(who);
   document.getElementById('kidsHome').textContent = T('🏠 홈', '🏠 Home');
+  document.getElementById('about').textContent = T('소개', 'About');
   document.getElementById('parents').textContent = T('보호자', 'Grown-ups');
   document.getElementById('back').textContent = T('← 뒤로', '← Back');
   const me = current(), chip = document.getElementById('me');
   chip.href = me ? '#profile/edit' : '#profile';
-  chip.innerHTML = me ? `${face(me.face, level(me.id))}<span>${esc(me.nick || T('나', 'Me'))} · ${T(me.age + '살', 'age ' + me.age)}<small>Lv.${level(me.id)}</small></span>` : `<span>${T('프로필 만들기', 'Make profile')}</span>`;
+  chip.innerHTML = me ? `${face(me.face, level(me.id))}<span>${nation(me)}${esc(me.nick || T('나', 'Me'))} · ${T(me.age + '살', 'age ' + me.age)}<small>Lv.${level(me.id)}</small></span>` : `<span>${T('프로필 만들기', 'Make profile')}</span>`;
 }
 
 // 도장: 아이마다 따로 모읍니다. 같은 것은 한 번만 받습니다.
@@ -120,6 +121,17 @@ function missionBox() {
 }
 
 // 키즈 프로필: 이 기기에만 저장합니다. 접속 기록에는 캐릭터와 나이만 보냅니다.
+// 나라 국기. 이 기기에만 저장하고 서버로 보내지 않습니다.
+const star = (cx, cy, r, turn = 0) => `<path d="M${Array.from({ length: 10 }, (_, i) => { const a = (i * 36 - 90 + turn) * Math.PI / 180, d = i % 2 ? r * 0.4 : r; return `${(cx + d * Math.cos(a)).toFixed(1)} ${(cy + d * Math.sin(a)).toFixed(1)}`; }).join('L')}Z" fill="#ffde00"/>`;
+const flag = body => `<svg class="nation" viewBox="0 0 36 24" aria-hidden="true">${body}</svg>`;
+const NATIONS = {
+  kr: ['한국', 'Korea', ARV.FLAG.ko.replace('class="flag"', 'class="nation"')],
+  us: ['미국', 'USA', flag(`<rect width="36" height="24" fill="#fff"/>${[0, 2, 4, 6, 8, 10, 12].map(i => `<rect y="${i * 24 / 13}" width="36" height="${24 / 13}" fill="#b22234"/>`).join('')}<rect width="16" height="${24 * 7 / 13}" fill="#3c3b6e"/>${Array.from({ length: 20 }, (_, i) => `<circle cx="${2 + (i % 5) * 3}" cy="${2 + Math.floor(i / 5) * 3}" r=".7" fill="#fff"/>`).join('')}`)],
+  ca: ['캐나다', 'Canada', flag('<rect width="36" height="24" fill="#fff"/><path d="M0 0h9v24H0zM27 0h9v24h-9z" fill="#d80621"/><path d="M18 4l1.6 3 1.7-.9-.8 4.3 2.1-2 .5 1.3 2.3-.5-.9 2.7 1 .8-3.7 3 .5 1.4-3.9-.6.1 3.5h-1l.1-3.5-3.9.6.5-1.4-3.7-3 1-.8-.9-2.7 2.3.5.5-1.3 2.1 2-.8-4.3 1.7.9z" fill="#d80621"/>')],
+  cn: ['중국', 'China', flag(`<rect width="36" height="24" fill="#de2910"/>${star(6, 6, 3.6)}${star(12, 2.4, 1.2, 20)}${star(14.4, 4.8, 1.2, 40)}${star(14.4, 8.4, 1.2)}${star(12, 10.8, 1.2, 20)}`)],
+  jp: ['일본', 'Japan', flag('<rect width="36" height="24" fill="#fff"/><circle cx="18" cy="12" r="7.2" fill="#bc002d"/>')]
+};
+const nation = p => NATIONS[p?.country] ? `<span class="nat" role="img" aria-label="${T(NATIONS[p.country][0], NATIONS[p.country][1])}">${NATIONS[p.country][2]}</span>` : '';
 const profiles = () => store.get('profiles', []);
 const current = () => profiles().find(p => p.id === store.get('cur', '')) || null;
 const enter = p => { store.set('cur', p.id); ARV.log({ kind: 'kid', face: p.face, age: p.age }, 'kid-' + p.id); };
@@ -127,7 +139,7 @@ const enter = p => { store.set('cur', p.id); ARV.log({ kind: 'kid', face: p.face
 function profile(arg) {
   const list = profiles(), editing = arg === 'edit' ? current() : null, adding = arg === 'new' || !list.length;
   if (!adding && !editing) {
-    app.innerHTML = `<h1>${T('누가 놀러 왔어요?', 'Who is playing?')}</h1><div class="people">${list.map(p => `<div class="card"><button data-in="${p.id}">${face(p.face, level(p.id))}<b>${esc(p.nick || T('친구', 'Friend'))}</b>${T(p.age + '살', 'Age ' + p.age)}</button><button class="del" data-del="${p.id}">${T('지우기', 'Delete')}</button></div>`).join('')}</div>
+    app.innerHTML = `<h1>${T('누가 놀러 왔어요?', 'Who is playing?')}</h1><div class="people">${list.map(p => `<div class="card"><button data-in="${p.id}">${face(p.face, level(p.id))}<b>${nation(p)} ${esc(p.nick || T('친구', 'Friend'))}</b>${T(p.age + '살', 'Age ' + p.age)}</button><button class="del" data-del="${p.id}">${T('지우기', 'Delete')}</button></div>`).join('')}</div>
       ${list.length < 4 ? `<div class="row" style="justify-content:center"><a href="#profile/new"><button class="on" tabindex="-1">＋ ${T('새 친구', 'New friend')}</button></a></div>` : ''}`;
     app.querySelector('.people').onclick = e => {
       const b = e.target.closest('button');
@@ -137,9 +149,11 @@ function profile(arg) {
     };
     return;
   }
-  let picked = editing ? editing.face : null, age = editing ? editing.age : 6;
+  let picked = editing ? editing.face : null, age = editing ? editing.age : 6, country = editing?.country || '';
   app.innerHTML = `<h1>${editing ? T('내 프로필 고치기', 'Edit my profile') : T('안녕! 내 캐릭터를 골라요', 'Hi! Pick your character')}</h1>
     <div class="pick">${ARV.KIDS.map((k, i) => `<button data-face="${i}" aria-pressed="${i === picked}" aria-label="${T(k[0], k[1])}">${ARV.kidFace(i)}<small>${T(k[0], k[1])}</small></button>`).join('')}</div>
+    <h2>${T('어느 나라 친구예요? (안 골라도 돼요)', 'Where are you from? (optional)')}</h2>
+    <div class="nations" role="group" aria-label="${T('나라', 'Country')}">${Object.entries(NATIONS).map(([k, v]) => `<button type="button" data-nation="${k}" aria-pressed="${k === country}">${v[2]}<small>${T(v[0], v[1])}</small></button>`).join('')}</div>
     <h2>${T('몇 살이에요?', 'How old are you?')}</h2>
     <div class="age"><button id="up" aria-label="${T('나이 올리기', 'Older')}">▲</button><output id="age" aria-live="polite"></output><button id="down" aria-label="${T('나이 내리기', 'Younger')}">▼</button></div>
     <h2>${T('별명 (이 기기에만 저장)', 'Nickname (stays on this device)')}</h2><input id="nick" maxlength="8" autocomplete="off" value="${esc(editing?.nick || '')}">
@@ -156,17 +170,23 @@ function profile(arg) {
     app.querySelectorAll('.pick button').forEach(x => x.setAttribute('aria-pressed', x === b));
     $('ok').disabled = false;
   };
+  app.querySelector('.nations').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    country = b.dataset.nation === country ? '' : b.dataset.nation;
+    app.querySelectorAll('.nations button').forEach(x => x.setAttribute('aria-pressed', x.dataset.nation === country));
+  };
   $('up').onclick = () => { age = Math.min(10, age + 1); show(); };
   $('down').onclick = () => { age = Math.max(1, age - 1); show(); };
   $('ok').onclick = () => {
     const nick = $('nick').value.trim();
     if (editing) {
       // 도장과 레벨은 프로필 번호에 붙어 있어 그대로 남습니다.
-      store.set('profiles', profiles().map(p => p.id === editing.id ? { ...p, face: picked, age, nick } : p));
+      store.set('profiles', profiles().map(p => p.id === editing.id ? { ...p, face: picked, age, nick, country } : p));
       location.hash = '#home';
       return;
     }
-    const p = { id: Date.now().toString(36), face: picked, age, nick };
+    const p = { id: Date.now().toString(36), face: picked, age, nick, country };
     store.set('profiles', [...profiles(), p]);
     enter(p);
     if (!current()) store.set('profiles', []);

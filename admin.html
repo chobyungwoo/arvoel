@@ -13,10 +13,34 @@ button{background:#1b2a55;color:#fff;border:0;font-weight:700;cursor:pointer}
 li{list-style:none;background:#fff;border-radius:12px;padding:14px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
 label{display:block;margin-top:12px}.check input{width:auto;margin:0 6px 0 0}.bar{display:flex;align-items:center;gap:8px;font-size:13px}.bar i{display:block;height:12px;background:#ffb300;border-radius:6px}
 li button{background:#b8252d;width:auto;padding:6px 14px;font-size:14px}
-ul{padding:0}[hidden]{display:none}
+ul{padding:0}[hidden]{display:none!important}
 select{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid #cfd5e3;margin-top:10px}
 #news li button{margin-top:8px}#news li [data-edit],#news li [data-pick]{background:#1b2a55}#news li [data-off]{background:#6b7392}
-.two{display:grid;gap:12px}@media (min-width:900px){main{max-width:1100px}.two{grid-template-columns:1fr 1fr}}
+.two{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+main{max-width:1440px}#login,.fold{max-width:720px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tools button,.find button{width:auto;margin-top:8px;padding:10px 14px;font-size:14px}
+button.grey{background:#6b7392}button.red{background:#b8252d}
+.hint{font-size:13px;color:#4a5370;margin:8px 0}
+.work{display:grid;gap:16px;margin-top:12px;align-items:start}.pane{min-width:0}
+#nList{margin:0}#nList li{display:flex;gap:8px;align-items:flex-start;padding:10px;white-space:normal;border:2px solid transparent}#nList li.on{border-color:#1b2a55}
+#nList input{width:22px;height:22px;margin:4px 0 0;flex:none}
+#nList .item{flex:1;background:none;color:inherit;text-align:left;padding:0;margin:0;font-size:14px;font-weight:400;min-width:0}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tags em{font-style:normal;font-size:11px;background:#edf0f6;border-radius:6px;padding:1px 6px}.tags .live{background:#d8f3dc}.tags .warn{background:#ffe9a8}.tags .none{color:#8a4b00}
+#nView,#nEditor{background:#fff;border-radius:16px;padding:14px;min-width:0;overflow-wrap:anywhere;scroll-margin-top:8px}#nView h3{margin:0}#nView header p{margin:4px 0}.meta{font-size:13px;color:#4a5370}
+.alerts{background:#fff4d6;border-radius:12px;padding:12px;margin-top:12px;font-size:14px}.alerts p{margin:4px 0}.alerts.ok{background:#e5f6e8}
+#nView ol{padding-left:20px;margin:4px 0}#nView ol li{list-style:decimal;background:none;padding:2px 0;margin:0}mark{background:#d8f3dc}.orig{white-space:pre-wrap}
+.insta{border-top:1px solid #e3e7ef;margin-top:12px}.insta img{display:block;max-width:min(320px,100%);border-radius:12px;border:1px solid #cfd5e3;margin-top:8px}.insta select{width:auto;margin-top:8px}.insta a.dl{display:inline-block;margin-top:8px;font-weight:700}
+.photo{border-top:1px solid #e3e7ef;margin-top:12px}.photo figure{margin:0}.photo figure img{max-width:100%;max-height:320px;border-radius:12px;display:block}figcaption{font-size:12px;color:#4a5370}
+.find{display:flex;gap:8px}.find input{flex:1;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.grid>div{border:1px solid #cfd5e3;border-radius:12px;padding:8px}.grid img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px}.grid small{display:block;font-size:12px}.grid p{margin:4px 0;font-size:12px}.grid button{margin-top:4px;padding:8px;font-size:13px}.warnline{color:#8a4b00}
+.easy h4{margin-bottom:4px;background:#edf0f6;border-radius:8px;padding:4px 8px}
+.actions{position:sticky;bottom:0;z-index:5;background:#fff;border:2px solid #1b2a55;border-radius:16px 16px 0 0;padding:8px 12px;margin-top:12px;max-height:60vh;overflow:auto}
+.actions .check{margin:0;font-size:13px}.actions details{background:none;padding:4px 0;margin:4px 0 0;font-size:14px}.actions input[type=datetime-local],.actions input[type=number]{padding:8px;margin-top:4px}.when{font-size:13px}
+#newsMsg,.msg{margin:6px 0 0;font-weight:700;color:#8a1c22;font-size:14px}#newsMsg:empty,.msg:empty{display:none}
+.fold{margin-top:14px;padding:4px 14px 14px;background:#e2e7f2}.fold>summary{padding:10px 0;font-size:16px}
+@media (max-width:899px){#nSelected{width:100%;font-size:13px}.actions .tools button{margin-top:4px}}
+@media (min-width:900px){.work{grid-template-columns:320px minmax(0,1fr)}.work>aside{position:sticky;top:8px;max-height:calc(100vh - 220px);overflow:auto}
+.two{grid-template-columns:1fr 1fr}#batchBar{display:grid;grid-template-columns:1fr auto auto;gap:4px 16px;align-items:center}#batchBar .tools button{margin:0}#batchBar details{margin:0}#batchBar details[open]{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:end}#editBar .when input{width:auto;margin-left:8px}}
 #nWarn{background:#fff4d6;border-radius:12px;padding:12px;margin-top:12px}
 #nFrame{display:block;width:390px;max-width:100%;height:700px;border:8px solid #141c33;border-radius:32px;margin:10px auto;background:#fff}
 details{background:#fff;border-radius:12px;padding:10px;margin-top:10px}summary{font-weight:700;cursor:pointer}
@@ -26,9 +50,10 @@ details{background:#fff;border-radius:12px;padding:10px;margin-top:10px}summary{
   <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" required>
   <button>로그인</button>
 </form>
+<p id="status" class="msg" role="status"></p>
 <section id="panel" hidden>
   <div id="news"></div>
-  <h2>공지</h2>
+  <details class="fold"><summary>공지 게시</summary>
   <form id="write">
     <textarea id="text" rows="5" maxlength="500" placeholder="공지 내용 (500자 이내)" required></textarea>
     <textarea id="textEn" rows="3" maxlength="500" placeholder="영어 공지 (선택, 입력하면 /en/ 에도 표시)"></textarea>
@@ -40,6 +65,7 @@ details{background:#fff;border-radius:12px;padding:10px;margin-top:10px}summary{
     </div>
     <button>공지 게시</button>
   </form>
+  <p id="noticeMsg" class="msg" role="status"></p>
   <h2>게시 중인 공지</h2>
   <ul id="posts"></ul>
   <section id="results" hidden>
@@ -48,16 +74,19 @@ details{background:#fff;border-radius:12px;padding:10px;margin-top:10px}summary{
     <button type="button" id="csv">CSV 내려받기</button>
     <ul id="answers"></ul>
   </section>
-  <h2>접속 기록 (최근 30일)</h2>
+  </details>
+  <details class="fold"><summary>기록 불러오기 (최근 30일 접속)</summary>
   <button type="button" id="loadLogs">기록 불러오기</button>
+  <p id="logMsg" class="msg" role="status"></p>
   <input id="find" type="search" placeholder="별명, 국가, 구분 검색">
   <p id="total"></p>
   <div class="scroll"><table><thead><tr><th>시각</th><th>캐릭터</th><th>별명</th><th>구분</th><th>나이</th><th>국가</th><th></th></tr></thead><tbody id="logs"></tbody></table></div>
+  </details>
 </section>
-<p id="status" role="status"></p>
 </main>
 <script src="/common/common.js"></script>
 <script src="/admin-news.js"></script>
+<script src="/admin-insta.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 let password = '';
@@ -67,16 +96,18 @@ window.adminCall = async body => {
     return { ok: r.ok, data: await r.json() };
   } catch { return { ok: false, data: { error: '연결에 실패했습니다.' } }; }
 };
+// 결과 메시지는 누른 버튼 바로 아래에 보여줍니다.
 async function call(body) {
-  $('status').textContent = '처리 중…';
+  const box = $(!body.action ? 'status' : /^log/.test(body.action) ? 'logMsg' : 'noticeMsg');
+  box.textContent = '처리 중…';
   try {
     const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password, ...body }) });
     const data = await r.json();
-    $('status').textContent = r.ok ? '' : data.error;
+    box.textContent = r.ok ? '' : data.error;
     if (r.ok) data.logs ? (logs = data.logs, showLogs()) : data.results ? showResults(data) : show(data.posts);
     return r.ok;
   } catch {
-    $('status').textContent = '연결에 실패했습니다.';
+    box.textContent = '연결에 실패했습니다.';
     return false;
   }
 }
@@ -173,7 +204,7 @@ $('write').onsubmit = async e => {
   if (!await call({ action: 'add', text: $('text').value, textEn: $('textEn').value, survey: $('hasSurvey').checked ? { q: $('q').value, qEn: $('qEn').value, start: $('start').value, end: $('end').value } : null })) return;
   $('write').reset();
   $('hasSurvey').onchange();
-  $('status').textContent = '게시했습니다. 사이트에는 1분 안에 반영됩니다.';
+  $('noticeMsg').textContent = '게시했습니다. 사이트에는 1분 안에 반영됩니다.';
 };
 </script>
 </body></html>

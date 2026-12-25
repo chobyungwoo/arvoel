@@ -2,7 +2,7 @@
 (() => {
 const FLAG = {
   ko: `<svg class="flag" viewBox="0 0 36 24" aria-hidden="true"><rect width="36" height="24" fill="#fff"/><g transform="rotate(33.7 18 12)"><path d="M12 12a6 6 0 0 1 12 0z" fill="#cd2e3a"/><path d="M12 12a6 6 0 0 0 12 0z" fill="#0047a0"/><circle cx="15" cy="12" r="3" fill="#cd2e3a"/><circle cx="21" cy="12" r="3" fill="#0047a0"/></g>${[[7,6.5,-56],[29,6.5,56],[7,17.5,56],[29,17.5,-56]].map(([x,y,r], i) => `<g transform="translate(${x} ${y}) rotate(${r})" stroke="#111" stroke-width="1.1">${[-1.8,0,1.8].map((d, j) => ((i === 1 && j !== 1) || (i === 2 && j === 1) || i === 3) ? `<path d="M-3 ${d}h2.6M.4 ${d}h2.6"/>` : `<path d="M-3 ${d}h6"/>`).join('')}</g>`).join('')}</svg>`,
-  en: `<svg class="flag" viewBox="0 0 36 24" aria-hidden="true"><rect width="36" height="24" fill="#fff"/>${[0,2,4,6,8,10,12].map(i => `<rect y="${i * 24 / 13}" width="36" height="${24 / 13}" fill="#b22234"/>`).join('')}<rect width="16" height="${24 * 7 / 13}" fill="#3c3b6e"/>${Array.from({ length: 20 }, (_, i) => `<circle cx="${2 + (i % 5) * 3}" cy="${2 + Math.floor(i / 5) * 3}" r=".7" fill="#fff"/>`).join('')}</svg>`
+  en: `<svg class="flag" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="8"/></svg>`
 };
 
 // 얼굴은 모두 직접 그린 도형입니다. [국가, 한글 설명, 영어 설명, 피부, 머리색, 머리모양, 옷, 소품]
@@ -67,7 +67,8 @@ function log(data, key) {
   fetch('/api/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), keepalive: true }).catch(() => {});
 }
 
-const toggle = lang => `<div class="langs" role="group" aria-label="언어 Language">${[['ko', '한글'], ['en', 'English']].map(([v, t]) => `<button type="button" data-lang="${v}" lang="${v}" aria-pressed="${v === lang}">${FLAG[v]}<span>${t}</span></button>`).join('')}</div>`;
+// 버튼 전체가 하나의 스위치입니다. 어디를 눌러도 다른 언어로 바뀝니다.
+const toggle = lang => `<button type="button" class="langs" data-lang="${lang === 'en' ? 'ko' : 'en'}" aria-label="${lang === 'en' ? '한국어로 바꾸기' : 'Switch to English'}">${[['ko', '한글'], ['en', 'Eng.']].map(([v, t]) => `<span class="${v === lang ? 'on' : ''}" lang="${v}">${FLAG[v]}<span>${t}</span></span>`).join('')}</button>`;
 
 // 뉴스홈 상단 줄(프로필 + 언어)과 첫 접속 프로필 선택 창
 function news(lang, { ask = true } = {}) {

@@ -1,6 +1,7 @@
 // 키즈 뉴스 저장과 검사. 게시(approve)하기 전에는 아이 화면에 나가지 않습니다.
 import { redis } from './stats.js';
 import { BLOCK } from './_sources.js';
+import { cleanPhoto, okPhotoUrl } from './_photos.js';
 
 export const NEWS_KEY = 'arvoel:kidnews';
 export const TOPIC_LIST = ['우주', '과학', '동물·자연', '발명', '문화', '스포츠'];
@@ -18,10 +19,19 @@ const level = l => ({
 // 들어온 값에서 필요한 것만 골라 길이를 제한합니다.
 export const clean = d => ({
   topic: text(d?.topic, 10), source: text(d?.source, 60), license: text(d?.license, 80), url: text(d?.url, 500),
+  date: /^\d{4}-\d\d-\d\d$/.test(d?.date) ? d.date : '', photo: cleanPhoto(d?.photo),
   original: { title: text(d?.original?.title, 300), body: String(d?.original?.body ?? '').slice(0, 4000) },
   ko: { title: text(d?.ko?.title, 60), B: level(d?.ko?.B), C: level(d?.ko?.C) },
   en: { title: text(d?.en?.title, 90), B: level(d?.en?.B), C: level(d?.en?.C) }
 });
+
+export function photoProblems(p) {
+  const out = [];
+  if (!okPhotoUrl(p.url)) out.push('사진은 NASA 또는 korea.kr 주소만 됩니다.');
+  if (!p.credit) out.push('사진의 저작자 표시를 적어 주세요.');
+  if (!p.altKo || !p.altEn) out.push('사진 설명(한글·English)을 적어 주세요.');
+  return out;
+}
 
 // 게시할 수 없는 이유를 돌려줍니다. 빈 배열이면 게시할 수 있습니다.
 export function problems(n) {
@@ -31,6 +41,8 @@ export function problems(n) {
   try { const u = new URL(n.url); if (u.protocol === 'https:' || u.protocol === 'http:') host = u.hostname; } catch {}
   if (!/(^|\.)(korea\.kr|nasa\.gov)$/.test(host)) out.push('원문 주소는 korea.kr 또는 nasa.gov 만 됩니다.');
   if (!n.source || !n.license) out.push('출처와 이용 조건을 적어 주세요.');
+  if (!n.date) out.push('원문 기사 날짜를 적어 주세요.');
+  if (n.photo) out.push(...photoProblems(n.photo));
   for (const lang of ['ko', 'en']) {
     const name = lang === 'ko' ? '한글' : 'English';
     if (!n[lang].title) out.push(`${name} 제목이 없습니다.`);

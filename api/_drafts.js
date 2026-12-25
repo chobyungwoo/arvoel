@@ -6,6 +6,7 @@ export const DRAFTS = [
   "source": "NASA (nasa.gov)",
   "license": "NASA 이용 지침 (로고·후원 표시 금지)",
   "url": "https://www.nasa.gov/news-release/nasa-releases-first-images-from-nancy-grace-roman-space-telescope/",
+  "date": "2026-12-07",
   "original": {
    "title": "NASA Releases First Images From Nancy Grace Roman Space Telescope",
    "body": "[확인용 사실 메모입니다. 원문 전체가 아니니 원문 페이지를 열어 대조하세요.]\nDec. 7, 2026 (12월 7일). Seven first images (7장). Roman launched Aug. 30 (8월 30일). Largest image has more than 10 billion pixels (100억). Milky Way core mosaic combines 28 views and about 300 million stars (3억). Orion Nebula is about 1,500 light-years away. Full science operations expected by Jan. 1, 2027 (2027년 1월)."
@@ -194,6 +195,7 @@ export const DRAFTS = [
   "source": "NASA (nasa.gov)",
   "license": "NASA 이용 지침 (로고·후원 표시 금지)",
   "url": "https://www.nasa.gov/missions/mars-science-laboratory/curiosity-rover/nasas-curiosity-mars-rover-becomes-longest-operating-surface-mission/",
+  "date": "2026-12-23",
   "original": {
    "title": "NASA's Curiosity Mars Rover Becomes Longest-Operating Surface Mission",
    "body": "[확인용 사실 메모입니다. 원문 전체가 아니니 원문 페이지를 열어 대조하세요.]\nDec. 23, 2026 (12월 23일). Curiosity became the longest-operating mission on the Martian surface: 5,112th sol (화성의 하루 5112번째). Landed in Gale Crater in 2012. One sol longer than Opportunity. Began climbing Mount Sharp two years after landing; the mountain rises 3 miles (5 km)."
@@ -380,6 +382,7 @@ export const DRAFTS = [
   "source": "NASA (nasa.gov)",
   "license": "NASA 이용 지침 (로고·후원 표시 금지)",
   "url": "https://www.jpl.nasa.gov/news/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/",
+  "date": "2026-11-19",
   "original": {
    "title": "NASA's Voyager 1 Makes History Reaching One Light-Day from Earth",
    "body": "[확인용 사실 메모입니다. 원문 전체가 아니니 원문 페이지를 열어 대조하세요.]\nVoyager 1 reached one light-day from Earth on Nov. 18, 2026 (11월 18일). Launched in 1977, traveled more than 49 years (49년). Travels about 38,000 mph (61,155 kph; 시속 약 6만 1천 km). A light-day is about 25.9 billion km (259억 km). Sunlight takes about 1.3 seconds to reach the Moon."
@@ -566,6 +569,7 @@ export const DRAFTS = [
   "source": "NASA (nasa.gov)",
   "license": "NASA 이용 지침 (로고·후원 표시 금지)",
   "url": "https://www.jpl.nasa.gov/news/nasas-europa-clipper-snaps-earth-images-on-way-to-jupiters-icy-moon/",
+  "date": "2026-12-09",
   "original": {
    "title": "NASA's Europa Clipper Snaps Earth Images on Way to Jupiter's Icy Moon",
    "body": "[확인용 사실 메모입니다. 원문 전체가 아니니 원문 페이지를 열어 대조하세요.]\nFlyby of Earth Dec. 3, 2026 (12월 3일); article Dec. 9. Europa Clipper took images of Earth. Heading to Jupiter; scheduled to enter orbit in April 2030 (2030년 4월). Carries nine science instruments (9개). Europa is an icy moon of Jupiter. The mission will make dozens of flybys of Europa."
@@ -752,6 +756,7 @@ export const DRAFTS = [
   "source": "NASA (nasa.gov)",
   "license": "NASA 이용 지침 (로고·후원 표시 금지)",
   "url": "https://science.nasa.gov/earth/nasa-is-helping-bring-giant-tortoises-back-to-the-galapagos/",
+  "date": "2026-02-20",
   "original": {
    "title": "NASA Is Helping Bring Giant Tortoises Back to the Galápagos",
    "body": "[확인용 사실 메모입니다. 원문 전체가 아니니 원문 페이지를 열어 대조하세요.]\nPublished Feb. 20, 2026 (2월 20일). 158 giant tortoises released on Floreana Island (158마리). Tortoises had disappeared from Floreana in the mid-1800s; first time in more than 150 years (150년). NASA satellite data helps find food, water and nesting places. Tortoises can live more than a century (100년)."
@@ -938,6 +943,7 @@ export const DRAFTS = [
   "source": "NASA (nasa.gov)",
   "license": "NASA 이용 지침 (로고·후원 표시 금지)",
   "url": "https://www.jpl.nasa.gov/news/nasas-skyfall-mission-completes-initial-wind-tunnel-rotor-testing/",
+  "date": "2026-12-16",
   "original": {
    "title": "NASA's SkyFall Mission Completes Initial Wind Tunnel Rotor Testing",
    "body": "[확인용 사실 메모입니다. 원문 전체가 아니니 원문 페이지를 열어 대조하세요.]\nDec. 16, 2026. Wind tunnel rotor tests over several weeks in October and November 2026 (10월, 11월) at Langley Research Center in Virginia. SkyFall is a Mars mission: three helicopters (3대) are released as the spacecraft enters the atmosphere and fly by themselves to the surface. Follows Ingenuity."
@@ -1124,6 +1130,7 @@ export const DRAFTS = [
   "source": "NASA (nasa.gov)",
   "license": "NASA 이용 지침 (로고·후원 표시 금지)",
   "url": "https://www.nasa.gov/missions/moonfall/nasas-moonfall-lunar-drones-taking-shape-at-jpl/",
+  "date": "2026-12-23",
   "original": {
    "title": "NASA's MoonFall Lunar Drones Taking Shape at JPL",
    "body": "[확인용 사실 메모입니다. 원문 전체가 아니니 원문 페이지를 열어 대조하세요.]\nDec. 23, 2026. Three flying drones plus one spare (3대). Each about 2 m across, 250 kg fueled, six small rocket engines (6개). To scout the lunar surface in 2028 (2028년). Deployed about 35 km above the surface; hops; each drone covers about 5 km. 10 cameras, 24 megapixels each."
@@ -1310,6 +1317,7 @@ export const DRAFTS = [
   "source": "NASA (nasa.gov)",
   "license": "NASA 이용 지침 (로고·후원 표시 금지)",
   "url": "https://nasa.gov/blogs/smallsatellites/2026/12/23/loxsat-launch",
+  "date": "2026-12-23",
   "original": {
    "title": "LOXSAT Launches to Advance Cryogenic Technologies in Space",
    "body": "[확인용 사실 메모입니다. 원문 전체가 아니니 원문 페이지를 열어 대조하세요.]\nLaunched Dec. 23 (12월 23일) on a Rocket Lab Electron rocket from New Zealand (뉴질랜드). Payload developed by Eta Space under a NASA contract. Tests storing very cold liquid oxygen with little loss, moving it between tanks, and controlling tank pressure in microgravity. Planned nine-month mission (9개월) in low Earth orbit."
@@ -1498,6 +1506,7 @@ export const DRAFTS = [
   "source": "NASA (nasa.gov)",
   "license": "NASA 이용 지침 (로고·후원 표시 금지)",
   "url": "https://science.nasa.gov/missions/hubble/nasas-hubble-telescope-spots-host-star-stripping-planets-atmosphere/",
+  "date": "2026-12-24",
   "original": {
    "title": "NASA's Hubble Telescope Spots Host Star Stripping Planet's Atmosphere",
    "body": "[확인용 사실 메모입니다. 원문 전체가 아니니 원문 페이지를 열어 대조하세요.]\nDec. 24, 2026. Planet DS Tucanae A b, Neptune-sized, orbits its young Sun-like star every eight days (8일). Star about 140 light-years from Earth (140광년). The star's pull and magnetic field draw gas away from the planet; gas moves toward the star. Planet found by NASA's TESS in 2019; observed with Hubble from 2020."
@@ -1684,6 +1693,7 @@ export const DRAFTS = [
   "source": "NASA (nasa.gov)",
   "license": "NASA 이용 지침 (로고·후원 표시 금지)",
   "url": "https://www.nasa.gov/news-release/nasas-golden-age-historic-2026-from-moon-to-mars/",
+  "date": "2026-12-22",
   "original": {
    "title": "NASA's Golden Age: Historic 2026, From Moon to Mars",
    "body": "[확인용 사실 메모입니다. 원문 전체가 아니니 원문 페이지를 열어 대조하세요.]\nDec. 22, 2026. Artemis II in April 2026 (4월): first crewed flight around the Moon in more than 50 years (50년). Four astronauts (4명). Nearly 10 days (10일), ended with splashdown in the sea. Farthest point 252,756 miles from Earth (약 40만 km). NASA announced plans for a Moon Base."

@@ -82,7 +82,8 @@ async function certificate(lv) {
   line(T(`레벨 ${lv}에 올랐어요!`, `reached Level ${lv}!`), 740, 56);
   line(T('꾸준히 읽고 배운 것을 칭찬합니다.', 'For reading and learning every step.'), 840, 40);
   line(sticker(lv), 1070, 180);
-  line(today(), 1210, 36, '#5b6180');
+  line(today(), 1180, 36, '#5b6180');
+  line('arvoel.com · @arvoel.news', 1240, 30, '#5b6180');
   const blob = await new Promise(done => c.toBlob(done, 'image/png'));
   const file = new File([blob], 'arvoel-certificate.png', { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }

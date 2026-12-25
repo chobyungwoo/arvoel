@@ -21,7 +21,43 @@ async function fetchNews() {
 const kst = t => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
 const newsBand = () => (current()?.age ?? 6) <= 7 ? 'B' : 'C';
 const newsDone = id => myStamps().some(x => x.id === 'news-' + id);
-const newsCard = n => `<a class="news-card" href="#today/${esc(n.id)}">${topicArt(n.topic)}<span><span class="badge">${T(n.topic, TOPIC_EN[n.topic] || n.topic)}</span><b>${esc(n[who].title)}</b><small>${newsDone(n.id) ? T('★ 도장 받음', '★ Stamp earned') : T('듣고 도장 받기', 'Listen and win a stamp')}</small></span></a>`;
+// 사진이 없거나 열리지 않으면 직접 만든 주제 그림을 보여줍니다.
+const photoAlt = (n, lang) => (lang === 'en' ? n.photo.altEn : n.photo.altKo) || n[lang].title;
+const newsPic = (n, lang) => n.photo?.url ? `<img class="news-photo" src="${esc(n.photo.url)}" alt="${esc(photoAlt(n, lang))}" data-topic="${esc(n.topic)}" referrerpolicy="no-referrer" decoding="async">` : topicArt(n.topic);
+document.addEventListener('error', e => {
+  const img = e.target;
+  if (!img.matches?.('img.news-photo')) return;
+  img.closest('figure, a, span')?.querySelector('.credit')?.remove();
+  img.outerHTML = topicArt(img.dataset.topic);
+}, true);
+const newsDate = (d, lang) => d ? new Date(d + 'T00:00:00Z').toLocaleDateString(lang === 'en' ? 'en-US' : 'ko-KR', { year: 'numeric', month: lang === 'en' ? 'short' : 'long', day: 'numeric', timeZone: 'UTC' }) : '';
+const credit = n => n.photo?.url ? `<span class="credit">${T('사진', 'Photo')}: ${esc(n.photo.credit)}</span>` : '';
+
+// 원문 링크는 보호자가 곱셈 문제를 풀어야 열립니다. 누를 때마다 새로 묻습니다.
+function askParent(url) {
+  if (!/^https?:\/\//.test(url)) return;
+  let a, b;
+  const d = popup(`<h1>${T('보호자 확인', 'Grown-ups only')}</h1><p>${T('원문은 어른과 함께 봐요. 답을 입력해 주세요.', 'Ask a grown-up. Type the answer.')}</p>
+    <form><output class="ask"></output><input inputmode="numeric" autocomplete="off" aria-label="${T('답', 'Answer')}" required><button class="on">${T('확인', 'Check')}</button></form>
+    <p role="status"></p><button type="button" class="shut">${T('닫기', 'Close')}</button>`, T('보호자 확인', 'Grown-ups only'));
+  const q = s => d.querySelector(s);
+  const ask = () => { a = 12 + Math.floor(Math.random() * 8); b = 6 + Math.floor(Math.random() * 4); q('output').textContent = `${a} × ${b} = ?`; q('input').value = ''; };
+  const shut = () => { removeEventListener('hashchange', shut); d.close(); };
+  ask();
+  q('input').focus();
+  q('.shut').onclick = shut;
+  d.onkeydown = e => { if (e.key === 'Escape') shut(); };
+  addEventListener('hashchange', shut);
+  q('form').onsubmit = e => {
+    e.preventDefault();
+    if (Number(q('input').value) !== a * b) { q('[role=status]').textContent = T('답이 달라요. 새 문제를 풀어 주세요.', 'Not quite. Try this one.'); ask(); return; }
+    q('form').outerHTML = `<a class="btn on go" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${T('원문 열기', 'Open the article')} ↗</a>`;
+    q('[role=status]').textContent = T('새 창에서 열려요.', 'It opens in a new window.');
+    q('.go').focus();
+  };
+}
+
+const newsCard = n => `<a class="news-card" href="#today/${esc(n.id)}">${newsPic(n, who)}<span><span class="badge">${T(n.topic, TOPIC_EN[n.topic] || n.topic)}</span><b>${esc(n[who].title)}</b><small>${newsDone(n.id) ? T('★ 도장 받음', '★ Stamp earned') : T('듣고 도장 받기', 'Listen and win a stamp')}</small>${credit(n)}</span></a>`;
 
 // 새 글이 없으면 지난 뉴스, 그것도 없으면 동화를 보여줍니다.
 function tale() {
@@ -86,10 +122,10 @@ function newsReader(n, lang, band, preview) {
   const nav = (next, label) => `<div class="row split">${step ? `<button type="button" id="prev">← ${T('이전', 'Previous')}</button>` : '<span></span>'}${next === null ? '' : `<button type="button" class="on" id="nextStep">${label} →</button>`}</div>`;
   const draw = () => {
     let body = '';
-    if (step === 0) body = `${topicArt(n.topic)}<h1 tabindex="-1">${esc(n[lang].title)}</h1>
+    if (step === 0) body = `<figure class="hero">${newsPic(n, lang)}${credit(n)}</figure><h1 tabindex="-1">${esc(n[lang].title)}</h1>
       <div class="row"><button type="button" id="play" class="on">${T('▶ 듣기', '▶ Listen')}</button><button type="button" id="slow" aria-pressed="${rate < 0.9}" class="${rate < 0.9 ? 'on' : ''}">${T('🐢 천천히', '🐢 Slow')}</button></div>
       <div class="card">${l.s.map(s => `<span class="sentence">${esc(s)}</span> `).join('')}</div>
-      <p class="fine">${T('출처', 'Source')}: ${esc(n.source)}<br>${T('원문을 바탕으로 아르볼이 쉽게 다시 썼어요.', 'Rewritten in easy words by Arvoel.')}</p>${nav(1, T('낱말 보기', 'Words'))}`;
+      <p class="fine">${T('출처', 'Source')}: ${esc(n.source)}${n.date ? ` · ${newsDate(n.date, lang)}` : ''}<br>${T('원문을 바탕으로 아르볼이 쉽게 다시 썼어요.', 'Rewritten in easy words by Arvoel.')}</p>${n.url ? `<div class="row" style="justify-content:center"><button type="button" id="origin">🔒 ${T('원문 보기', 'Original article')}</button></div>` : ''}${nav(1, T('낱말 보기', 'Words'))}`;
     else if (step === 1) body = `<h1 tabindex="-1">${T('오늘의 낱말 3개', 'Three new words')}</h1>${l.w.map(([w, m], i) => `<div class="card word-card"><b>${esc(w)}</b><span>${esc(m)}</span><div class="row"><button type="button" data-say="${i}">🔊 ${T('듣기', 'Listen')}</button><button type="button" data-keep="${i}">＋ ${T('담기', 'Save')}</button></div></div>`).join('')}${nav(2, T('퀴즈 풀기', 'Quiz'))}`;
     else if (step === 2) {
       const q = l.q[quiz];
@@ -104,6 +140,7 @@ function newsReader(n, lang, band, preview) {
         if (!window.speechSynthesis) return;
         playing = true; $('play').textContent = T('■ 멈춤', '■ Stop'); speak(0);
       };
+      if ($('origin')) $('origin').onclick = () => { stop(); askParent(n.url); };
       $('slow').onclick = () => { rate = rate === 0.92 ? 0.65 : 0.92; $('slow').classList.toggle('on', rate < 0.9); $('slow').setAttribute('aria-pressed', rate < 0.9); stop(); };
     }
     if (step === 1) {
