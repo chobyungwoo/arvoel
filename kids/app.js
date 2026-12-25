@@ -18,10 +18,17 @@ const ICONS = {
   words: art(`<rect x="16" y="10" width="48" height="60" rx="8" fill="#fff"/><path d="M26 10v60" fill="none"/><path d="M45 24l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z" fill="#ff9f68"/>`),
   quiz: art(`<circle cx="40" cy="40" r="32" fill="#fff"/><path d="M29 31q1-12 12-11t10 10q-1 7-8 10-3 2-3 8" fill="none" stroke-width="7"/><circle cx="40" cy="60" r="3" fill="#1d2150"/>`)
 };
-let who = store.get('who', 'ko');
+// 영문 뉴스에서 넘어오면(?who=en) 영어권 아이로 시작합니다.
+if (new URLSearchParams(location.search).get('who') === 'en') store.set('who', 'en');
+let who = new URLSearchParams(location.search).get('who') === 'en' ? 'en' : store.get('who', 'ko');
+// 주소의 표시는 한 번만 쓰고 지웁니다. 그래야 새로고침해도 직접 고른 선택이 유지됩니다.
+if (location.search) history.replaceState(null, '', location.pathname + location.hash);
 const T = (ko, en) => who === 'en' ? en : ko;
 
 function chrome() {
+  const news = document.getElementById('newsHome');
+  news.href = T('/?lang=ko', '/en/');
+  news.textContent = T('📰 뉴스홈', '📰 News');
   document.documentElement.lang = who;
   document.querySelectorAll('nav a').forEach(a => { a.dataset.ko ||= a.textContent; a.textContent = who === 'en' ? a.dataset.en : a.dataset.ko; });
 }
