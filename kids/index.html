@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><!-- 글을 검토해 게시할 때 이 줄을 지우면 검색에 나옵니다 -->
+<title>아르볼 어린이 | 읽고, 듣고, 쓰는 놀이터</title>
+<link rel="icon" href="/kids/logo-av.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff7d6;color:#1d2150;font-family:Jua,"Apple SD Gothic Neo",sans-serif;font-size:17px;padding-bottom:76px}
+header,main{max-width:560px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
+header img{height:40px}
+.stamp{background:#ffd23f;border-radius:20px;padding:8px 14px}
+main{padding:0 16px 24px}
+h1{font-size:28px;font-weight:400;margin:14px 0 8px}
+h2{font-size:21px;font-weight:400;margin:24px 0 8px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:3px solid #1d2150;background:#fff;border-radius:24px;min-height:48px;padding:6px 18px}
+button.on{background:#ffd23f}
+a{color:inherit;text-decoration:none}
+.stage{background:linear-gradient(#bfe8ff 75%,#a8e6a1 75%);border-radius:28px;padding:14px 8px 6px;text-align:center}
+.bubble{position:relative;background:#fff;border-radius:20px;padding:12px 16px;min-height:78px;line-height:1.5;display:flex;align-items:center;justify-content:center}
+.bubble::after{content:"";position:absolute;bottom:-9px;left:var(--x,50%);border:10px solid transparent;border-bottom:0;border-top-color:#fff;transition:left .3s}
+.friends{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;margin-top:12px}
+.friends button{border:0;background:none;padding:0;border-radius:16px}
+.friends svg{width:100%;height:150px;overflow:visible;transform-origin:50% 100%}
+.friends span{display:block;background:#fff;border-radius:14px;padding:3px;margin:0 8px;font-size:15px}
+.dino svg{animation:hop 1.8s ease-in-out infinite}
+.robot svg{animation:wiggle 2.4s ease-in-out infinite}
+.princess svg{animation:sway 3s ease-in-out infinite}
+.friends button.talk svg{animation:jump .7s ease 2}
+.arm{transform-origin:82px 68px;animation:wave 1s ease-in-out infinite}
+.tail{transform-origin:30px 88px;animation:wag .8s ease-in-out infinite}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 3.5s infinite}
+.star{animation:twinkle 1.4s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0) scaleY(1)}20%{transform:translateY(0) scaleY(.94)}50%{transform:translateY(-16px) scaleY(1.04)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}60%{transform:rotate(6deg)}}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-6px)}}
+@keyframes jump{50%{transform:translateY(-26px) rotate(8deg) scale(1.08)}}
+@keyframes wave{50%{transform:rotate(-60deg)}}
+@keyframes wag{50%{transform:rotate(14deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes twinkle{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tiles a{border-radius:24px;padding:14px 8px;text-align:center;font-size:21px;line-height:1.4}
+.tiles svg{display:block;width:76px;height:76px;margin:0 auto 4px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 12px}
+.who button{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:22px;padding:6px;border-color:transparent}
+.who button[aria-pressed=true]{border-color:#1d2150;background:#ffd23f}
+.who svg{width:58px;height:58px;flex:none}
+.word-wrap{white-space:nowrap}
+.tiles small{display:block;font-size:14px}
+.card{background:#fff;border-radius:22px;padding:18px;margin-top:12px;line-height:1.7}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.sentence{border-radius:8px;padding:2px 4px;font-size:21px;line-height:2}
+.sentence.now{background:#fff0a8}
+.word{border:0;border-bottom:3px dotted #7a1f8a;border-radius:0;padding:0 2px;min-height:0;background:none}
+.option{display:block;width:100%;text-align:left;margin-top:8px}
+.option.right{background:#b9f2c4}.option.wrong{background:#ffc9d2}
+.target{font-size:40px;text-align:center;overflow-wrap:anywhere}
+.target .ok{color:#14803c}.target .bad{color:#c0143c;text-decoration:underline}
+#typed{width:100%;font-size:28px;text-align:center;border:3px solid #3dbb6b;border-radius:18px;padding:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:#fff;border-radius:16px;padding:10px;font-size:14px}
+.stats b{display:block;font-size:26px;font-weight:400}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:center;box-shadow:0 -2px 10px #0001;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;max-width:140px;text-align:center;padding:18px 0}
+nav a.on{color:#7a1f8a;background:#f3e8ff}
+.badge{display:inline-block;background:#e8eaf6;border-radius:12px;padding:2px 10px;font-size:13px}
+</style>
+</head>
+<body>
+<header><a href="#home"><img src="/kids/logo-av.png" alt="아르볼 홈"></a><div class="stamp" id="stamp"></div></header>
+<main id="app"></main>
+<nav><a href="#home" data-en="Home">홈</a><a href="#news" data-en="News">뉴스</a><a href="#typing" data-en="Typing">타자</a><a href="#books" data-en="Books">책</a></nav>
+
+<template id="friends">
+<button type="button" class="dino" data-i="0"><svg viewBox="0 0 100 110" aria-hidden="true">
+<path class="tail" d="M30 76 Q4 82 4 98 Q22 102 36 92Z" fill="#3dbb6b"/><ellipse cx="50" cy="76" rx="25" ry="27" fill="#4cd07d"/><ellipse cx="54" cy="82" rx="14" ry="18" fill="#fff3a8"/>
+<path d="M27 26 33 10 41 22 50 6 58 22 68 12 71 30Z" fill="#ff8a3d"/><circle cx="50" cy="42" r="26" fill="#4cd07d"/>
+<g class="eye"><circle cx="41" cy="38" r="5" fill="#1d2150"/><circle cx="43" cy="36" r="1.8" fill="#fff"/></g><g class="eye"><circle cx="61" cy="38" r="5" fill="#1d2150"/><circle cx="63" cy="36" r="1.8" fill="#fff"/></g>
+<path d="M40 52Q51 62 63 52" stroke="#1d2150" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="33" y="98" width="13" height="10" rx="5" fill="#3dbb6b"/><rect x="56" y="98" width="13" height="10" rx="5" fill="#3dbb6b"/></svg><span>공룡</span></button>
+<button type="button" class="robot" data-i="1"><svg viewBox="0 0 100 110" aria-hidden="true">
+<line x1="50" y1="6" x2="50" y2="18" stroke="#1d2150" stroke-width="3"/><circle class="star" cx="50" cy="7" r="6" fill="#ff4d6d"/><rect x="22" y="17" width="56" height="42" rx="14" fill="#5aa9ff"/><rect x="29" y="25" width="42" height="26" rx="10" fill="#e8f6ff"/>
+<circle class="eye" cx="40" cy="36" r="5" fill="#1d2150"/><circle class="eye" cx="60" cy="36" r="5" fill="#1d2150"/><path d="M42 44Q50 50 58 44" stroke="#1d2150" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<rect x="28" y="62" width="44" height="34" rx="10" fill="#8b7bff"/><circle class="star" cx="40" cy="78" r="5" fill="#ffd23f"/><circle cx="54" cy="78" r="5" fill="#4cd07d"/>
+<rect x="11" y="64" width="13" height="26" rx="6" fill="#5aa9ff"/><rect class="arm" x="76" y="64" width="13" height="26" rx="6" fill="#5aa9ff"/><rect x="33" y="96" width="13" height="12" rx="4" fill="#1d2150"/><rect x="54" y="96" width="13" height="12" rx="4" fill="#1d2150"/></svg><span>로봇</span></button>
+<button type="button" class="princess" data-i="2"><svg viewBox="0 0 100 110" aria-hidden="true">
+<path d="M20 50Q16 14 50 14T80 50L84 72H16Z" fill="#8a4b2a"/><circle cx="50" cy="44" r="25" fill="#ffd9b8"/><path d="M25 40Q36 20 52 24Q66 36 76 40Q72 16 50 16T25 40Z" fill="#8a4b2a"/>
+<path d="M34 18 36 3 44 12 50 1 56 12 64 3 66 18Z" fill="#ffc400"/><circle class="star" cx="50" cy="13" r="3" fill="#ff4d6d"/>
+<circle class="eye" cx="41" cy="44" r="4" fill="#1d2150"/><circle class="eye" cx="59" cy="44" r="4" fill="#1d2150"/><circle cx="34" cy="53" r="4" fill="#ff9bb3"/><circle cx="66" cy="53" r="4" fill="#ff9bb3"/><path d="M43 55Q50 62 57 55" stroke="#1d2150" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M36 68H64L82 108H18Z" fill="#ff6fae"/><path d="M42 68H58L54 108H46Z" fill="#c78bff"/><path class="star" d="M88 50l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffc400"/></svg><span>공주</span></button>
+</template>
+
+<script src="/kids/content.js"></script>
+<script src="/kids/app.js"></script>
+</body>
+</html>
