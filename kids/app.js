@@ -35,9 +35,13 @@ if (location.search) history.replaceState(null, '', location.pathname + location
 const T = (ko, en) => who === 'en' ? en : ko;
 
 function chrome() {
-  const news = document.getElementById('newsHome');
-  news.href = T('/?lang=ko', '/en/');
-  news.textContent = T('📰 뉴스홈', '📰 News');
+  const logo = document.getElementById('logo');
+  logo.href = T('/?lang=ko', '/en/');
+  // 고른 언어가 뉴스홈에도 이어지게 합니다.
+  logo.onclick = () => { try { localStorage.setItem('lang', who); } catch {} };
+  logo.firstChild.alt = T('아르볼 뉴스홈', 'Arvoel news home');
+  document.getElementById('privacy').textContent = T('개인정보 안내', 'Privacy');
+  document.title = T('아르볼 어린이 | 읽고, 듣고, 쓰는 놀이터', 'Arvoel Kids | Read, listen and type');
   document.documentElement.lang = who;
   document.getElementById('langs').innerHTML = ARV.toggle(who);
   const me = current(), chip = document.getElementById('me');
@@ -277,7 +281,7 @@ function words() {
 // 타자연습: 한글은 자모로 풀어서 타수와 정확도를 셉니다.
 const strokes = s => s.normalize('NFD').length;
 function typing() {
-  let lang = 'ko', kind = 'word', index = 0, start = 0, total = 0, right = 0, done = 0;
+  let lang = who, kind = 'word', index = 0, start = 0, total = 0, right = 0, done = 0;
   app.innerHTML = `<h1>${T('타자연습', 'Typing')}</h1>
   <div class="row" id="lang"><button data-v="ko">한글</button><button data-v="en">English</button></div>
   <div class="row" id="kind"><button data-v="word">${T('낱말', 'Words')}</button><button data-v="line">${T('짧은 문장', 'Sentences')}</button></div>
@@ -331,7 +335,10 @@ function math() {
       ${me.age <= 3 ? `<p>${T('어른과 함께 풀어요.', 'Solve with a grown-up.')}</p>` : ''}
       <div class="card quiz"><div id="ask">${esc(q.q[who])}</div>${q.show ? `<div class="show">${esc(q.show)}</div>` : ''}<button id="hear">🔊 ${T('들려줘', 'Listen')}</button></div>
       <div class="answers">${q.options.map((o, i) => `<button data-n="${i}">${esc(o[who])}</button>`).join('')}</div><p id="result" role="status"></p>`;
-    document.getElementById('hear').onclick = () => say(q.q[who].replace('×', T('곱하기', 'times')).replace('÷', T('나누기', 'divided by')).replace('−', T('빼기', 'minus')), who, 0.85);
+    const ask = () => say(q.q[who].replace('×', T('곱하기', 'times')).replace('÷', T('나누기', 'divided by')).replace('−', T('빼기', 'minus')), who, 0.85);
+    document.getElementById('hear').onclick = ask;
+    // 어린 나이에는 문제를 자동으로 읽어 줍니다.
+    if (me.age <= 5 && store.get('sound', true)) ask();
     app.querySelector('.answers').onclick = e => {
       const b = e.target.closest('button');
       if (!b) return;

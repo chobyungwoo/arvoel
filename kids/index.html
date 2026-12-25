@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="뉴스 읽기, 수학, 타자, 휴식까지. 아르볼 어린이 놀이터">
+<meta property="og:title" content="아르볼 어린이">
+<meta property="og:description" content="뉴스 읽기, 수학, 타자, 휴식까지">
+<meta property="og:image" content="https://www.arvoel.com/og-av.png">
+<meta name="theme-color" content="#fff7d6">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="robots" content="noindex"><!-- 글을 검토해 게시할 때 이 줄을 지우면 검색에 나옵니다 -->
 <title>아르볼 어린이 | 읽고, 듣고, 쓰는 놀이터</title>
 <link rel="icon" href="/kids/logo-av.png">
@@ -19,7 +25,10 @@ header .right{flex:none}
 #me{display:flex;align-items:center;gap:6px;min-width:0;min-height:44px}#me svg{width:42px;height:42px;flex:none;background:#fff;border-radius:50%}#me span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .right{display:flex;align-items:center;gap:6px}
 .stamp{background:#ffd23f;border-radius:20px;padding:8px 12px;font-size:15px;white-space:nowrap}
-.news-btn{background:#fff;border:2px solid #1b2a55;border-radius:20px;padding:7px 12px;font-size:15px;white-space:nowrap}
+#logo{display:flex;align-items:center;min-height:44px}
+body{word-break:keep-all;overflow-wrap:break-word}
+:focus-visible{outline:3px solid #7a1f8a;outline-offset:2px}
+footer{text-align:center;font-size:13px;color:#5b6180;padding:0 16px 16px}footer a{display:inline-block;padding:12px;text-decoration:underline}
 main{padding:0 16px 24px}
 h1{font-size:28px;font-weight:400;margin:14px 0 8px}
 h2{font-size:21px;font-weight:400;margin:24px 0 8px}
@@ -92,10 +101,11 @@ nav a.on{color:#7a1f8a;background:#f3e8ff}
 <link rel="stylesheet" href="/common/common.css">
 </head>
 <body>
-<header><div class="bar"><a href="#home"><img src="/kids/logo-av.png" alt="아르볼 홈"></a><div id="langs"></div></div>
-<div class="bar"><a href="#profile" id="me"></a><div class="right"><a id="newsHome" class="news-btn" href="/?lang=ko">📰 뉴스홈</a><div class="stamp" id="stamp"></div></div></div></header>
+<header><div class="bar"><a href="/?lang=ko" id="logo"><img src="/kids/logo-av.png" alt="아르볼 뉴스홈"></a><div id="langs"></div></div>
+<div class="bar"><a href="#profile" id="me"></a><div class="right"><div class="stamp" id="stamp"></div></div></div></header>
 <main id="app"></main>
-<nav><a href="#home" data-en="Home">홈</a><a href="#news" data-en="Learn">배우기</a><a href="#typing" data-en="Typing">타자</a><a href="#math" data-en="Math">수학</a><a href="#rest" data-en="Break">휴식</a></nav>
+<footer><a href="/privacy.html" id="privacy">개인정보 안내</a></footer>
+<nav><a href="#home" data-en="Kids">키즈홈</a><a href="#news" data-en="Learn">배우기</a><a href="#typing" data-en="Typing">타자</a><a href="#math" data-en="Math">수학</a><a href="#rest" data-en="Break">휴식</a></nav>
 
 <template id="friends">
 <button type="button" class="dino" data-i="0"><svg viewBox="0 0 100 110" aria-hidden="true">
