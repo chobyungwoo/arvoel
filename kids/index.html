@@ -2,13 +2,28 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="이야기 읽기, 수학, 타자, 휴식까지. 아르볼 어린이 놀이터">
 <meta property="og:title" content="아르볼 어린이">
 <meta property="og:description" content="이야기 읽기, 수학, 타자, 휴식까지">
 <meta property="og:image" content="https://www.arvoel.com/og-av.png">
+<link rel="apple-touch-icon" href="/icons/kids-180.png">
+<link rel="manifest" href="/kids/manifest.webmanifest">
 <meta name="theme-color" content="#fff7d6">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="아르볼 키즈">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1320x2868.png">
 <meta name="robots" content="noindex"><!-- 글을 검토해 게시할 때 이 줄을 지우면 검색에 나옵니다 -->
 <title>아르볼 어린이 | 읽고, 듣고, 쓰는 놀이터</title>
 <link rel="icon" href="/kids/logo-av.png">
@@ -18,7 +33,7 @@
 html,body{max-width:100%;overflow-x:clip}
 body{margin:0;background:#fff7d6;color:#1d2150;font-family:Jua,"Apple SD Gothic Neo",sans-serif;font-size:17px;padding-bottom:env(safe-area-inset-bottom)}
 header,main{max-width:560px;margin:auto}
-header{padding:10px 16px}.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+header{padding:calc(env(safe-area-inset-top) + 10px) 16px 10px}.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 header img{display:block;height:32px}
 header .right{flex:none}
 #me{display:flex;align-items:center;gap:6px;min-width:0;min-height:44px}#me svg{width:42px;height:42px;flex:none;background:#fff;border-radius:50%}#me span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -40,22 +55,23 @@ a{color:inherit;text-decoration:none}
 .bubble::after{content:"";position:absolute;bottom:-9px;left:var(--x,50%);border:10px solid transparent;border-bottom:0;border-top-color:#fff;transition:left .3s}
 .friends{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;margin-top:12px}
 .friends button{border:0;background:none;padding:0;border-radius:16px}
-.friends svg{width:100%;height:150px;overflow:visible;transform-origin:50% 100%}
+.friends button{position:relative}.friends button::before{content:"";position:absolute;left:16%;right:16%;top:148px;height:13px;border-radius:50%;background:radial-gradient(closest-side,#1d215040,transparent)}
+.friends svg{position:relative;width:100%;height:158px;overflow:visible;transform-origin:50% 100%}
 .friends span{display:block;background:#fff;border-radius:14px;padding:3px;margin:0 8px;font-size:15px}
 .dino svg{animation:hop 1.8s ease-in-out infinite}
 .robot svg{animation:wiggle 2.4s ease-in-out infinite}
 .princess svg{animation:sway 3s ease-in-out infinite}
 .friends button.talk svg{animation:jump .7s ease 2}
-.arm{transform-origin:82px 68px;animation:wave 1s ease-in-out infinite}
-.tail{transform-origin:30px 88px;animation:wag .8s ease-in-out infinite}
+.arm{transform-origin:152px 146px;animation:wave 1.4s ease-in-out infinite}
+.tail{transform-origin:80px 186px;animation:wag .8s ease-in-out infinite}
 .eye{transform-box:fill-box;transform-origin:center;animation:blink 3.5s infinite}
 .star{animation:twinkle 1.4s ease-in-out infinite}
 @keyframes hop{0%,100%{transform:translateY(0) scaleY(1)}20%{transform:translateY(0) scaleY(.94)}50%{transform:translateY(-16px) scaleY(1.04)}}
 @keyframes wiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}60%{transform:rotate(6deg)}}
 @keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-6px)}}
 @keyframes jump{50%{transform:translateY(-26px) rotate(8deg) scale(1.08)}}
-@keyframes wave{50%{transform:rotate(-60deg)}}
-@keyframes wag{50%{transform:rotate(14deg)}}
+@keyframes wave{50%{transform:rotate(-18deg)}}
+@keyframes wag{50%{transform:rotate(9deg)}}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 @keyframes twinkle{50%{opacity:.2}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -112,7 +128,7 @@ nav a.on{color:#7a1f8a;background:#f3e8ff}
 .huge .sentence{font-size:27px;display:block}
 .break .card .face{margin:auto}
 #langs{flex:none}.brand{flex:none}
-@media (max-width:520px){header{padding:10px}header img{height:24px}#kidsHome{min-width:44px;padding:0 8px;font-size:14px}#langs button{padding:0 7px;gap:3px;font-size:13px}#langs .flag{width:20px;height:auto}#langs .langs{gap:0}}
+@media (max-width:520px){header{padding:calc(env(safe-area-inset-top) + 10px) 10px 10px}header img{height:24px}#kidsHome{min-width:44px;padding:0 8px;font-size:14px}#langs button{padding:0 7px;gap:3px;font-size:13px}#langs .flag{width:20px;height:auto}#langs .langs{gap:0}}
 @media (max-width:340px){#langs .flag{display:none}header img{height:20px}}
 </style>
 <link rel="stylesheet" href="/common/common.css">
@@ -125,24 +141,83 @@ nav a.on{color:#7a1f8a;background:#f3e8ff}
 <footer><a href="/privacy.html" id="privacy">개인정보 안내</a></footer>
 
 <template id="friends">
-<button type="button" class="dino" data-i="0"><svg viewBox="0 0 100 110" aria-hidden="true">
-<path class="tail" d="M30 76 Q4 82 4 98 Q22 102 36 92Z" fill="#3dbb6b"/><ellipse cx="50" cy="76" rx="25" ry="27" fill="#4cd07d"/><ellipse cx="54" cy="82" rx="14" ry="18" fill="#fff3a8"/>
-<path d="M27 26 33 10 41 22 50 6 58 22 68 12 71 30Z" fill="#ff8a3d"/><circle cx="50" cy="42" r="26" fill="#4cd07d"/>
-<g class="eye"><circle cx="41" cy="38" r="5" fill="#1d2150"/><circle cx="43" cy="36" r="1.8" fill="#fff"/></g><g class="eye"><circle cx="61" cy="38" r="5" fill="#1d2150"/><circle cx="63" cy="36" r="1.8" fill="#fff"/></g>
-<path d="M40 52Q51 62 63 52" stroke="#1d2150" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="33" y="98" width="13" height="10" rx="5" fill="#3dbb6b"/><rect x="56" y="98" width="13" height="10" rx="5" fill="#3dbb6b"/></svg><span>공룡</span></button>
-<button type="button" class="robot" data-i="1"><svg viewBox="0 0 100 110" aria-hidden="true">
-<line x1="50" y1="6" x2="50" y2="18" stroke="#1d2150" stroke-width="3"/><circle class="star" cx="50" cy="7" r="6" fill="#ff4d6d"/><rect x="22" y="17" width="56" height="42" rx="14" fill="#5aa9ff"/><rect x="29" y="25" width="42" height="26" rx="10" fill="#e8f6ff"/>
-<circle class="eye" cx="40" cy="36" r="5" fill="#1d2150"/><circle class="eye" cx="60" cy="36" r="5" fill="#1d2150"/><path d="M42 44Q50 50 58 44" stroke="#1d2150" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-<rect x="28" y="62" width="44" height="34" rx="10" fill="#8b7bff"/><circle class="star" cx="40" cy="78" r="5" fill="#ffd23f"/><circle cx="54" cy="78" r="5" fill="#4cd07d"/>
-<rect x="11" y="64" width="13" height="26" rx="6" fill="#5aa9ff"/><rect class="arm" x="76" y="64" width="13" height="26" rx="6" fill="#5aa9ff"/><rect x="33" y="96" width="13" height="12" rx="4" fill="#1d2150"/><rect x="54" y="96" width="13" height="12" rx="4" fill="#1d2150"/></svg><span>로봇</span></button>
-<button type="button" class="princess" data-i="2"><svg viewBox="0 0 100 110" aria-hidden="true">
-<path d="M20 50Q16 14 50 14T80 50L84 72H16Z" fill="#8a4b2a"/><circle cx="50" cy="44" r="25" fill="#ffd9b8"/><path d="M25 40Q36 20 52 24Q66 36 76 40Q72 16 50 16T25 40Z" fill="#8a4b2a"/>
-<path d="M34 18 36 3 44 12 50 1 56 12 64 3 66 18Z" fill="#ffc400"/><circle class="star" cx="50" cy="13" r="3" fill="#ff4d6d"/>
-<circle class="eye" cx="41" cy="44" r="4" fill="#1d2150"/><circle class="eye" cx="59" cy="44" r="4" fill="#1d2150"/><circle cx="34" cy="53" r="4" fill="#ff9bb3"/><circle cx="66" cy="53" r="4" fill="#ff9bb3"/><path d="M43 55Q50 62 57 55" stroke="#1d2150" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-<path d="M36 68H64L82 108H18Z" fill="#ff6fae"/><path d="M42 68H58L54 108H46Z" fill="#c78bff"/><path class="star" d="M88 50l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffc400"/></svg><span>공주</span></button>
+<button type="button" class="dino" data-i="0"><svg viewBox="0 0 200 240" aria-hidden="true"><defs>
+<radialGradient id="m-dg" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#a8f0b8"/><stop offset=".55" stop-color="#4fca82"/><stop offset="1" stop-color="#259a66"/></radialGradient>
+<linearGradient id="m-db" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#ffdf8e"/></linearGradient>
+<linearGradient id="m-ds" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc56b"/><stop offset="1" stop-color="#f4783c"/></linearGradient>
+</defs>
+<g class="tail"><path d="M70 160C40 172 24 190 8 188C14 212 52 224 96 204Z" fill="url(#m-dg)"/><path d="M28 188l-2-14 15 7zM47 178l1-15 14 10z" fill="url(#m-ds)"/></g>
+<path d="M62 34Q62 12 76 14Q86 18 88 30ZM88 26Q96 0 110 6Q120 14 118 28ZM118 30Q134 12 144 22Q150 34 140 46Z" fill="url(#m-ds)"/>
+<ellipse cx="80" cy="218" rx="24" ry="17" fill="#2aa56c"/><ellipse cx="130" cy="218" rx="24" ry="17" fill="#2aa56c"/>
+<path d="M105 116C62 116 52 156 58 184C64 214 84 222 105 222S150 214 154 184C160 150 146 116 105 116Z" fill="url(#m-dg)"/>
+<path d="M107 134C84 134 76 158 78 180C80 204 92 214 108 214S136 204 137 180C138 158 130 134 107 134Z" fill="url(#m-db)"/>
+<path d="M84 164q23 7 47 0M82 181q26 8 51 0M87 198q20 7 41 0" stroke="#efc25c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<path d="M104 24C62 24 46 54 46 80C46 112 70 134 108 134C152 134 172 112 172 90C172 76 164 70 154 66C148 40 132 24 104 24Z" fill="url(#m-dg)"/>
+<path d="M62 66Q68 40 94 34" stroke="#fff" stroke-width="7" opacity=".35" fill="none" stroke-linecap="round"/>
+<g class="eye"><ellipse cx="91" cy="72" rx="12" ry="14" fill="#1b1d3a"/><ellipse cx="91" cy="75.92" rx="8.64" ry="8.12" fill="#3f8f7a" opacity=".75"/><circle cx="91" cy="73.68" r="5.04" fill="#10122a"/><circle cx="95.08" cy="66.4" r="4.32" fill="#fff"/><circle cx="86.44" cy="77.88" r="2.04" fill="#fff"/></g><g class="eye"><ellipse cx="137" cy="72" rx="11" ry="13" fill="#1b1d3a"/><ellipse cx="137" cy="75.64" rx="7.92" ry="7.539999999999999" fill="#3f8f7a" opacity=".75"/><circle cx="137" cy="73.56" r="4.62" fill="#10122a"/><circle cx="140.74" cy="66.8" r="3.96" fill="#fff"/><circle cx="132.82" cy="77.46" r="1.87" fill="#fff"/></g>
+<path d="M78 52q10-8 23-3M128 49q11-5 20 4" stroke="#1c7a50" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<circle cx="142" cy="93" r="2.6" fill="#1c6b47"/><circle cx="156" cy="92" r="2.6" fill="#1c6b47"/>
+<path d="M92 104Q118 128 152 104Q146 124 122 125Q101 124 92 104Z" fill="#7a2f45"/><path d="M110 119q12-7 24 0q-12 9-24 0Z" fill="#ff8c9c"/><path d="M100 110l6 8 5-5ZM138 114l5-9 4 6Z" fill="#fff"/>
+<ellipse cx="73" cy="99" rx="11" ry="7" fill="#ff8f8f" opacity=".55"/><ellipse cx="163" cy="100" rx="7" ry="5" fill="#ff8f8f" opacity=".55"/>
+<path d="M66 146C52 152 50 172 62 176C72 178 76 168 84 160Z" fill="#3fbc77"/><path d="M146 146C160 150 166 170 154 176C144 178 138 168 130 160Z" fill="#3fbc77"/>
+<path d="M68 228v3M80 230v3M92 228v3M118 228v3M130 230v3M142 228v3" stroke="#f6fff2" stroke-width="7" stroke-linecap="round"/></svg><span>공룡</span></button>
+<button type="button" class="robot" data-i="1"><svg viewBox="0 0 200 240" aria-hidden="true"><defs>
+<radialGradient id="m-rw" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e3eafb"/><stop offset="1" stop-color="#a9b8df"/></radialGradient>
+<radialGradient id="m-rb" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#9fd2ff"/><stop offset=".55" stop-color="#4f8ff0"/><stop offset="1" stop-color="#3559c4"/></radialGradient>
+<linearGradient id="m-rv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3163"/><stop offset="1" stop-color="#10132f"/></linearGradient>
+<radialGradient id="m-ro" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ff9db0"/><stop offset="1" stop-color="#f0325c"/></radialGradient>
+</defs>
+<path d="M100 40V20" stroke="#7d8bb8" stroke-width="6" stroke-linecap="round"/><circle class="star" cx="100" cy="16" r="17" fill="#ff5c7c" opacity=".3"/><circle cx="100" cy="16" r="10" fill="url(#m-ro)"/>
+<rect x="68" y="196" width="24" height="28" rx="10" fill="#8593bd"/><rect x="108" y="196" width="24" height="28" rx="10" fill="#8593bd"/>
+<rect x="58" y="212" width="40" height="20" rx="10" fill="url(#m-rb)"/><rect x="102" y="212" width="40" height="20" rx="10" fill="url(#m-rb)"/>
+<g><rect x="30" y="138" width="24" height="52" rx="12" fill="url(#m-rw)" transform="rotate(14 42 144)"/><circle cx="30" cy="190" r="13" fill="url(#m-rb)"/></g>
+<g class="arm"><rect x="146" y="102" width="24" height="52" rx="12" fill="url(#m-rw)" transform="rotate(34 158 148)"/><circle cx="182" cy="108" r="14" fill="url(#m-rb)"/></g>
+<path d="M66 134H134Q154 134 152 158L146 190Q142 204 124 204H76Q58 204 54 190L48 158Q46 134 66 134Z" fill="url(#m-rw)"/>
+<rect x="74" y="150" width="52" height="34" rx="12" fill="url(#m-rv)"/>
+<path class="star" d="M100 178C86 169 88 158 95 158q4 0 5 4q1-4 5-4c7 0 9 11-5 20Z" fill="#ff6d8d"/>
+<circle cx="63" cy="146" r="9" fill="url(#m-rb)"/><circle cx="137" cy="146" r="9" fill="url(#m-rb)"/><rect x="84" y="124" width="32" height="14" rx="6" fill="#8593bd"/>
+<rect x="28" y="66" width="18" height="34" rx="9" fill="url(#m-rb)"/><rect x="154" y="66" width="18" height="34" rx="9" fill="url(#m-rb)"/>
+<rect x="38" y="36" width="124" height="94" rx="42" fill="url(#m-rw)"/>
+<rect x="52" y="52" width="96" height="62" rx="28" fill="url(#m-rv)"/>
+<path d="M62 68Q68 57 84 57" stroke="#fff" stroke-width="5" opacity=".3" fill="none" stroke-linecap="round"/>
+<g class="eye"><ellipse cx="78" cy="80" rx="10" ry="13" fill="#6ff4ff"/><circle cx="82" cy="74" r="3.6" fill="#fff"/></g><g class="eye"><ellipse cx="122" cy="80" rx="10" ry="13" fill="#6ff4ff"/><circle cx="126" cy="74" r="3.6" fill="#fff"/></g>
+<path d="M88 98Q100 107 112 98" stroke="#6ff4ff" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+<ellipse cx="65" cy="98" rx="7" ry="4" fill="#ff7fa8" opacity=".7"/><ellipse cx="135" cy="98" rx="7" ry="4" fill="#ff7fa8" opacity=".7"/>
+<path d="M58 50Q76 39 100 40" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg><span>로봇</span></button>
+<button type="button" class="princess" data-i="2"><svg viewBox="0 0 200 240" aria-hidden="true"><defs>
+<linearGradient id="m-ph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5603a"/><stop offset="1" stop-color="#5c2c1d"/></linearGradient>
+<radialGradient id="m-ps" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffead9"/><stop offset=".7" stop-color="#ffd2b0"/><stop offset="1" stop-color="#f2b390"/></radialGradient>
+<linearGradient id="m-pd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9ccc"/><stop offset="1" stop-color="#e5468f"/></linearGradient>
+<linearGradient id="m-pv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d4ff"/><stop offset="1" stop-color="#a877ee"/></linearGradient>
+<linearGradient id="m-pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#f0a80c"/></linearGradient>
+</defs>
+<path d="M100 26C50 26 40 70 44 104C46 128 34 142 36 160C52 170 70 160 76 146H124C130 160 148 170 164 160C166 142 154 128 156 104C160 70 150 26 100 26Z" fill="url(#m-ph)"/>
+<ellipse cx="84" cy="226" rx="13" ry="7" fill="#c8327a"/><ellipse cx="116" cy="226" rx="13" ry="7" fill="#c8327a"/>
+<path d="M76 158H124C142 176 162 206 170 222Q154 232 135 224Q118 234 100 225Q82 234 65 224Q46 232 30 222C38 206 58 176 76 158Z" fill="url(#m-pd)"/>
+<path d="M86 162H114L128 224Q114 230 100 225Q86 230 72 224Z" fill="url(#m-pv)"/>
+<path d="M36 219q14 8 29 1q17 11 35 1q18 10 35-1q15 7 29-1" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="1 7"/>
+<path d="M62 184q-8 14-16 24M138 184q8 14 16 24" stroke="#ffc4e0" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M90 110h20v22q-10 8-20 0Z" fill="#f4bd9a"/>
+<path d="M78 128Q100 140 122 128L126 162Q100 172 74 162Z" fill="url(#m-pd)"/>
+<path d="M78 142C66 154 56 164 50 176" stroke="#ffd2b0" stroke-width="12" fill="none" stroke-linecap="round"/>
+<path d="M122 142C136 154 148 156 160 144" stroke="#ffd2b0" stroke-width="12" fill="none" stroke-linecap="round"/>
+<ellipse cx="76" cy="138" rx="15" ry="13" fill="url(#m-pv)"/><ellipse cx="124" cy="138" rx="15" ry="13" fill="url(#m-pv)"/>
+<path d="M160 148L176 108" stroke="url(#m-pg)" stroke-width="5" stroke-linecap="round"/><g transform="translate(179 99)"><g class="star"><path d="M0-17 5-6 17-5 8 4 11 16 0 10-11 16-8 4-17-5-5-6Z" fill="#ffd23f" opacity=".35" transform="scale(1.45)"/></g><path d="M0-17 5-6 17-5 8 4 11 16 0 10-11 16-8 4-17-5-5-6Z" fill="url(#m-pg)"/></g>
+<circle cx="160" cy="145" r="8" fill="#ffd2b0"/>
+<rect x="76" y="156" width="48" height="10" rx="5" fill="url(#m-pg)"/><path d="M100 152l8 9-8 10-8-10Z" fill="#7fe3ff" stroke="#fff" stroke-width="1.5"/>
+<ellipse cx="100" cy="80" rx="44" ry="43" fill="url(#m-ps)"/>
+<path d="M54 84C48 44 72 30 100 30C132 30 154 48 146 88C140 72 130 62 120 52C106 70 80 76 62 74C58 76 56 80 54 84Z" fill="url(#m-ph)"/>
+<path d="M62 56Q72 41 92 38" stroke="#d99066" stroke-width="5" opacity=".7" fill="none" stroke-linecap="round"/>
+<g class="eye"><ellipse cx="82" cy="88" rx="9" ry="11.5" fill="#1b1d3a"/><ellipse cx="82" cy="91.22" rx="6.4799999999999995" ry="6.67" fill="#7a55c9" opacity=".75"/><circle cx="82" cy="89.38" r="3.78" fill="#10122a"/><circle cx="85.06" cy="83.4" r="3.2399999999999998" fill="#fff"/><circle cx="78.58" cy="92.83" r="1.53" fill="#fff"/></g><g class="eye"><ellipse cx="119" cy="88" rx="9" ry="11.5" fill="#1b1d3a"/><ellipse cx="119" cy="91.22" rx="6.4799999999999995" ry="6.67" fill="#7a55c9" opacity=".75"/><circle cx="119" cy="89.38" r="3.78" fill="#10122a"/><circle cx="122.06" cy="83.4" r="3.2399999999999998" fill="#fff"/><circle cx="115.58" cy="92.83" r="1.53" fill="#fff"/></g>
+<path d="M71 77q9-8 20-2M110 75q11-6 20 2M73 82l-6-4M128 82l6-4" stroke="#4a2418" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+<ellipse cx="69" cy="103" rx="9" ry="5.5" fill="#ff85a1" opacity=".55"/><ellipse cx="131" cy="103" rx="9" ry="5.5" fill="#ff85a1" opacity=".55"/>
+<path d="M99 97q-2 4 2 4" stroke="#d99070" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M90 108Q100 120 110 108Q100 113 90 108Z" fill="#c9355f" stroke="#c9355f" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M72 38L68 10L84 23L100 2L116 23L132 10L128 38Q100 28 72 38Z" fill="url(#m-pg)" stroke="#e59a00" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="68" cy="10" r="4" fill="#fff3b0"/><circle cx="100" cy="3" r="4" fill="#fff3b0"/><circle cx="132" cy="10" r="4" fill="#fff3b0"/><path d="M100 17l6 9-6 7-6-7Z" fill="#ff4d7d" stroke="#fff" stroke-width="1.5"/></svg><span>공주</span></button>
 </template>
 
 <script src="/common/common.js"></script>
+<script src="/common/app.js"></script>
 <script src="/kids/content.js"></script>
 <script src="/kids/math.js"></script>
 <script src="/kids/stories.js"></script>

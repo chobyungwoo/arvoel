@@ -58,8 +58,25 @@ footer{padding-left:24px}
 .pill,.top button{display:flex;align-items:center;height:40px;padding:0 11px}
 .kids-btn{padding:0 11px}
 @media (max-width:420px){.top img{height:28px}.top .pill,.top button,.top .kids-btn{padding:0 8px;font-size:12px}}
+article>.headline{padding:0}
 </style>
 <link rel="stylesheet" href="/common/common.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arvoel">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1320x2868.png">
 </head>
 <body>
 <div class="wrap">
@@ -77,10 +94,11 @@ footer{padding-left:24px}
 <div id="status" role="status">Loading news…</div>
 <main id="feed"></main>
 <div id="end"></div>
-<footer>Arvoel collects English headlines about Korea and links to the original publishers. Copyright in each story belongs to its publisher. Questions or requests: <a href="https://ig.me/m/arvoel.news" rel="noreferrer">Instagram @arvoel.news</a> · <a href="/privacy.html">Privacy</a></footer>
+<footer>Arvoel collects English headlines about Korea and links to the original publishers. Copyright in each story belongs to its publisher. Questions or requests: <a href="https://ig.me/m/arvoel.news" rel="noreferrer">Instagram @arvoel.news</a> · <a href="/privacy.html">Privacy</a> · <button type="button" data-install style="min-height:44px;padding:0 14px;border:1px solid #cfd5e3;border-radius:999px;background:#fff;color:#1b2a55;font:inherit;font-size:13px;cursor:pointer">📲 Add to Home Screen</button></footer>
 </div>
 <button id="auto" aria-pressed="false">▼ Auto</button>
 <script src="/common/common.js"></script>
+<script src="/common/app.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const CATS = ['All', 'Markets', 'Tech', 'K-Culture', 'Politics', 'Living in Korea'];
@@ -131,12 +149,14 @@ function toggle(n, button) {
   else button.textContent = has ? 'Save' : 'Saved ✓';
 }
 function card(n) {
-  return el('article', {},
+  const article = el('article', {},
     el('div', { className: 'meta' }, el('b', { textContent: n.category }), ' · ' + n.source, el('br'), when(n.time)),
     el('h2', {}, el('a', { href: n.link, rel: 'noreferrer', textContent: n.title })),
     el('div', { className: 'actions' },
       el('button', { textContent: saved.some(s => s.link === n.link) ? 'Saved ✓' : 'Save', onclick() { toggle(n, this); } }),
       el('button', { textContent: 'Share', onclick() { share(n, this); } })));
+  ARV.media(article, article.querySelector('h2'), n);
+  return article;
 }
 let observer;
 function more() {
@@ -151,7 +171,7 @@ function render() {
   more();
   if (!savedView && !$('q').value.trim()) {
     const cards = posts.filter(p => p.textEn).map(p => el('article', { className: 'notice' },
-      el('div', { className: 'meta' }, el('b', { textContent: '📢 Notice' })), el('p', { textContent: p.textEn })));
+      el('div', { className: 'meta' }, el('b', { textContent: '📢 Notice' })), el('p', { textContent: p.textEn }), ARV.survey(p, 'en') || ''));
     const first = $('feed').querySelector('article');
     if (first) first.after(...cards);
     else $('feed').prepend(...cards);

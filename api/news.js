@@ -2,6 +2,7 @@ import { pack } from './_share.js';
 import { rank } from './_rank.js';
 import { categorize } from './_category.js';
 import { redis, viewKey } from './stats.js';
+import { photo } from './_photo.js';
 
 // 최근 이틀(한국 날짜)의 조회수. 저장소가 없으면 빈 값.
 async function loadViews() {
@@ -65,7 +66,7 @@ export function parse(xml, source) {
       title: text(raw(item, 'title')),
       summary: '', // 이용 허락 전에는 제목과 링크만
       link: decode(raw(item, 'link')),
-      image: '',
+      ...photo(item.match(/<(?:media:content|media:thumbnail|enclosure)[^>]*\burl="([^"]+)"/)?.[1]),
       time: Date.parse(date) || 0,
     };
   }).filter(n => n.title && /^https?:\/\//.test(n.link));

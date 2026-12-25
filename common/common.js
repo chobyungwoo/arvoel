@@ -140,3 +140,83 @@ function news(lang, { ask = true } = {}) {
 
 window.ARV = { FLAG, ADULTS, KIDS, adultFace, kidFace, toggle, log, news, country, isBot, read, write };
 })();
+// 기사 그림과 공지 설문
+(() => {
+// 분야별 그림은 직접 만든 것입니다. 언론사 사진은 이용 허락이 있는 출처만 표시합니다.
+const ART = {
+  경제: ['#e3f4ea', '<path d="M14 58V42h10v16zM33 58V32h10v26zM52 58V22h10v36z" fill="#2f9e66"/><path d="M14 30 30 20l14 4 18-14" fill="none" stroke="#1b2a55" stroke-width="4" stroke-linecap="round"/>'],
+  정치: ['#e9e6fb', '<path d="M38 12 12 28h52z" fill="#5b4bb7"/><path d="M18 32h8v22h-8zM34 32h8v22h-8zM50 32h8v22h-8zM12 58h52v7H12z" fill="#5b4bb7"/>'],
+  IT: ['#e2f0fd', '<rect x="14" y="18" width="48" height="32" rx="5" fill="#2274c9"/><rect x="20" y="24" width="36" height="20" rx="2" fill="#fff"/><path d="M8 54h60l-4 7H12z" fill="#1b2a55"/>'],
+  사회: ['#fdeee0', '<circle cx="26" cy="28" r="9" fill="#e0792f"/><circle cx="51" cy="28" r="9" fill="#1b2a55"/><path d="M10 60q2-20 16-20t16 20zM36 60q2-20 15-20t16 20z" fill="#f2a65a"/>'],
+  국제: ['#e1f5f6', '<circle cx="38" cy="38" r="26" fill="#2aa5ae"/><path d="M12 38h52M38 12q-26 26 0 52M38 12q26 26 0 52" fill="none" stroke="#fff" stroke-width="3"/>'],
+  연예: ['#fde6f0', '<path d="M38 10l8 18 20 2-15 14 5 20-18-10-18 10 5-20L10 30l20-2z" fill="#e05590"/>'],
+  스포츠: ['#eef6da', '<circle cx="38" cy="38" r="26" fill="#fff" stroke="#1b2a55" stroke-width="4"/><path d="m38 27 11 8-4 13H31l-4-13z" fill="#1b2a55"/><path d="M38 27V13M49 35l13-5M45 48l8 11M31 48l-8 11M27 35l-13-5" stroke="#1b2a55" stroke-width="3"/>'],
+  기타: ['#eceef4', '<rect x="14" y="16" width="48" height="44" rx="5" fill="#fff" stroke="#1b2a55" stroke-width="4"/><path d="M23 28h30M23 38h30M23 48h18" stroke="#1b2a55" stroke-width="4" stroke-linecap="round"/>']
+};
+const SAME = { Markets: '경제', Tech: 'IT', 'K-Culture': '연예', Politics: '정치', 'Living in Korea': '사회' };
+const art = category => {
+  const [bg, body] = ART[SAME[category] || category] || ART.기타;
+  return `<svg viewBox="0 0 76 76" aria-hidden="true"><rect width="76" height="76" fill="${bg}"/>${body}</svg>`;
+};
+const thumb = category => Object.assign(document.createElement('div'), { className: 'art', innerHTML: art(category) });
+// 허락된 사진(주소와 출처가 함께 온 것)만 크게 보여주고, 실패하면 그림으로 바꿉니다.
+function media(article, heading, n) {
+  const row = document.createElement('div');
+  row.className = 'headline';
+  heading.replaceWith(row);
+  row.append(heading);
+  if (n.image && n.credit && /^https:\/\//.test(n.image)) {
+    const figure = document.createElement('figure');
+    figure.className = 'photo';
+    const img = Object.assign(new Image(), { loading: 'lazy', alt: '', referrerPolicy: 'no-referrer', width: 640, height: 360 });
+    img.onerror = () => { figure.remove(); row.append(thumb(n.category)); };
+    img.src = n.image;
+    const cap = document.createElement('figcaption');
+    cap.textContent = n.credit;
+    figure.append(img, cap);
+    row.before(figure);
+  } else row.append(thumb(n.category));
+}
+
+const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const drafts = {};
+function survey(post, lang) {
+  const s = post.survey, day = today();
+  if (!s || s.closed || (s.start && day < s.start) || (s.end && day > s.end)) return null;
+  const T = (ko, en) => lang === 'en' ? en : ko;
+  const box = document.createElement('div');
+  box.className = 'survey';
+  const title = Object.assign(document.createElement('b'), { textContent: (lang === 'en' && s.qEn) || s.q });
+  box.append(title);
+  let done = false;
+  try { done = !!localStorage.getItem('sv-' + post.id); } catch {}
+  const note = text => box.append(Object.assign(document.createElement('small'), { textContent: text }));
+  if (done) { note(T('✓ 참여했어요. 고맙습니다!', '✓ Thanks for your answer!')); return box; }
+  const draft = drafts[post.id] ||= { rating: 0, comment: '' };
+  const stars = document.createElement('div');
+  stars.className = 'stars5';
+  stars.setAttribute('role', 'group');
+  stars.setAttribute('aria-label', T('별점', 'Rating'));
+  const send = Object.assign(document.createElement('button'), { type: 'button', className: 'send', textContent: T('보내기', 'Send') });
+  const paint = () => { [...stars.children].forEach((b, i) => { b.classList.toggle('on', i < draft.rating); b.setAttribute('aria-pressed', i + 1 === draft.rating); }); send.disabled = !draft.rating; };
+  for (let i = 1; i <= 5; i++) stars.append(Object.assign(document.createElement('button'), { type: 'button', textContent: '★', ariaLabel: T(`별 ${i}개`, `${i} stars`), onclick() { draft.rating = i; paint(); } }));
+  const text = Object.assign(document.createElement('textarea'), { rows: 2, maxLength: 500, value: draft.comment, placeholder: T('의견 (선택)', 'Comment (optional)'), ariaLabel: T('의견', 'Comment'), oninput() { draft.comment = this.value; } });
+  box.append(stars, text);
+  note(T('이름·연락처는 적지 마세요.', 'Do not include names or contact details.'));
+  const msg = Object.assign(document.createElement('small'), { role: 'status' });
+  send.onclick = async () => {
+    send.disabled = true;
+    try {
+      const r = await fetch('/api/notice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: post.id, rating: draft.rating, comment: draft.comment }) });
+      if (r.status === 429) { msg.textContent = T('오늘은 더 보낼 수 없어요.', 'No more answers today.'); return; }
+      if (!r.ok) throw new Error();
+      try { localStorage.setItem('sv-' + post.id, '1'); } catch {}
+      box.replaceChildren(title, Object.assign(document.createElement('small'), { textContent: T('✓ 보냈어요. 고맙습니다!', '✓ Sent. Thank you!') }));
+    } catch { msg.textContent = T('보내지 못했어요. 다시 눌러 주세요.', 'Could not send. Please try again.'); send.disabled = false; }
+  };
+  box.append(send, msg);
+  paint();
+  return box;
+}
+Object.assign(window.ARV, { art, media, survey });
+})();

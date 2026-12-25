@@ -25,3 +25,19 @@
 .sheet .links button{min-height:44px;border:0;background:none;color:#5b657c;font:inherit;text-decoration:underline;cursor:pointer}
 .sheet .del{color:#b8252d!important}
 @media (max-width:340px){.faces{grid-template-columns:repeat(3,1fr)}}
+.sheet .steps{margin:14px 0;padding-left:22px;line-height:2.4;font-size:15px}.sheet .steps svg{vertical-align:-5px}
+.sheet details{margin-top:16px;border-top:1px solid #e3e7f1;padding-top:10px}.sheet summary{min-height:44px;line-height:44px;font-size:14px;font-weight:700;cursor:pointer}
+.sheet textarea{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:10px;border:1px solid #cfd5e3;border-radius:12px;font-size:16px}
+.sheet .go{display:block;width:100%;min-height:48px;margin-top:10px;border:0;border-radius:12px;background:#1b2a55;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.sheet .links{display:flex;justify-content:center;gap:12px}.sheet .links button{min-height:44px;border:0;background:none;color:#4a5270;font:inherit;text-decoration:underline;cursor:pointer}
+#hint{display:flex;align-items:center;gap:6px;margin:8px 12px;padding:2px 4px 2px 12px;border-radius:14px;background:#fff;box-shadow:0 2px 10px #0001}
+#hint button{min-height:44px;border:0;background:none;color:#141c33;font:inherit;font-size:13px;cursor:pointer}#hint button:first-child{flex:1;text-align:left;font-weight:700}#hint button:last-child{min-width:44px}
+.art{flex:none;width:76px;height:76px;border-radius:16px;overflow:hidden}.art svg{display:block;width:100%;height:100%}
+.headline{display:flex;gap:12px;align-items:flex-start;padding:0 16px}.headline h2{flex:1;min-width:0;padding:0!important}
+.headline a{flex:1;min-width:0;color:inherit;text-decoration:none}
+.photo{margin:0 16px 10px}.photo img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin:0}.photo figcaption{font-size:11px;color:#6b7392;padding-top:4px}
+.survey{margin:12px 16px 0;padding:12px;border-radius:14px;background:#fff;border:1px solid #e3e7f1}
+.survey b{display:block;font-size:15px;line-height:1.5}.survey .stars5{display:flex;justify-content:center;margin:6px 0}
+.survey .stars5 button{width:48px;height:48px;border:0;background:none;font-size:32px;line-height:1;color:#c3c8d8;cursor:pointer}.survey .stars5 button.on{color:#ffb300}
+.survey textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid #cfd5e3;border-radius:12px;font:inherit;font-size:16px}
+.survey small{display:block;color:#6b7392;font-size:12px;margin:4px 0}.survey .send{width:100%;min-height:46px;border:0;border-radius:12px;background:#1b2a55;color:#fff;font:inherit;font-weight:700;cursor:pointer}.survey .send:disabled{opacity:.45}

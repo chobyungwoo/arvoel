@@ -102,8 +102,8 @@ header h1 img{height:38px}
 header .sub{gap:8px;margin-top:8px}
 header .sub #q{flex:1;min-width:0;padding:0 12px}
 #end{height:24px}
-footer{display:flex;gap:12px;align-items:center;padding:0 16px calc(32px + env(safe-area-inset-bottom));font-size:13px;line-height:1.7;color:var(--sub)}
-footer p{padding:0;font-size:13px;flex:1}
+footer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;padding:0 16px calc(32px + env(safe-area-inset-bottom));font-size:13px;line-height:1.7;color:var(--sub)}
+footer p{padding:0;font-size:13px;flex:1 0 100%}
 .count{position:relative;flex:none}
 #visitBtn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--accent)}
 #stats{top:auto;bottom:calc(100% + 6px);right:0}
@@ -133,6 +133,22 @@ header .sub #q{height:40px;margin:0;border:1px solid var(--line);border-radius:1
 </style>
 <link rel="stylesheet" href="/common/common.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"아르볼","alternateName":"Arvoel","url":"https://www.arvoel.com/","logo":"https://www.arvoel.com/apple-touch-icon.png","sameAs":["https://www.instagram.com/arvoel.news/"]}</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="아르볼">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/icons/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/icons/splash-1320x2868.png">
 </head>
 <body>
 <div class="wrap">
@@ -162,9 +178,11 @@ header .sub #q{height:40px;margin:0;border:1px solid var(--line);border-radius:1
     <span id="stats" hidden>방문 <b id="visits"></b><br>공유 <b id="shares"></b></span>
   </div>
   <a href="/privacy.html" style="display:inline-block;padding:12px;color:inherit;font-size:13px">개인정보 안내 · Privacy</a>
+  <button type="button" data-install style="min-height:44px;padding:0 14px;border:1px solid #cfd5e3;border-radius:999px;background:#fff;color:#1b2a55;font:inherit;font-size:13px;cursor:pointer">📲 홈 화면에 추가</button>
 </footer>
 </div>
 <script src="/common/common.js"></script>
+<script src="/common/app.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 let items = [], shown = 0, busy = false, last = 0;
@@ -279,6 +297,7 @@ function card(n) {
   if (n.importance) a.append(el('div', { className: 'stars' }, stars(L('중요', 'Key'), n.importance), stars(L('긴급', 'Urgent'), n.urgency), el('small', { textContent: note })));
   a.append(el('a', { ...link, onclick() { stats('view&id=' + n.id); } }, el('h2', { textContent: n.title })));
   a.append(el('a', { ...link, className: 'more', textContent: L('기사 원문 보기', 'Read original'), onclick() { stats('view&id=' + n.id); } }));
+  ARV.media(a, a.querySelector('h2').parentElement, n);
   a.append(el('button', { className: 'share', textContent: L('공유', 'Share'), onclick() { share(n, this); } }));
   a.append(el('button', { className: 'share', textContent: isScrapped(n) ? L('스크랩됨', 'Saved') : L('스크랩', 'Save'), onclick() { toggleScrap(n, this); } }));
   if (!scrapView && n.link === newestLink) {
@@ -370,7 +389,7 @@ function placeNotices() {
   if (scrapView || $('q').value.trim() || !posts.length) return;
   const cards = posts.map(p => el('article', { className: 'notice' },
     el('div', { className: 'meta' }, el('b', { textContent: '📢 공지' }), el('time', { textContent: new Date(p.time).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }) })),
-    el('p', { textContent: p.text, style: 'padding:0 16px' })));
+    el('p', { textContent: p.text, style: 'padding:0 16px' }), ARV.survey(p, 'ko') || ''));
   const first = $('feed').querySelector('article');
   if (first) first.after(...cards);
   else $('feed').prepend(...cards);

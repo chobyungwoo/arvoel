@@ -228,7 +228,7 @@ function home() {
   ${tile('#words', '#ffd23f', ICONS.words, T('내 단어장', 'My Words'), T('모은 낱말 보기', 'Saved words'))}
   ${tile('#news', '#fff', ICONS.quiz, T('퀴즈', 'Quiz'), T('읽고 도장 받기', 'Win a stamp'))}
   ${tile('#rest', '#ff9ccb', ICONS.rest, T('휴식', 'Break'), T('공룡 · 공주 · 로봇', 'Dino · Princess · Robot'))}</div>
-  <div class="row" style="justify-content:center"><a href="#voice"><button tabindex="-1">🔊 ${T('목소리 고르기', 'Choose a voice')}</button></a></div>`;
+  <div class="row" style="justify-content:center"><a href="#voice"><button tabindex="-1">🔊 ${T('목소리 고르기', 'Choose a voice')}</button></a><button type="button" data-install>📲 ${T('홈 화면에 추가', 'Add to Home Screen')}</button></div>`;
   const cast = document.getElementById('cast');
   cast.append(document.getElementById('friends').content.cloneNode(true));
   if (who === 'en') cast.querySelectorAll('span').forEach((n, i) => n.textContent = ['Dino', 'Robot', 'Princess'][i]);

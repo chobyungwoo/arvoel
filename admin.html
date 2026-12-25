@@ -11,6 +11,7 @@ h1{font-size:22px}h2{font-size:16px;margin-top:28px}
 input,textarea,button{box-sizing:border-box;width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid #cfd5e3;margin-top:10px}
 button{background:#1b2a55;color:#fff;border:0;font-weight:700;cursor:pointer}
 li{list-style:none;background:#fff;border-radius:12px;padding:14px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+label{display:block;margin-top:12px}.check input{width:auto;margin:0 6px 0 0}.bar{display:flex;align-items:center;gap:8px;font-size:13px}.bar i{display:block;height:12px;background:#ffb300;border-radius:6px}
 li button{background:#b8252d;width:auto;padding:6px 14px;font-size:14px}
 ul{padding:0}[hidden]{display:none}
 </style></head><body><main>
@@ -23,10 +24,22 @@ ul{padding:0}[hidden]{display:none}
   <form id="write">
     <textarea id="text" rows="5" maxlength="500" placeholder="공지 내용 (500자 이내)" required></textarea>
     <textarea id="textEn" rows="3" maxlength="500" placeholder="영어 공지 (선택, 입력하면 /en/ 에도 표시)"></textarea>
+    <label class="check"><input type="checkbox" id="hasSurvey"> 만족도 조사 붙이기</label>
+    <div id="surveyFields" hidden>
+      <input id="q" maxlength="200" placeholder="설문 문구 (예: 이번 개편은 어떠셨나요?)">
+      <input id="qEn" maxlength="200" placeholder="영어 설문 문구 (선택)">
+      <label>시작일 <input id="start" type="date"></label><label>종료일 <input id="end" type="date"></label>
+    </div>
     <button>공지 게시</button>
   </form>
   <h2>게시 중인 공지</h2>
   <ul id="posts"></ul>
+  <section id="results" hidden>
+    <h2>설문 결과</h2>
+    <p id="summary"></p><div id="bars"></div>
+    <button type="button" id="csv">CSV 내려받기</button>
+    <ul id="answers"></ul>
+  </section>
   <h2>접속 기록 (최근 30일)</h2>
   <button type="button" id="loadLogs">기록 불러오기</button>
   <input id="find" type="search" placeholder="별명, 국가, 구분 검색">
@@ -45,7 +58,7 @@ async function call(body) {
     const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password, ...body }) });
     const data = await r.json();
     $('status').textContent = r.ok ? '' : data.error;
-    if (r.ok) data.logs ? (logs = data.logs, showLogs()) : show(data.posts);
+    if (r.ok) data.logs ? (logs = data.logs, showLogs()) : data.results ? showResults(data) : show(data.posts);
     return r.ok;
   } catch {
     $('status').textContent = '연결에 실패했습니다.';
@@ -74,12 +87,60 @@ function showLogs() {
 }
 $('loadLogs').onclick = () => call({ action: 'logs' });
 $('find').oninput = showLogs;
+let answers = [], current = '';
+function showResults(data) {
+  current = data.survey;
+  answers = data.results.map(raw => ({ raw, ...JSON.parse(raw) }));
+  const n = answers.length, avg = n ? (answers.reduce((s, a) => s + a.r, 0) / n).toFixed(1) : '-';
+  $('results').hidden = false;
+  $('summary').textContent = `참여 ${n}명 · 평균 별점 ${avg}`;
+  $('bars').replaceChildren(...[5, 4, 3, 2, 1].map(k => {
+    const count = answers.filter(a => a.r === k).length;
+    const row = Object.assign(document.createElement('div'), { className: 'bar' });
+    const bar = document.createElement('i');
+    bar.style.width = (n ? count / n * 60 : 0) + '%';
+    row.append('★' + k, bar, count + '명');
+    return row;
+  }));
+  $('answers').replaceChildren(...answers.filter(a => a.c).map(a => {
+    const li = document.createElement('li');
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: '삭제' });
+    b.onclick = () => { if (confirm('이 의견을 삭제할까요?')) call({ action: 'surveydel', id: current, entry: a.raw }); };
+    li.append(`★${a.r} · ${new Date(a.t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}\n${a.c}\n`, b);
+    return li;
+  }));
+}
+// 엑셀에서 수식으로 읽히지 않도록 앞에 '를 붙입니다.
+const cell = v => '"' + String(v).replace(/^[=+\-@\t]/, "'$&").replace(/"/g, '""') + '"';
+function csvText() {
+  return '\ufeff' + [['시각', '별점', '의견'], ...answers.map(a => [new Date(a.t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }), a.r, a.c])].map(r => r.map(cell).join(',')).join('\r\n');
+}
+$('csv').onclick = () => {
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csvText()], { type: 'text/csv;charset=utf-8' })), download: 'arvoel-survey.csv' });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('hasSurvey').onchange = () => { $('surveyFields').hidden = !$('hasSurvey').checked; $('q').required = $('hasSurvey').checked; };
 function show(posts) {
+  $('results').hidden = true;
   $('posts').replaceChildren(...posts.map(p => {
     const li = document.createElement('li');
     const button = Object.assign(document.createElement('button'), { type: 'button', textContent: '삭제' });
-    button.onclick = () => { if (confirm('이 공지를 삭제할까요?')) call({ action: 'delete', id: p.id }); };
-    li.append(p.text + (p.textEn ? '\n\n[EN] ' + p.textEn : '') + '\n', button);
+    button.onclick = () => { if (confirm(p.survey ? '공지와 설문 결과를 모두 삭제할까요?' : '이 공지를 삭제할까요?')) call({ action: 'delete', id: p.id }); };
+    const s = p.survey;
+    li.append(p.text + (p.textEn ? '\n\n[EN] ' + p.textEn : '') + (s ? `\n\n[설문] ${s.q} (${s.start || '즉시'} ~ ${s.end || '계속'}${s.closed ? ', 종료함' : ''})` : '') + '\n', button);
+    if (s) {
+      const view = Object.assign(document.createElement('button'), { type: 'button', textContent: '결과 보기' });
+      view.style.background = '#1b2a55';
+      view.onclick = () => call({ action: 'survey', id: p.id });
+      li.append(' ', view);
+      if (!s.closed) {
+        const end = Object.assign(document.createElement('button'), { type: 'button', textContent: '설문 종료' });
+        end.style.background = '#6b7392';
+        end.onclick = () => { if (confirm('설문을 지금 종료할까요?')) call({ action: 'close', id: p.id }); };
+        li.append(' ', end);
+      }
+    }
     return li;
   }));
   if (!posts.length) $('posts').textContent = '게시 중인 공지가 없습니다.';
@@ -93,8 +154,9 @@ $('login').onsubmit = async e => {
 };
 $('write').onsubmit = async e => {
   e.preventDefault();
-  if (!await call({ action: 'add', text: $('text').value, textEn: $('textEn').value })) return;
+  if (!await call({ action: 'add', text: $('text').value, textEn: $('textEn').value, survey: $('hasSurvey').checked ? { q: $('q').value, qEn: $('qEn').value, start: $('start').value, end: $('end').value } : null })) return;
   $('write').reset();
+  $('hasSurvey').onchange();
   $('status').textContent = '게시했습니다. 사이트에는 1분 안에 반영됩니다.';
 };
 </script>
