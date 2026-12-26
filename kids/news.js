@@ -7,7 +7,7 @@ const TOPIC_ART = {
   '문화': ['#ffe1ee', '<path d="M60 12c28 0 46 16 40 34-5 14-24 4-28 14s4 18-14 18c-24 0-42-14-42-32s18-34 44-34z" fill="#fff" stroke="#1d2150" stroke-width="3"/><circle cx="40" cy="38" r="6" fill="#ff6b6b"/><circle cx="58" cy="27" r="6" fill="#ffc400"/><circle cx="79" cy="31" r="6" fill="#4aa3ff"/><circle cx="42" cy="58" r="6" fill="#4fca82"/>'],
   '스포츠': ['#e6e9ff', '<path d="M42 6l18 30 18-30z" fill="#4f8ff0"/><circle cx="60" cy="52" r="24" fill="#ffd23f" stroke="#1d2150" stroke-width="3"/><path d="M60 40l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#fff"/>']
 };
-const topicArt = t => { const [bg, body] = TOPIC_ART[t] || TOPIC_ART['과학']; return `<svg class="topic" viewBox="0 0 120 80" role="img" aria-label="${esc(t)}" style="background:${bg}">${body}</svg>`; };
+const topicArt = t => { const [bg, body] = TOPIC_ART[t] || TOPIC_ART['과학']; return `<svg class="topic" viewBox="0 0 120 80" role="img" aria-label="${esc(T(t, TOPIC_EN[t] || 'News'))}" style="background:${bg}">${body}</svg>`; };
 const TOPIC_EN = { '우주': 'Space', '과학': 'Science', '동물·자연': 'Nature', '발명': 'Inventions', '문화': 'Culture', '스포츠': 'Sports' };
 
 let newsCache = null;

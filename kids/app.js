@@ -50,6 +50,12 @@ function chrome() {
   document.getElementById('kidsHome').innerHTML = `${ARV.ICON.home} ${T('홈', 'Home')}`;
   document.getElementById('about').textContent = T('소개', 'About');
   document.getElementById('parents').textContent = T('보호자', 'Grown-ups');
+  // 소개 글은 검색용으로 한글이 HTML에 있고, 영어로 볼 때만 바꿔 보여 줍니다.
+  const seo = document.querySelector('.seo');
+  seo.setAttribute('aria-label', T('읽을거리', 'More to read'));
+  document.querySelector('.moves').setAttribute('aria-label', T('이동', 'Navigation'));
+  document.getElementById('mini').setAttribute('aria-label', T('아르 · 보 · 엘', 'Ar · Vo · El'));
+  seo.querySelectorAll('[data-en]').forEach(x => { x.dataset.ko ??= x.textContent; x.textContent = T(x.dataset.ko, x.dataset.en); });
   document.getElementById('back').innerHTML = `${ARV.ICON.left} ${T('뒤로', 'Back')}`;
   const me = current(), chip = document.getElementById('me');
   chip.href = me ? '#profile/edit' : '#profile';
@@ -611,9 +617,22 @@ function typing(view) {
   reset();
 }
 
-function math() {
+// 수학 놀이: 고르기 화면과 놀이는 열 때만 불러옵니다. 기존 100문제는 #math/quiz 입니다.
+async function mathPlay(game, me) {
+  const ticket = visitNo;
+  app.innerHTML = `<p>${T('불러오는 중…', 'Loading…')}</p>`;
+  try {
+    const lib = await import('/kids/play.js');
+    if (ticket !== visitNo) return;
+    if (lib.GAMES.some(g => g.id === game)) leave = lib.open(game, me);
+    else lib.menu(me);
+  } catch { if (ticket === visitNo) app.innerHTML = `<p>${T('불러오지 못했어요. 인터넷을 확인해 주세요.', 'Could not load. Check your connection.')}</p><a class="btn on" href="#math/quiz">${T('100문제 풀기', '100 questions')}</a>`; }
+}
+
+function math(game) {
   const me = current();
   if (!me) { app.innerHTML = `<h1>${T('수학', 'Math')}</h1><div class="card">${T('나이에 맞는 문제를 내려면 프로필이 필요해요.', 'Make a profile to get questions for your age.')}</div><div class="row"><a href="#profile/new"><button class="on" tabindex="-1">${T('프로필 만들기', 'Make profile')}</button></a></div>`; return; }
+  if (game !== 'quiz') return mathPlay(game, me);
   const key = 'math-' + me.id, recent = store.get(key, []), set = MATH.pick(me.age, recent);
   store.set(key, [...recent, ...set.map(q => q.id)].slice(-40));
   let n = 0, right = 0, missed = false;
@@ -736,7 +755,7 @@ function route() {
   // 뒤로가기는 방금 있던 곳의 윗 단계로 갑니다.
   const back = document.getElementById('back');
   back.hidden = !PAGES[page] || page === 'home';
-  back.href = ['rest', 'typing'].includes(page) && arg ? '#' + page : page === 'today' ? '#news' : '#home';
+  back.href = ['rest', 'typing', 'math'].includes(page) && arg ? '#' + page : page === 'today' ? '#news' : '#home';
   document.body.classList.toggle('preview', page === 'preview');
   document.body.dataset.page = PAGES[page] ? page : 'home';
   (PAGES[page] || home)(arg, more);

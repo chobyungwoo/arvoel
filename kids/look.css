@@ -151,3 +151,15 @@ h1,h2{scroll-margin-top:110px}
 @media (prefers-reduced-motion:reduce){.guard.hop i{animation:none}}
 main>.city{max-width:none!important;margin:0!important}
 .topics{gap:8px;margin:0 0 12px}.topics .btn{min-height:44px;padding:4px 14px;font-size:16px}
+.bank{display:block;text-align:center;margin:0 0 6px}
+.plays{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}.plays a{background:#8fd3ff;border-radius:20px;padding:12px 6px;text-align:center;font-size:19px;line-height:1.3}.plays a:nth-child(4n+2){background:#8fe3b0}.plays a:nth-child(4n+3){background:#ffd23f}.plays a:nth-child(4n){background:#d3c2ff}.plays a.other{background:#eceefa}.plays i{display:block;font-style:normal;font-size:34px}.plays small{display:block;font-size:14px}
+.play .quiz{font-size:23px;padding:14px}.play .pic{display:block;width:100%;max-width:360px;margin:8px auto 0}.play .cap,.play .keys{margin:8px 0 0;font-size:16px}
+.play .answers{margin-top:12px}.play .answers.two{grid-template-columns:1fr 1fr}main .play .answers button{font-size:21px;min-height:72px;line-height:1.25}main .play .answers button:not(:has(i)){font-size:24px}.dot{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid #1d2150;margin-right:6px;vertical-align:-2px}
+.play #result{text-align:center;font-size:19px;min-height:52px;margin:12px 0 0}
+.seq{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 6px;font-size:34px;line-height:1.3;margin-top:10px}.gap{border:3px dashed #1d2150;border-radius:12px;width:44px;height:46px;line-height:40px;font-weight:400;font-size:26px}
+.clock{display:block;width:min(270px,78vw);margin:8px auto 0;touch-action:none}#set .clock{cursor:grab}.turn{justify-content:center;margin-top:10px}.turn button{padding:6px 14px}.play .keys .badge{display:inline-block;margin:2px}
+.picto{display:grid;gap:4px;margin-top:8px;text-align:left}.picto div{display:flex;align-items:center;gap:8px;border-bottom:1px solid #d5d8ea}.picto b{font-weight:400;font-size:17px;width:64px;flex:none}.picto span{font-size:27px;line-height:1.35;letter-spacing:2px}
+@media (min-width:900px){.play{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center}}
+.play #ask{display:inline}.play .quiz .listen{min-height:44px;width:48px;height:44px;margin:0 0 0 8px;padding:4px;vertical-align:middle}
+@media (max-width:899px){.play .clock{width:min(236px,66vw)}}
+.sym{font-size:40px;line-height:1}

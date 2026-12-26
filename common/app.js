@@ -107,6 +107,11 @@ function hint() {
   bar.innerHTML = `<button type="button" data-install>📲 ${T('홈 화면에 추가하면 앱처럼 볼 수 있어요', 'Add to Home Screen to use it like an app')}</button><button type="button" aria-label="${T('닫기', 'Close')}">✕</button>`;
   bar.lastChild.onclick = () => { bar.remove(); try { localStorage.setItem('arv-hint', '1'); } catch {} };
   (document.querySelector('main, #feed') || document.body).before(bar);
+  // 언어를 바꾸면 이 띠의 글도 함께 바꿉니다.
+  new MutationObserver(() => {
+    bar.firstChild.textContent = '📲 ' + T('홈 화면에 추가하면 앱처럼 볼 수 있어요', 'Add to Home Screen to use it like an app');
+    bar.lastChild.setAttribute('aria-label', T('닫기', 'Close'));
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 }
 addEventListener('load', () => setTimeout(hint, 800));
 window.ARVAPP = { guide, standalone, exportCode, importCode };
