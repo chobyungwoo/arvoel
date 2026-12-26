@@ -96,6 +96,16 @@ async function newsSection(box, limit) {
     return;
   }
   if (!box.isConnected) return;
+  // 뉴스 목록(#news)은 지난 글까지 모두 보여주고 주제로 고릅니다. 하루 한 편이라 오늘 글만 두면 한 장뿐입니다.
+  if (limit >= 30 && items.length) {
+    const topics = Object.keys(TOPIC_EN).filter(t => items.some(n => n.topic === t));
+    const show = pick => {
+      box.innerHTML = `${head(T('뉴스 모음', 'All news'))}<div class="row topics" role="group" aria-label="${T('주제 고르기', 'Choose a topic')}">${['', ...topics].map(t => `<button type="button" class="btn${t === pick ? ' on' : ''}" aria-pressed="${t === pick}" data-t="${esc(t)}">${t ? T(t, TOPIC_EN[t]) : T('전체', 'All')}</button>`).join('')}</div>${items.filter(n => !pick || n.topic === pick).slice(0, limit).map(newsCard).join('')}${taleBlock()}`;
+      box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { show(b.dataset.t); box.querySelector('.topics .on').focus(); });
+    };
+    show('');
+    return;
+  }
   const fresh = items.filter(n => kst(n.publishAt) === kst(Date.now()));
   const news = !items.length ? `${head(T('오늘의 뉴스', "Today's news"))}<p class="state">${T('아직 새 뉴스가 없어요.', 'No news yet.')}</p>`
     : `${head(fresh.length ? T('오늘의 뉴스', "Today's news") : T('지난 뉴스', 'Earlier news'))}${(fresh.length ? fresh : items).slice(0, limit).map(newsCard).join('')}${limit < items.length ? `<div class="row end"><a class="btn" href="#news">${T('뉴스 더 보기', 'More news')}</a></div>` : ''}`;

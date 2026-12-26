@@ -5,7 +5,9 @@ import { LOG_KEY, KEEP } from './log.js';
 import { readNews, writeNews, clean, problems, photoProblems } from './_kidnews.js';
 import { cleanPhoto, okPhotoUrl, findPhotos, photoData, autoPhoto } from './_photos.js';
 import { candidates } from './_sources.js';
-import { DRAFTS } from './_drafts.js';
+import { DRAFTS as FIRST } from './_drafts.js';
+import { DRAFTS31 } from './_drafts31.js';
+const DRAFTS = [...FIRST, ...DRAFTS31];
 
 const hash = s => createHash('sha256').update(String(s)).digest();
 

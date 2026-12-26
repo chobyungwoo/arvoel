@@ -296,7 +296,7 @@ function mount() {
   <div class="actions">
     <div id="batchBar">
       <div class="tools"><button type="button" id="nAll">문제없는 글 모두 선택</button><button type="button" id="nMany">게시</button><span id="nSelected"></span><button type="button" id="nUndo" class="grey" hidden>↩ 되돌리기</button><button type="button" id="nNone" class="grey">선택 해제</button><button type="button" id="nManyDel" class="red">선택 삭제</button></div>
-      <details id="nSchedule"><summary>예약 게시 (펼치면 예약으로 처리)</summary><label>시작 시각<input id="nStart" type="datetime-local"></label><label>하루 게시 수<input id="nPerDay" type="number" min="1" max="10" value="2"></label></details>
+      <details id="nSchedule"><summary>예약 게시 (펼치면 예약으로 처리)</summary><label>시작 시각<input id="nStart" type="datetime-local"></label><label>하루 게시 수<input id="nPerDay" type="number" min="1" max="10" value="1"></label></details>
     </div>
     <div id="editBar" hidden>
       <label class="check"><input type="checkbox" id="nChecked"> 원문 이용 조건(공공누리 1유형 표시 / 미국 기관 이용 조건)을 확인했고, 글을 원문과 대조했어요</label>

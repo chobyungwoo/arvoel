@@ -150,3 +150,4 @@ h1,h2{scroll-margin-top:110px}
 .city-heroes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.city-heroes button{margin:0;padding:8px 4px;border-radius:18px;line-height:1.25}.city-heroes i{display:block;font-style:normal;font-size:40px}.city-heroes small{display:block;font-size:13px}
 @media (prefers-reduced-motion:reduce){.guard.hop i{animation:none}}
 main>.city{max-width:none!important;margin:0!important}
+.topics{gap:8px;margin:0 0 12px}.topics .btn{min-height:44px;padding:4px 14px;font-size:16px}
