@@ -42,7 +42,8 @@ async function progressOf(kind) {
     return count([doneNamed(set, 'art', 'free', FREE_ART), ...PAGES_ART.map((p, i) => doneNamed(set, 'art', i, p.name))]);
   }
   const { SONGS } = await import('/kids/piano.js');
-  return count(SONGS.map((s, i) => doneNamed(set, 'music', i, s.name)));
+  const { LESSONS } = await import('/kids/drum.js');
+  return count([...SONGS.map((s, i) => doneNamed(set, 'music', i, s.name)), ...LESSONS.map((l, i) => set.has('drum:' + i))]);
 }
 // 홈 소메뉴마다 "완료/전체"와 작은 막대를 붙입니다.
 function progressTiles(root) {

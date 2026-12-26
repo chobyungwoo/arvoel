@@ -46,3 +46,5 @@
 .sheet form,.break .card{position:relative}
 button.x{position:absolute;top:8px;right:8px;z-index:1;display:grid;place-items:center;width:48px;min-height:48px;height:48px;padding:0;border:2px solid #1d2150;border-radius:50%;background:#fff;color:#1d2150;font-size:19px;box-shadow:none;cursor:pointer}
 .sheet h2,.break .card h1{padding-left:44px;padding-right:44px}
+/* 좁은 화면에서도 프로필 별명이 보이게 캐릭터 아래에 씁니다. */
+@media (max-width:520px){#util .me{flex:none;flex-direction:column;justify-content:center;gap:0;width:60px;padding:0}#util .me svg{width:32px;height:32px}#util .me span,header #util .me svg+span{display:block;max-width:100%;font-size:11px;line-height:1.3}}

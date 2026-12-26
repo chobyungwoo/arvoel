@@ -38,7 +38,7 @@ function chrome() {
   document.getElementById('langs').innerHTML = ARV.toggle(who);
   document.getElementById('kidsHome').innerHTML = `${ARV.ICON.home} ${T('홈', 'Home')}`;
   document.getElementById('about').textContent = T('소개', 'About');
-  document.getElementById('parents').textContent = T('보호자', 'Grown-ups');
+  document.querySelector('#parents span').textContent = T('부모님용', 'For parents');
   // 소개 글은 검색용으로 한글이 HTML에 있고, 영어로 볼 때만 바꿔 보여 줍니다.
   const seo = document.querySelector('.seo');
   seo.setAttribute('aria-label', T('읽을거리', 'More to read'));
@@ -769,6 +769,8 @@ function math(game) {
 }
 
 // 음악과 미술은 열 때만 불러옵니다.
+// 음악 화면 위쪽의 건반·드럼 고르기(piano.js, drum.js 가 함께 씁니다).
+const musicTabs = on => `<nav class="mtabs" aria-label="${T('악기', 'Instrument')}"><a href="#music" class="${on === 'piano' ? 'on' : ''}">🎹 ${T('건반', 'Piano')}</a><a href="#music/drum" class="${on === 'drum' ? 'on' : ''}">🥁 ${T('드럼', 'Drums')}</a></nav>`;
 async function studio(file) {
   const ticket = visitNo;
   app.innerHTML = `<p>${T('불러오는 중…', 'Loading…')}</p>`;
@@ -843,7 +845,7 @@ async function rest(world) {
 }
 let visitNo = 0;
 
-const PAGES = { home, news: newsList, today: todayPage, preview: previewPage, stories, read, make, words, typing, math, music: () => studio('piano'), art: () => studio('art'), rest, profile, stamps: album, voice: voicePage };
+const PAGES = { home, news: newsList, today: todayPage, preview: previewPage, stories, read, make, words, typing, math, music: arg => studio(arg === 'drum' ? 'drum' : 'piano'), art: () => studio('art'), rest, profile, stamps: album, voice: voicePage };
 function route() {
   clearInterval(timer);
   dropMini();
@@ -860,7 +862,7 @@ function route() {
   // 뒤로가기는 방금 있던 곳의 윗 단계로 갑니다.
   const back = document.getElementById('back');
   back.hidden = !PAGES[page] || page === 'home';
-  back.href = ['rest', 'typing', 'math'].includes(page) && arg ? '#' + page : page === 'today' ? '#news' : '#home';
+  back.href = ['rest', 'typing', 'math', 'music'].includes(page) && arg ? '#' + page : page === 'today' ? '#news' : '#home';
   document.body.classList.toggle('preview', page === 'preview');
   document.body.dataset.page = PAGES[page] ? page : 'home';
   applyMusic(); // 음악 화면에서는 배경음악을 멈춥니다.

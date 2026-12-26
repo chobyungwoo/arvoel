@@ -528,8 +528,7 @@ async function initLocale() {
     await new Promise(() => {});
   }
   applyLang();
-  // 공유받은 기사로 들어온 경우에는 프로필 창을 띄우지 않습니다.
-  ARV.news('ko', { ask: !sharedKey });
+  ARV.news('ko');
 }
 initLocale().then(loadShared).then(load).then(() => {
   if (sharedError) $('status').textContent = L('공유된 기사를 불러오지 못했어요. 아래는 최신 뉴스예요.', 'Shared story unavailable. Showing latest news.');

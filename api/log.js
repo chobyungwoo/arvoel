@@ -20,14 +20,15 @@ export async function readUsers() {
 }
 // 오늘의 순위(한국 시간 0시부터). 저장소 사용을 줄이려고 아이 순위는 유저 기록에서 바로 만들고, 결과를 10분(게임 5분) 동안 다시 씁니다.
 const kst = t => new Date(t + 9 * 3600000).toISOString().slice(0, 10);
-export const gameKey = () => 'arvoel:game:' + kst(Date.now());
+// 게임 순위는 날짜와 상관없이 게임마다 10위까지만 남깁니다.
+export const gameKey = () => 'arvoel:game:top';
 const GAMES = ['poop', 'meteor', 'tower'];
 const cleanNick = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20) : '';
 // 욕설이나 긴 숫자(전화번호)가 든 별명은 순위표에 보여주지 않습니다.
 const shown = n => /시발|씨발|ㅅㅂ|병신|ㅂㅅ|개새|좆|존나|섹스|자지|보지|fuck|shit|bitch|sex|porn/i.test(n.replace(/[\s._-]/g, '')) || n.replace(/\D/g, '').length > 5 ? '' : n;
 const memo = {};
 async function board(type) {
-  const day = kst(Date.now()), life = type === 'kids' ? 600000 : 300000;
+  const day = type === 'kids' ? kst(Date.now()) : 'all', life = type === 'kids' ? 600000 : 300000;
   if (memo[type]?.day === day && Date.now() - memo[type].at < life) return memo[type].data;
   let data;
   if (type === 'kids') {
@@ -36,7 +37,7 @@ async function board(type) {
     data = { day, count, list: all.slice(0, 10).map(x => ({ k: x.u.slice(0, 6), n: shown(x.n || ''), f: x.f, s: x.r })) };
   } else {
     const flat = await redis(['HGETALL', gameKey()]) ?? [];
-    data = { day, poop: [], meteor: [], tower: [] };
+    data = { poop: [], meteor: [], tower: [] };
     for (let i = 0; i < flat.length; i += 2) {
       const [g, id] = flat[i].split(':');
       try { const x = JSON.parse(flat[i + 1]); data[g].push({ k: id.slice(0, 6), n: shown(x.n), s: x.s, t: x.t }); } catch {}
@@ -51,8 +52,17 @@ async function game(b, res) {
   try {
     const day = 'arvoel:gamecount:' + kst(Date.now()), n = await redis(['INCR', day]);
     if (n > 1000) return res.status(429).json({ error: 'limit' });
-    await redis(['HSET', gameKey(), `${b.g}:${b.id}`, JSON.stringify({ s: b.s, n: cleanNick(b.nick), t: Date.now() })]);
-    if (n === 1) { await redis(['EXPIRE', day, 172800]); await redis(['EXPIRE', gameKey(), 172800]); }
+    if (n === 1) await redis(['EXPIRE', day, 172800]);
+    const field = `${b.g}:${b.id}`, raw = await redis(['HGET', gameKey(), field]);
+    if (!raw || JSON.parse(raw).s < b.s) {
+      await redis(['HSET', gameKey(), field, JSON.stringify({ s: b.s, n: cleanNick(b.nick), t: Date.now() })]);
+      // 10위 밖으로 밀려난 기록은 지웁니다.
+      const flat = await redis(['HGETALL', gameKey()]) ?? [], same = [];
+      for (let i = 0; i < flat.length; i += 2) if (flat[i].startsWith(b.g + ':')) { try { same.push({ f: flat[i], ...JSON.parse(flat[i + 1]) }); } catch { same.push({ f: flat[i], s: 0, t: 0 }); } }
+      const out = same.sort((a, z) => z.s - a.s || a.t - z.t).slice(10).map(x => x.f);
+      if (out.length) await redis(['HDEL', gameKey(), ...out]);
+      delete memo.game;
+    }
     res.status(204).end();
   } catch { res.status(503).json({ error: 'store' }); }
 }
@@ -66,7 +76,7 @@ async function user(b, req, res) {
     const n = await redis(['INCR', day]);
     if (n > 3000) return res.status(429).json({ error: 'limit' });
     if (n === 1) { await redis(['EXPIRE', day, 172800]); await readUsers(); }
-    if (b.x === 1) { await redis(['HDEL', USERS, b.u]); return res.status(204).end(); }
+    if (b.x === 1) { await redis(['HDEL', USERS, b.u]); await redis(['HDEL', gameKey(), ...GAMES.map(g => `${g}:${b.u}`)]); delete memo.game; return res.status(204).end(); }
     const raw = await redis(['HGET', USERS, b.u]), old = raw ? JSON.parse(raw) : null;
     if (!old && await redis(['HLEN', USERS]) >= 5000) return res.status(429).json({ error: 'full' });
     const x = old ?? { t0: now, v: 0, d: 0, m: {} };
@@ -96,11 +106,12 @@ export default async function handler(req, res) {
   if (kind === 'user') return user(req.body, req, res);
   if (kind === 'game') return game(req.body, res);
   const kid = kind === 'kid';
-  if (!(kid || kind === 'adult') || !Number.isInteger(face) || face < 0 || face >= 16 || (kid && !(Number.isInteger(age) && age >= 1 && age <= 10)))
+  if (!(kid || kind === 'adult') || !Number.isInteger(face) || face < 0 || face >= (req.body.p === 1 ? 32 : 16) || (kid && !(Number.isInteger(age) && age >= 1 && age <= 10)))
     return res.status(400).json({ error: 'input' });
   const now = Date.now();
   const entry = { i: randomBytes(5).toString('hex'), t: now, k: kind, f: face, c: String(req.headers['x-vercel-ip-country'] ?? '').slice(0, 2) };
   if (kid) entry.a = age;
+  else if (req.body.p === 1) entry.p = 1; // 부모님용 화면이 키즈 프로필의 캐릭터를 그대로 쓴 경우(별명은 남기지 않음)
   else if (typeof nick === 'string') entry.n = nick.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12);
   try {
     // 누군가 기록을 마구 보내 무료 한도를 다 쓰지 않도록 하루 2,000건까지만 받습니다.

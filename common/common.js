@@ -87,8 +87,8 @@ function log(data, key) {
 // 버튼 전체가 하나의 스위치입니다. 어디를 눌러도 다른 언어로 바뀝니다.
 const toggle = lang => `<button type="button" class="langs" data-lang="${lang === 'en' ? 'ko' : 'en'}" aria-label="${lang === 'en' ? '한국어로 바꾸기' : 'Switch to English'}">${[['ko', '한글'], ['en', 'Eng.']].map(([v, t]) => `<span class="${v === lang ? 'on' : ''}" lang="${v}">${FLAG[v]}<span>${t}</span></span>`).join('')}</button>`;
 
-// 뉴스홈 상단 줄(프로필 + 언어)과 첫 접속 프로필 선택 창
-function news(lang, { ask = true } = {}) {
+// 뉴스홈 상단 줄(프로필 + 언어)
+function news(lang) {
   const T = (ko, en) => lang === 'en' ? en : ko;
   const bar = document.getElementById('util');
   bar.innerHTML = `<button type="button" class="me"></button>${toggle(lang)}`;
@@ -98,70 +98,12 @@ function news(lang, { ask = true } = {}) {
     try { localStorage.setItem('lang', b.dataset.lang); } catch {}
     location.href = b.dataset.lang === 'en' ? '/parents/en/' : '/parents/?lang=ko';
   };
-  const me = bar.querySelector('.me');
-  const chip = () => {
-    const p = read('arv-profile');
-    me.innerHTML = p ? `${adultFace(p.face)}<span></span>` : `<span>${T('프로필 선택', 'Choose profile')}</span>`;
-    if (p) me.querySelector('span').textContent = p.nick ? T(`${p.nick}님, 반가워요`, `Hi, ${p.nick}`) : T('반가워요', 'Welcome back');
-  };
-  const record = () => {
-    const p = read('arv-profile');
-    if (p) log({ kind: 'adult', face: p.face, nick: p.over14 ? p.nick : '' }, 'adult');
-  };
-  const open = () => {
-    const current = read('arv-profile');
-    let pick = current?.face ?? null;
-    const d = document.createElement('div');
-    d.className = 'sheet';
-    d.setAttribute('role', 'dialog');
-    d.setAttribute('aria-modal', 'true');
-    d.setAttribute('aria-labelledby', 'sheetTitle');
-    d.innerHTML = `<form><h2 id="sheetTitle">${T('안녕하세요, 프로필을 선택해 주세요', 'Hello! Choose your profile')}</h2>
-      <div class="faces">${ADULTS.map((a, i) => `<button type="button" data-i="${i}" aria-pressed="${i === pick}" aria-label="${T('캐릭터', 'Character')} ${i + 1}">${adultFace(i)}</button>`).join('')}</div>
-      <label>${T('별명 (실명은 쓰지 마세요)', 'Nickname (not your real name)')}<input maxlength="12" autocomplete="off"></label>
-      <label class="check"><input type="checkbox">${T('만 14세 이상이에요. 별명을 접속 기록에 남겨도 좋아요.', "I'm 14 or older. My nickname may be saved in the visit log.")}</label>
-      <p>${T('접속 시각·국가·캐릭터를 30일 동안 기록해요.', 'We log visit time, country and character for 30 days.')} <a href="/privacy.html">${T('개인정보 안내', 'Privacy')}</a></p>
-      <button class="go" disabled>${T('시작하기', 'Start')}</button>
-      <div class="links"><button type="button" class="skip">${current ? T('닫기', 'Close') : T('둘러보기(건너뛰기)', 'Just browse (skip)')}</button>${current ? `<button type="button" class="del">${T('프로필 삭제', 'Delete profile')}</button>` : ''}</div></form>`;
-    const form = d.querySelector('form'), nick = form.querySelector('input'), over = form.querySelector('[type=checkbox]'), go = form.querySelector('.go');
-    nick.value = current?.nick || '';
-    over.checked = !!current?.over14;
-    go.disabled = pick === null;
-    let shut;
-    const close = () => shut();
-    d.querySelector('.faces').onclick = e => {
-      const b = e.target.closest('button');
-      if (!b) return;
-      pick = Number(b.dataset.i);
-      d.querySelectorAll('.faces button').forEach(x => x.setAttribute('aria-pressed', x === b));
-      go.disabled = false;
-    };
-    form.onsubmit = e => {
-      e.preventDefault();
-      if (pick === null) return;
-      write('arv-profile', { face: pick, nick: nick.value.trim(), over14: over.checked });
-      close();
-      record();
-    };
-    form.querySelector('.skip').onclick = () => { try { sessionStorage.setItem('arv-skip', '1'); } catch {} close(); };
-    form.querySelector('.del')?.addEventListener('click', () => { write('arv-profile', null); close(); });
-    shut = dialog(d, form, () => {
-      document.body.style.overflow = '';
-      if (!read('arv-profile')) try { sessionStorage.setItem('arv-skip', '1'); } catch {}
-      chip();
-    });
-    document.body.style.overflow = 'hidden';
-    d.querySelector('.faces button').focus({ preventScroll: true });
-  };
-  me.onclick = open;
-  chip();
-  let skipped = false;
-  try { skipped = !!sessionStorage.getItem('arv-skip'); } catch {}
-  if (read('arv-profile')) record();
-  else if (ask && !skipped && !isBot()) {
-    if (document.documentElement.classList.contains('gated')) addEventListener('arv-parent', open, { once: true });
-    else open();
-  }
+  // 부모님용 화면은 키즈에서 쓰는 프로필을 그대로 씁니다. 바꾸거나 만들 때는 키즈 프로필 화면으로 갑니다.
+  const me = bar.querySelector('.me'), kids = read('kids-profiles', []), p = kids.find(x => x.id === read('kids-cur', '')) || kids[0];
+  me.innerHTML = p && KIDS[p.face] ? `${kidFace(p.face)}<span></span>` : `<span>${T('프로필 만들기', 'Make a profile')}</span>`;
+  if (p && KIDS[p.face]) me.querySelector('span').textContent = p.nick || T(KIDS[p.face][0], KIDS[p.face][1]);
+  me.onclick = () => { location.href = '/#profile'; };
+  if (p && KIDS[p.face]) log({ kind: 'adult', face: p.face, p: 1 }, 'adult');
 }
 
 // 모든 팝업의 닫기 동작: ESC, X 버튼, 바깥 누르기, 휴대폰 뒤로가기. 닫으면 열기 전 버튼으로 돌아갑니다.

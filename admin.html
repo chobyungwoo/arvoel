@@ -92,7 +92,7 @@ button.go{background:#14803c}.meta .plan{background:#ffe9a8}.move input{width:au
   <div class="tools"><button type="button" id="uLoad">새로 불러오기</button><button type="button" id="uCsv" class="grey">CSV 내려받기</button><select id="uSort" aria-label="정렬"><option value="t">최근 접속순</option><option value="v">접속수 많은 순</option><option value="d">체류시간 긴 순</option><option value="h">오늘 도장 많은 순</option></select><select id="uAge" aria-label="나이"><option value="">모든 나이</option></select><select id="uCountry" aria-label="국가"><option value="">모든 국가</option></select></div>
   <p id="uMsg" class="msg" role="status"></p><p id="uTotal"></p>
   <div class="scroll"><table class="utable"><thead><tr><th>유저</th><th>나이</th><th>국가</th><th>누적 접속</th><th>누적 체류</th><th>오늘 도장</th><th>모은 도장</th><th>레벨</th><th>첫 접속</th><th>마지막 접속</th><th>많이 쓴 메뉴</th><th>이어하기</th><th></th></tr></thead><tbody id="uRows"></tbody></table></div>
-  <h2>오늘의 어른 게임 순위</h2><button type="button" id="gLoad">게임 순위 불러오기</button><p id="gMsg" class="msg" role="status"></p><ul id="gRows"></ul>
+  <h2>게임 순위 (게임마다 10위까지)</h2><button type="button" id="gLoad">게임 순위 불러오기</button><p id="gMsg" class="msg" role="status"></p><ul id="gRows"></ul>
   </div>
   <div data-panel="logs" class="narrow" hidden><h2>접속 기록 (최근 30일)</h2><div data-help="logs"></div>
   <button type="button" id="loadLogs">기록 불러오기</button>
@@ -142,7 +142,7 @@ function showLogs() {
     const tr = document.createElement('tr');
     x.cells.forEach((c, i) => {
       const td = document.createElement('td');
-      if (i === 1) { td.innerHTML = x.e.k === 'kid' ? ARV.kidFace(x.e.f) : ARV.adultFace(x.e.f); td.title = x.e.k === 'kid' ? ARV.KIDS[x.e.f][0] : ARV.ADULTS[x.e.f][1]; }
+      if (i === 1) { td.innerHTML = x.e.k === 'kid' || x.e.p ? ARV.kidFace(x.e.f) : ARV.adultFace(x.e.f); td.title = x.e.k === 'kid' || x.e.p ? ARV.KIDS[x.e.f][0] : ARV.ADULTS[x.e.f][1]; }
       else td.textContent = c;
       tr.append(td);
     });

@@ -1,4 +1,4 @@
-// 보호자용 킬링타임 게임 3개. 그림은 이모지·도형, 소리는 기기에서 만듭니다. 내 최고 점수는 이 기기에, 오늘 10위 안에 든 점수와 이름만 서버에 이틀 동안 둡니다.
+// 보호자용 킬링타임 게임 3개. 그림은 이모지·도형, 소리는 기기에서 만듭니다. 내 최고 점수는 이 기기에, 10위 안에 든 점수와 키즈 프로필 별명만 서버에 둡니다.
 const $ = id => document.getElementById(id);
 const load = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -163,53 +163,60 @@ function over() {
   draw();
   if (s) offer(s);
 }
-// 오늘의 순위(한국 시간). 저장소를 아끼려고 오늘 내 최고점이 10위 안에 들 때만 보냅니다.
+// 순위(게임마다 10위까지, 초기화 없음). 이름과 번호는 키즈 프로필의 것을 그대로 씁니다.
 let ranks = null, ranksAt = 0;
-const kst = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+const sent = {};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const mine = () => { try { const x = JSON.parse(load('arv-game-day-' + id, '')); if (x.d === kst()) return x; } catch {} return { d: kst(), s: 0, sent: 0 }; };
-const keep = x => save('arv-game-day-' + id, JSON.stringify(x));
-const nick = () => load('arv-game-nick', null);
-const myId = () => { let u = load('arv-game-id', ''); if (!/^[0-9a-f]{16}$/.test(u)) { u = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); save('arv-game-id', u); } return u; };
+const json = (k, d) => { try { return JSON.parse(load(k, '')) ?? d; } catch { return d; } };
+const profile = () => { const list = json('kids-profiles', []); return list.find(p => p.id === json('kids-cur', '')) || list[0] || null; };
+// 프로필마다 하나인 번호입니다. 키즈 이용 기록과 같은 번호라서, 프로필을 지우면 순위 기록도 함께 지워집니다.
+const uid = p => {
+  let u = json('kids-uid-' + p.id, '');
+  if (!/^[0-9a-f]{16}$/.test(u)) { u = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); save('kids-uid-' + p.id, JSON.stringify(u)); }
+  return u;
+};
+const myName = p => (p.ok && p.nick) || '';
+// 보호자가 이용 기록을 끄면 순위에도 올리지 않습니다.
+const off = () => json('kids-nolog', false) === true;
 function board() {
-  const k = myId().slice(0, 6), x = mine(), list = (ranks?.day === kst() ? ranks[id] : []).filter(r => r.k !== k || !x.sent), sc = x.sent;
-  if (sc) { const at = list.findIndex(r => r.s < sc); list.splice(at < 0 ? list.length : at, 0, { n: nick() || '', s: sc, me: true }); }
+  const p = profile(), k = p ? uid(p).slice(0, 6) : '';
+  let list = (ranks[id] || []).map(r => ({ ...r, me: r.k === k }));
+  const s = p && !off() ? sent[id + p.id] || 0 : 0;
+  if (s > (list.find(r => r.me)?.s ?? 0)) {
+    list = list.filter(r => !r.me);
+    const at = list.findIndex(r => r.s < s);
+    list.splice(at < 0 ? list.length : at, 0, { n: myName(p), s, me: true });
+  }
   return list.slice(0, 10);
 }
 async function showRank() {
-  if (!ranks || ranks.day !== kst() || Date.now() - ranksAt > 300000) {
+  if (!ranks || Date.now() - ranksAt > 300000) {
     try { const r = await fetch('/api/log?rank=game'); if (!r.ok) throw 0; ranks = await r.json(); ranksAt = Date.now(); } catch { ranks = null; }
   }
   const box = $('rank');
   if (!box || !id) return;
   box.hidden = !ranks;
   if (!ranks) return;
-  const list = board();
-  box.innerHTML = `<h2>🏆 ${T('오늘의 순위', "Today's ranking")}</h2>${list.length ? `<ol>${list.map((r, i) => `<li class="${r.me ? 'me' : ''}"><b>${['🥇', '🥈', '🥉'][i] ?? i + 1}</b><span>${esc(r.n || T('손님', 'Guest'))}</span><em>${r.s}</em></li>`).join('')}</ol>` : `<p>${T('아직 기록이 없어요. 1위에 도전하세요!', 'No scores yet. Take first place!')}</p>`}${nick() === null ? '' : `<button type="button" id="rename">${T('이름 바꾸기', 'Change name')}</button>`}`;
-  if ($('rename')) $('rename').onclick = () => { const v = prompt(T('순위표에 보일 이름(8자까지). 진짜 이름은 쓰지 마세요.', 'Name for the ranking (up to 8 letters). Do not use your real name.'), nick() || ''); if (v === null) return; save('arv-game-nick', v.trim().slice(0, 8)); const x = mine(); if (x.sent) submit(x.sent); showRank(); };
+  const list = board(), p = profile();
+  const who = off() ? T('이용 기록을 꺼 두어 순위에 올리지 않아요.', 'Usage records are off, so scores are not ranked.')
+    : p ? T(`${esc(myName(p) || '친구')} 이름으로 순위에 올라가요.`, `Ranked as ${esc(myName(p) || 'Friend')}.`)
+      : `<a href="/#profile">${T('키즈에서 프로필을 만들면 순위에 이름이 남아요.', 'Make a kids profile to get on the board.')}</a>`;
+  box.innerHTML = `<h2>🏆 ${T('순위 TOP 10', 'Top 10')}</h2>${list.length ? `<ol>${list.map((r, i) => `<li class="${r.me ? 'me' : ''}"><b>${['🥇', '🥈', '🥉'][i] ?? i + 1}</b><span>${esc(r.n || T('친구', 'Friend'))}</span><em>${r.s}</em></li>`).join('')}</ol>` : `<p>${T('아직 기록이 없어요. 1위에 도전해 보세요!', 'No scores yet. Be the first!')}</p>`}<p class="who">${who}</p>`;
 }
-const canRank = s => { if (ranks?.day !== kst()) return false; const l = ranks[id].filter(r => r.k !== myId().slice(0, 6)); return l.length < 10 || s > l[9].s; };
-async function submit(s) {
-  const g = id;
+async function offer(s) {
+  const p = profile(), g = id;
+  if (!p || off()) return;
+  if (!ranks) await showRank();
+  if (!ranks || g !== id) return;
+  const u = uid(p), mine = Math.max(sent[g + p.id] || 0, ranks[g].find(r => r.k === u.slice(0, 6))?.s || 0);
+  const others = ranks[g].filter(r => r.k !== u.slice(0, 6));
+  if (s <= mine || (others.length >= 10 && s <= others[9].s)) return;
   try {
-    const r = await fetch('/api/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'game', g, s, id: myId(), nick: nick() || '' }) });
-    if (!r.ok) return false;
-    if (g === id) { keep({ ...mine(), sent: s }); showRank(); }
-    return true;
-  } catch { return false; }
-}
-function offer(s) {
-  const x = mine();
-  if (s > x.s) { x.s = s; keep(x); }
-  if (x.s <= x.sent || !canRank(x.s)) return;
-  if (nick() !== null) return submit(x.s);
-  $('go').insertAdjacentHTML('beforebegin', `<form id="join"><label for="nick">${T('오늘 10위 안이에요! 이름을 남길까요?', 'Top 10 today! Leave a name?')}</label><div><input id="nick" maxlength="8" autocomplete="off" placeholder="${T('비우면 손님', 'Blank = Guest')}"><button>${T('올리기', 'Submit')}</button></div><small>${T('누구나 볼 수 있어요. 진짜 이름은 쓰지 마세요.', 'Anyone can see it. Do not use your real name.')}</small></form>`);
-  $('join').onsubmit = async e => {
-    e.preventDefault();
-    save('arv-game-nick', $('nick').value.trim().slice(0, 8));
-    const f = $('join'); f.querySelector('button').disabled = true;
-    f.textContent = await submit(x.s) ? T('순위에 올렸어요!', 'You are on the board!') : T('지금은 올릴 수 없어요.', 'Could not submit right now.');
-  };
+    const r = await fetch('/api/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'game', g, s, id: u, nick: myName(p) }) });
+    if (!r.ok) return;
+    sent[g + p.id] = s;
+    showRank();
+  } catch {}
 }
 // 끝나자마자 잘못 눌러 바로 시작되지 않게 잠깐 기다립니다.
 function press() {

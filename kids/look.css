@@ -311,3 +311,16 @@ main .is-done.on,main button.is-done[aria-pressed=true]{outline:3px solid #1d215
 .ti [transform]{transform-box:view-box;transform-origin:0 0}
 .people .card button.del[data-code]{font-size:17px;white-space:nowrap}
 @media (max-width:480px){.break.code h1{font-size:21px;padding:8px 40px 4px}.break.code .big{font-size:19px}}
+/* 음악: 건반·드럼 고르기와 드럼 */
+.mtabs{display:flex;gap:8px;justify-content:center;margin-bottom:8px}.mtabs a{display:flex;align-items:center;min-height:44px;padding:0 20px;border:2px solid #1d2150;border-radius:999px;background:#fff;color:#1d2150;font-weight:700;text-decoration:none}.mtabs a.on{background:#ffd23f}
+.drums{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;justify-items:center;max-width:620px;margin:10px auto 0;touch-action:none;user-select:none;-webkit-user-select:none}
+main .drums button{grid-column:span 2;width:100%;aspect-ratio:1;max-width:190px;margin:0;border-radius:50%;border:8px solid var(--c);background:#fff;box-shadow:0 0 0 2px #1d2150,0 6px 0 2px #1d2150;touch-action:none;font-size:max(var(--min),calc(var(--k)*17px))}
+main .drums button:nth-child(4),main .drums button:nth-child(5){grid-column:span 3}
+main .drums button.next{background:var(--c);animation:drum-next .7s ease-in-out infinite alternate}
+main .drums button.down{transform:translateY(5px) scale(.96)}
+@keyframes drum-next{to{transform:scale(1.06)}}
+.beats{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.beats i{display:flex;flex-direction:column;gap:2px;justify-content:center;width:26px;min-height:34px;padding:3px;border:2px solid #c9cadb;border-radius:9px;background:#fff}.beats i.now{border-color:#1d2150;transform:scale(1.15)}.beats i.past{opacity:.35}.beats span{height:11px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){main .drums button.next{animation:none}}
+/* 아래쪽 부모님용 링크 */
+footer a#parents{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 16px 6px 8px;margin:4px;border:2px solid #1d2150;border-radius:999px;background:linear-gradient(120deg,#ffe3f0,#fff3c4);color:#1d2150;font-weight:700;text-decoration:none;box-shadow:0 3px 0 #1d2150;vertical-align:middle}
+footer a#parents svg{width:30px;height:30px;flex:none}

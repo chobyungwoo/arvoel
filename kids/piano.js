@@ -52,7 +52,7 @@ export function open() {
       }
     } catch {}
   };
-  app.innerHTML = `<h1>${T('음악', 'Music')}</h1>${young ? `<p>${T('👨‍👩‍👧 어른과 함께 해요.', '👨‍👩‍👧 Play with a grown-up.')}</p>` : ''}
+  app.innerHTML = `${musicTabs('piano')}<h1>${T('음악', 'Music')}</h1>${young ? `<p>${T('👨‍👩‍👧 어른과 함께 해요.', '👨‍👩‍👧 Play with a grown-up.')}</p>` : ''}
     <div class="row songs" role="group" aria-label="${T('놀이 고르기', 'Choose')}"><button type="button" data-song="">🎹 ${T('마음대로 치기', 'Free play')}</button>${SONGS.map((s, i) => `<button type="button" data-song="${i}">🎵 ${T(...s.name)}</button>`).join('')}</div>
     <svg class="staff" viewBox="0 0 660 182" role="img" aria-label="${T('악보', 'Sheet music')}" fill="none" stroke="#1d2150" stroke-width="1.5" hidden></svg>
     <div class="row" style="justify-content:center;align-items:center;margin:4px 0"><button type="button" id="demo" hidden></button><p class="tune" role="status"></p></div><div class="meter" hidden><span></span></div>
