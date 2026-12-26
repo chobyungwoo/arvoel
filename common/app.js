@@ -20,7 +20,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // Safari와 홈 화면 앱은 저장 공간이 따로라서, 코드로 옮깁니다.
-const WANT = k => /^kids-(profiles|cur|words|stamps|moved|level|sfx|sound|who|voice-(ko|en)|(st|deco|rec|done|code|spent|pass|uid)-[a-z0-9]+)$/.test(k) || ['arv-profile', 'scraps', 'saved-en', 'lang'].includes(k);
+const WANT = k => /^kids-(profiles|cur|words|stamps|moved|level|sfx|sound|who|voice-(ko|en)|(st|deco|rec|done|code|spent|pass|uid|wear)-[a-z0-9]+)$/.test(k) || ['arv-profile', 'scraps', 'saved-en', 'lang'].includes(k);
 function exportCode() {
   const data = {};
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (WANT(k)) data[k] = localStorage.getItem(k); }

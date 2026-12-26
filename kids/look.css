@@ -332,3 +332,45 @@ main .drums button.down{transform:none}main .drums button.down svg{transform:tra
 footer a#parents{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 16px 6px 8px;margin:4px;border:2px solid #1d2150;border-radius:999px;background:linear-gradient(120deg,#ffe3f0,#fff3c4);color:#1d2150;font-weight:700;text-decoration:none;box-shadow:0 3px 0 #1d2150;vertical-align:middle}
 footer a#parents svg{width:30px;height:30px;flex:none}
 .rank .nat{flex:none;width:24px;line-height:0;text-align:center}.rank .nat svg{width:24px;height:16px;border:1px solid #c9cadb;border-radius:2px}.rank .nat.cc{font-size:11px;line-height:16px;font-weight:700}.rank:not(.open) .nat{order:2}
+@media (min-width:700px){
+.drumroom{display:grid;grid-template-columns:minmax(210px,290px) minmax(0,1fr);gap:16px;align-items:start}
+.drumside h1{margin:4px 0 8px}.drumside .songs{display:grid;grid-template-columns:1fr 1fr;gap:8px 6px}.drumside .songs button{margin:0;padding:4px 6px;min-height:44px;line-height:1.25;font-size:15px}.drumside .songs button:first-child{grid-column:1/-1}
+.drumroom .drums{justify-self:center;margin:0;max-width:100%}
+}
+/* 엘의 공주 정원 옷입히기 */
+.pz-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 8px}.pz-top h1{flex:1;min-width:180px;margin:0}.pz-top button{margin:0;min-height:48px;padding:4px 14px;font-size:16px}.pz-stars{padding:8px 14px;border-radius:999px;background:#ffd23f;font-weight:700}
+.pz-room{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;grid-template-areas:"stage" "cats" "items"}
+main .pz-stage{grid-area:stage;position:relative;height:min(52vh,430px);min-height:300px;width:100%;margin:0;padding:0;overflow:hidden;border:3px solid #1d2150;border-radius:22px;background:#bfe6ff;box-shadow:none}
+.pz-stage svg{position:absolute;inset:0;width:100%;height:100%}
+.pz-say{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:max-content;max-width:90%;padding:8px 14px;border:2px solid #1d2150;border-radius:18px;background:#fff;color:#1d2150;font-size:17px;line-height:1.35}.pz-say[hidden]{display:none}
+.pz-cats{grid-area:cats;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.pz-items{grid-area:items;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}
+main .pz-cats button,main .pz-items button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;margin:0;padding:4px 2px;border:3px solid #1d2150;border-radius:16px;background:#fff;box-shadow:none;line-height:1.2}
+main .pz-cats button{min-height:66px}.pz-cats svg{width:100%;height:34px}.pz-cats b{font-size:13px}
+main .pz-items button{min-height:112px}.pz-items svg{width:100%;height:72px}.pz-items small{font-size:13px}
+main .pz-cats button[aria-pressed=true]{background:#ffd23f}main .pz-items button[aria-pressed=true]{background:#ffe3ef;border-color:#e02f74}
+main .pz-items button.lock{background:#eef0f6}.pz-items .lock svg{filter:grayscale(1);opacity:.3}
+.pz-hint{text-align:center;margin:8px 0 0;font-size:16px}
+.pz-walk{animation:pz-walk 10s ease-in-out infinite}.pz-stage.stay .pz-walk{animation:none}
+.pz-breathe{animation:pz-breathe 2.6s ease-in-out infinite;transform-origin:150px 420px}
+.pz-skirt{animation:pz-sway 2.6s ease-in-out infinite;transform-origin:150px 250px}
+.pz-eyes{animation:pz-blink 4s infinite;transform-origin:150px 138px}
+.pz-pet{animation:pz-hop 1.8s ease-in-out infinite}
+.pz-act{transform-origin:150px 300px}.pz-act.spin{animation:pz-spin .9s ease-in-out}.pz-act.jump{animation:pz-jump .9s ease-in-out}.pz-act.wave .pz-arm,.pz-act.wave .pz-prop{animation:pz-wave .4s ease-in-out 3;transform-origin:178px 214px}
+@keyframes pz-walk{0%,100%{transform:translateX(-34px)}50%{transform:translateX(24px)}}
+@keyframes pz-breathe{50%{transform:scaleY(1.012)}}@keyframes pz-sway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}
+@keyframes pz-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes pz-hop{50%{transform:translateY(-7px)}}
+@keyframes pz-spin{25%{transform:scaleX(.1) translateY(-10px)}50%{transform:scaleX(-1) translateY(-16px)}75%{transform:scaleX(.1) translateY(-10px)}}
+@keyframes pz-jump{40%{transform:translateY(-36px)}60%{transform:translateY(-36px)}}
+@keyframes pz-wave{50%{transform:rotate(-18deg)}}
+@media (min-width:700px){
+.pz-room{grid-template-columns:96px minmax(0,1fr) minmax(200px,300px);grid-template-areas:"cats stage items";grid-template-rows:minmax(0,1fr)}
+main .pz-stage{height:100%;min-height:0}
+.pz-cats{grid-template-columns:1fr;grid-template-rows:repeat(6,minmax(0,1fr));min-height:0}main .pz-cats button{min-height:0;overflow:hidden}.pz-cats svg{flex:1;min-height:0;height:0}
+.pz-items{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));min-height:0}main .pz-items button{min-height:0;overflow:hidden}.pz-items svg{flex:1;min-height:0;height:0}
+}
+@media (prefers-reduced-motion:reduce){.pz-walk,.pz-breathe,.pz-skirt,.pz-eyes,.pz-pet,.pz-act,.pz-act *{animation:none!important}}
+/* 세운 태블릿: 버튼을 위에 모으고 북을 아래에 크게 */
+@media (min-width:700px) and (orientation:portrait){.drumroom{display:block}.drumside{text-align:center}.drumside .songs{grid-template-columns:repeat(4,1fr)}.drumside .songs button:first-child{grid-column:auto}.drumroom .drums{margin:8px auto 0}}
+/* 휴대폰: 윗줄을 한 줄로 줄여 옷 목록이 바로 보이게 */
+@media (max-width:699px){.pz-top{flex-wrap:nowrap;gap:6px}.pz-top h1{min-width:0;font-size:19px}.pz-top span.pz-stars,.pz-top button span{display:none}.pz-top button{min-width:48px;padding:4px}main .pz-stage{height:min(42vh,360px);min-height:250px}main .pz-items button{min-height:96px}.pz-items svg{height:60px}}

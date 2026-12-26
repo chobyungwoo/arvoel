@@ -21,8 +21,18 @@ export function tidy(d) {
     st: arr(d.st).filter(x => x && /^[\w-]{1,60}$/.test(x.id)).slice(0, 6000).map(x => ({ id: x.id, type: TYPES.includes(x.type) ? x.type : 'read', ...(x.title ? { title: str(x.title, 80) } : {}), date: str(x.date, 10) })),
     done: arr(d.done).filter(x => typeof x === 'string' && x.length <= 80 && !/[<>"`]/.test(x)).slice(0, 3000),
     rec: Object.fromEntries(Object.entries(obj(d.rec)).filter(([k, r]) => /^\d{4}-\d\d-\d\d$/.test(k) && Array.isArray(r) && r.length === 4 && r.every(n => Number.isFinite(n) && n >= 0)).sort().slice(-30)),
+    wear: outfit(d.wear),
     deco: Array.isArray(d.deco) ? d.deco.filter(x => typeof x === 'string' && /^[\w-]{1,30}$/.test(x)).slice(0, 60) : null,
   };
+}
+// 공주 옷차림: 종류마다 0~5, 벗은 것은 -1. 나중에 고친 쪽을 씁니다.
+function outfit(v) {
+  if (!v || typeof v !== 'object') return null;
+  const out = {};
+  for (const k of ['hair', 'dress', 'shoes', 'crown', 'prop', 'friend']) if (Number.isInteger(v[k]) && v[k] >= -1 && v[k] <= 5) out[k] = v[k];
+  out.seen = Number.isInteger(v.seen) && v.seen >= 0 && v.seen <= 6 ? v.seen : 0;
+  out.at = Number.isSafeInteger(v.at) && v.at > 0 ? Math.min(v.at, Date.now()) : 0;
+  return out;
 }
 // 두 기기에서 함께 써도 도장과 진행도는 줄지 않습니다. 프로필은 나중에 고친 쪽을 씁니다.
 export function merge(a, b) {
@@ -30,7 +40,7 @@ export function merge(a, b) {
   b.st.forEach(x => { if (!st.has(x.id)) st.set(x.id, x); });
   const rec = { ...a.rec };
   for (const [k, r] of Object.entries(b.rec)) if (!rec[k] || r[0] >= rec[k][0]) rec[k] = r;
-  return tidy({ p: b.p.at >= a.p.at ? b.p : a.p, uid: a.uid || b.uid, st: [...st.values()].sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0), done: [...new Set([...a.done, ...b.done])], rec, deco: b.deco ?? a.deco });
+  return tidy({ p: b.p.at >= a.p.at ? b.p : a.p, uid: a.uid || b.uid, st: [...st.values()].sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0), done: [...new Set([...a.done, ...b.done])], rec, wear: (b.wear?.at ?? -1) >= (a.wear?.at ?? -1) ? b.wear : a.wear, deco: b.deco ?? a.deco });
 }
 
 export async function code(b, req, res) {

@@ -14,7 +14,7 @@ window.CODE = (() => {
 
   const pack = id => {
     const p = list().find(x => x.id === id);
-    return p && { p: { id, face: p.face, age: p.age, nick: p.nick, country: p.country, ok: p.ok, at: p.at || 0 }, uid: get('uid-' + id, ''), st: get('st-' + id, []), done: get('done-' + id, []), rec: get('rec-' + id, {}), deco: get('deco-' + id, null) };
+    return p && { p: { id, face: p.face, age: p.age, nick: p.nick, country: p.country, ok: p.ok, at: p.at || 0 }, uid: get('uid-' + id, ''), st: get('st-' + id, []), done: get('done-' + id, []), wear: get('wear-' + id, null), rec: get('rec-' + id, {}), deco: get('deco-' + id, null) };
   };
   // 받은 기록을 이 기기의 기록과 합칩니다. 이 기기에 있던 것은 지우지 않습니다.
   function absorb(id, d, login) {
@@ -30,6 +30,7 @@ window.CODE = (() => {
     for (const [k, r] of Object.entries(mine?.rec ?? {})) if (!rec[k] || r[0] >= rec[k][0]) rec[k] = r;
     set('rec-' + id, rec);
     if (d.deco && !mine?.deco) set('deco-' + id, d.deco);
+    if (d.wear && !(mine?.wear?.at >= d.wear.at)) set('wear-' + id, d.wear);
     if (d.uid) set('uid-' + id, d.uid);
   }
   async function post(body) {

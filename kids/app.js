@@ -193,7 +193,7 @@ const USE = (() => {
   addEventListener('keydown', act, true);
   addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && Date.now() - sentAt > 5000) send(); });
   setInterval(() => { if (document.visibilityState === 'visible') send(); }, 300000);
-  return { begin, page(name) { if (v) v.m[name] = Math.min(99, (v.m[name] || 0) + 1); }, forget(id) { const u = store.get('uid-' + id, ''); if (u) post({ u, x: 1 }); if (v?.p === id) v = null; ['uid-', 'spent-', 'pass-'].forEach(k => { try { localStorage.removeItem('kids-' + k + id); } catch {} }); } };
+  return { begin, page(name) { if (v) v.m[name] = Math.min(99, (v.m[name] || 0) + 1); }, forget(id) { const u = store.get('uid-' + id, ''); if (u) post({ u, x: 1 }); if (v?.p === id) v = null; ['uid-', 'spent-', 'pass-', 'wear-'].forEach(k => { try { localStorage.removeItem('kids-' + k + id); } catch {} }); } };
 })();
 
 // 프로필 화면 닫기: X, ESC, 바깥 누르기, 휴대폰 뒤로가기. 들어오기 전 화면이 없으면 키즈홈으로 갑니다.
@@ -796,6 +796,7 @@ async function rest(world) {
     app.innerHTML = `<h1>${T('어디에서 쉴까요?', 'Where shall we rest?')}</h1><div class="worlds">${CALM.map(([k, icon, name, about]) => `<a href="#rest/${k}" class="${k} ${dim(k)}"><span>${icon}</span><b style="font-weight:400">${T(...name)}<small>${T(...about)} · ${myStamps().some(x => x.id === `calm-${k}-${current()?.id || 'guest'}-${today()}`) ? T('도장 받음 ✓', 'Stamp earned ✓') : T('3분 쉬면 도장 ★', '3 minutes for a stamp ★')}</small></b></a>`).join('')}${MENU.map(([k, icon, name]) => `<a href="#rest/${k}" class="${k} ${dim(k)}"><span>${icon}</span>${T(...name)}</a>`).join('')}</div>`;
     return;
   }
+  if (world === 'princess') return dressRoom();
   const info = MENU.find(m => m[0] === world), ticket = ++visitNo;
   app.innerHTML = `<div class="row"><button id="sound" aria-pressed="${store.get('sound', true)}"></button></div>
     <h1>${info[1]} ${T(...info[2])}</h1><div id="scene"><p>${T('불러오는 중…', 'Loading…')}</p></div>
@@ -825,15 +826,30 @@ async function rest(world) {
     $('scene').innerHTML = actors.map(a => `<span>${a[1]}</span>`).join('');
   }
   $('names').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (view) { view.select(Number(b.dataset.i)); $('scene').scrollIntoView({ behavior: 'smooth', block: 'start' }); } else talk(Number(b.dataset.i)); };
+  const stopRest = restClock(world);
+  leave = () => { stopRest(); view?.dispose(); };
+}
+// 휴식 화면 공통: 10분이면 눈 쉬기 안내, 보이는 동안 3분을 채우면 완료로 셉니다(도장은 주지 않습니다).
+function restClock(world) {
   const eyes = setTimeout(() => {
     const d = popup(`<h1>👀 ${T('눈을 쉬어요', 'Rest your eyes')}</h1><p>${T('먼 곳을 20초 동안 바라봐요.', 'Look far away for 20 seconds.')}</p><button type="button" class="on">${T('알겠어요', 'OK')}</button>`, T('쉬는 시간', 'Break time'));
     // 팝업이 넣은 기록을 키즈홈으로 바꿔 이동합니다.
     d.querySelector('button:not(.x)').onclick = () => { d.close(true); location.replace('#home'); };
   }, 600000);
-  // 보이는 동안 3분을 채우면 완료로 셉니다(도장은 주지 않습니다).
   let watched = 0;
   const watch = setInterval(() => { if (document.visibilityState === 'visible' && ++watched === 180) markDone('rest:' + world); }, 1000);
-  leave = () => { clearTimeout(eyes); clearInterval(watch); view?.dispose(); };
+  return () => { clearTimeout(eyes); clearInterval(watch); };
+}
+// 엘의 공주 정원(kids/dress.js).
+async function dressRoom() {
+  const ticket = ++visitNo, stopRest = restClock('princess');
+  let shut = null;
+  leave = () => { stopRest(); shut?.(); };
+  app.innerHTML = `<p>${T('불러오는 중…', 'Loading…')}</p>`;
+  try {
+    const lib = await import('/kids/dress.js');
+    if (ticket === visitNo) shut = lib.open();
+  } catch { if (ticket === visitNo) app.innerHTML = `<p>${T('불러오지 못했어요. 인터넷을 확인해 주세요.', 'Could not load. Check your connection.')}</p>`; }
 }
 let visitNo = 0;
 

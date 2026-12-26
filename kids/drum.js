@@ -80,11 +80,11 @@ export function open() {
     b.classList.add('down');
     setTimeout(() => b.classList.remove('down'), 120);
   };
-  app.innerHTML = `${musicTabs('drum')}<h1>${T('드럼 치기', 'Drums')}</h1>${young ? `<p>${T('👨‍👩‍👧 어른과 함께 해요.', '👨‍👩‍👧 Play with a grown-up.')}</p>` : ''}
+  app.innerHTML = `${musicTabs('drum')}<div class="drumroom"><div class="drumside"><h1>${T('드럼 치기', 'Drums')}</h1>${young ? `<p>${T('👨‍👩‍👧 어른과 함께 해요.', '👨‍👩‍👧 Play with a grown-up.')}</p>` : ''}
     <div class="row songs" role="group" aria-label="${T('놀이 고르기', 'Choose')}"><button type="button" data-song="">🥁 ${T('마음대로 치기', 'Free play')}</button>${LESSONS.map((l, i) => `<button type="button" data-song="${i}">${T(...l.name)}</button>`).join('')}</div>
     <div class="row" style="justify-content:center;align-items:center;margin:4px 0"><button type="button" id="demo" hidden></button><p class="tune" role="status"></p></div>
-    <div class="beats" aria-hidden="true" hidden></div>
-    <div class="drums">${PADS.map(p => `<button type="button" data-pad="${p.id}" style="--c:${p.color}">${picture(p.id)}<b>${T(...p.name)}</b></button>`).join('')}</div>`;
+    <div class="beats" aria-hidden="true" hidden></div></div>
+    <div class="drums">${PADS.map(p => `<button type="button" data-pad="${p.id}" style="--c:${p.color}">${picture(p.id)}<b>${T(...p.name)}</b></button>`).join('')}</div></div>`;
   const $ = s => app.querySelector(s), say = t => { $('.tune').textContent = t; };
   const marks = () => { const done = doneSet(); app.querySelectorAll('.songs button').forEach(b => { b.classList.toggle('is-done', b.dataset.song !== '' && done.has('drum:' + b.dataset.song)); }); };
   const mark = () => {
@@ -135,7 +135,22 @@ export function open() {
   $('#demo').onclick = () => { if (demo >= 0) return stop(); reset(); demo = 0; listen(); };
   const onKey = e => { const p = !e.repeat && !e.ctrlKey && !e.metaKey && PADS.find(x => x.key === e.key.toLowerCase()); if (p) press(p.id); };
   addEventListener('keydown', onKey);
+  // 북 그림을 남은 화면 높이에 맞춥니다(가로 700px 이상).
+  const fit = () => {
+    const kit = $('.drums');
+    if (!kit) return;
+    kit.style.width = '';
+    if (innerWidth < 700) return;
+    const high = Math.max(300, innerHeight - (kit.getBoundingClientRect().top + scrollY) - 16);
+    const beside = getComputedStyle(kit.parentElement).display === 'grid' ? $('.drumside').offsetWidth + 16 : 0;
+    kit.style.width = Math.min(kit.parentElement.clientWidth - beside, high / .86, 760) + 'px';
+  };
   choose('');
   marks();
-  return () => { removeEventListener('keydown', onKey); reset(); ctx?.close?.().catch(() => {}); };
+  addEventListener('resize', fit);
+  const later = requestAnimationFrame(fit);
+  // 곡을 고르면 위쪽 높이가 달라지므로 다시 맞춥니다.
+  const watch = new ResizeObserver(() => fit());
+  watch.observe($('.drumside'));
+  return () => { removeEventListener('keydown', onKey); removeEventListener('resize', fit); cancelAnimationFrame(later); watch.disconnect(); reset(); ctx?.close?.().catch(() => {}); };
 }
