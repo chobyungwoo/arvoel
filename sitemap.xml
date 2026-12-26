@@ -12,6 +12,39 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.arvoel.com/parents/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.arvoel.com/parents/en/"/>
   </url>
-  <url><loc>https://www.arvoel.com/about</loc><changefreq>monthly</changefreq>
-  </url>
+<!-- seo -->
+  <url><loc>https://www.arvoel.com/stories/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/turnip/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/pigs/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/tortoise/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/lion/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/bears/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/hen/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/dog/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/sun/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/snowman/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/ducks/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/duckling/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/crow/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/wolf/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/bremen/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/brothers/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/sunmoon/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/rabbit/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/mouse/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/persimmon/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/ant/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/heungbu/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/stars/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/axe/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/goose/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/crane/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/pail/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/bell/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/reed/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/donkey/</loc></url>
+  <url><loc>https://www.arvoel.com/stories/coins/</loc></url>
+  <url><loc>https://www.arvoel.com/guide/math/</loc></url>
+  <url><loc>https://www.arvoel.com/guide/typing/</loc></url>
+  <url><loc>https://www.arvoel.com/about</loc></url>
 </urlset>
