@@ -228,7 +228,7 @@ function page() {
   const h = location.hash.slice(1); id = GAMES[h] ? h : null; mode = 'menu'; ctx = null;
   document.documentElement.lang = en ? 'en' : 'ko'; document.title = T('게임 | 아르볼', 'Games | Arvoel');
   $('logo').href = $('news').href = T('/parents/?lang=ko', '/parents/en/'); $('news').textContent = T('← 리포트', '← Report');
-  $('mute').textContent = muted ? '🔇' : '🔊'; $('mute').ariaLabel = muted ? T('소리 켜기', 'Sound on') : T('소리 끄기', 'Sound off'); $('lang').textContent = T('Eng.', '한글');
+  $('mute').textContent = muted ? '🔇' : '🔊'; $('mute').ariaLabel = muted ? T('소리 켜기', 'Sound on') : T('소리 끄기', 'Sound off'); $('lang').textContent = T('Eng', '한글');
   const n = +en;
   if (!id) {
     $('app').innerHTML = `<h1>${T('🎮 잠깐 쉬어 가는 게임', '🎮 Quick break games')}</h1><div class="pick">${Object.entries(GAMES).map(([k, g]) => `<a href="#${k}"><i>${g.icon}</i><b>${g.name[n]}</b>${g.how[n]}<br><small>${T('최고', 'Best')} ${Number(load('arv-game-' + k, 0)) || 0}</small></a>`).join('')}</div>`;

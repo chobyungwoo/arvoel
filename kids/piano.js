@@ -1,6 +1,8 @@
 // 음악: 건반 치기와 따라 치기. 소리는 파일 없이 기기에서 직접 만듭니다.
 // app.js 의 T, app, addStamp, today, current 를 함께 씁니다.
 const KEYS = [['도', 'C', 261.63, '#ff8f8f'], ['레', 'D', 293.66, '#ffb870'], ['미', 'E', 329.63, '#ffe066'], ['파', 'F', 349.23, '#9be59b'], ['솔', 'G', 392, '#8fd3ff'], ['라', 'A', 440, '#a9bbff'], ['시', 'B', 493.88, '#d3b5ff'], ['도', 'C', 523.25, '#ffb3d9']];
+// 검은 건반: [왼쪽 흰 건반 번호, 음이름, 주파수]. 곡에는 쓰지 않고 마음대로 칠 때 소리가 납니다.
+const BLACK = [[1, 'C#', 277.18], [2, 'D#', 311.13], [4, 'F#', 369.99], [5, 'G#', 415.3], [6, 'A#', 466.16]];
 // 저작권 보호 기간이 끝난 곡조만 쓰고 가사는 넣지 않습니다. 숫자는 건반 순서(1=도 … 8=높은 도), len 은 음 길이(1=8분, 2=4분, 4=2분, 8=온음표, 한 마디는 8), short 는 6살보다 어릴 때 치는 앞부분입니다.
 export const SONGS = [
   // 프랑스 전래 곡조 "Ah! vous dirai-je, maman"(1761년 출판)
@@ -68,8 +70,8 @@ export function open() {
     <div class="row songs" role="group" aria-label="${T('놀이 고르기', 'Choose')}"><button type="button" data-song="">🎹 ${T('마음대로 치기', 'Free play')}</button>${SONGS.map((s, i) => `<button type="button" data-song="${i}">🎵 ${T(...s.name)}</button>`).join('')}</div>
     <svg class="staff" viewBox="0 0 660 182" role="img" aria-label="${T('악보', 'Sheet music')}" fill="none" stroke="#1d2150" stroke-width="1.5" hidden></svg>
     <div class="row" style="justify-content:center;align-items:center;margin:4px 0"><button type="button" id="demo" hidden></button><p class="tune" role="status"></p></div><div class="meter" hidden><span></span></div>
-    <div class="piano">${KEYS.map((k, i) => `<button type="button" data-k="${i}" style="background:${k[3]}" aria-label="${T(i === 7 ? '높은 도' : k[0], i === 7 ? 'high C' : k[1])}">${T(k[0], k[1])}</button>`).join('')}</div>`;
-  const $ = s => app.querySelector(s), keys = [...app.querySelectorAll('.piano button')], say = t => { $('.tune').textContent = t; };
+    <div class="piano">${KEYS.map((k, i) => `<button type="button" data-k="${i}" aria-label="${T(i === 7 ? '높은 도' : k[0], i === 7 ? 'high C' : k[1])}"><span style="--c:${k[3]}">${T(k[0], k[1])}</span></button>`).join('')}${BLACK.map(([after, name], i) => `<button type="button" class="black" data-b="${i}" style="left:${after * 12.5}%" aria-label="${T('검은 건반 ' + name.replace('#', ' 올림'), name.replace('#', ' sharp'))}"></button>`).join('')}</div>`;
+  const $ = s => app.querySelector(s), keys = [...app.querySelectorAll('.piano [data-k]')], say = t => { $('.tune').textContent = t; };
   const mark = () => {
     const now = demo >= 0 ? demo : at;
     keys.forEach((b, i) => b.classList.toggle('next', !!song && i === song.notes[now] - 1));
@@ -118,9 +120,17 @@ export function open() {
     say(fresh ? T('끝까지 쳤어요! 🎉 도장 1개를 받았어요.', 'You finished! 🎉 You earned a stamp.') : T('끝까지 쳤어요! 🎉 오늘 음악 도장은 이미 받았어요.', "You finished! 🎉 You already have today's music stamp."));
     timer = setTimeout(() => { at = 0; mark(); }, 2500);
   };
+  const black = b => {
+    stop();
+    sound(BLACK[b.dataset.b][2]);
+    b.classList.add('down');
+    setTimeout(() => b.classList.remove('down'), 160);
+    if (song && at < song.notes.length) say(T('괜찮아요. 반짝이는 건반을 찾아봐요.', "That's okay. Find the glowing key."));
+  };
+  const hit = b => b.dataset.b === undefined ? press(Number(b.dataset.k)) : black(b);
   // 손가락마다 따로 받아 여러 건반을 함께 누를 수 있습니다. 키보드(Enter)로도 됩니다.
-  $('.piano').onpointerdown = e => { const b = e.target.closest('button'); if (b) { e.preventDefault(); press(Number(b.dataset.k)); } };
-  $('.piano').onclick = e => { const b = e.target.closest('button'); if (b && e.detail === 0) press(Number(b.dataset.k)); };
+  $('.piano').onpointerdown = e => { const b = e.target.closest('button'); if (b) { e.preventDefault(); hit(b); } };
+  $('.piano').onclick = e => { const b = e.target.closest('button'); if (b && e.detail === 0) hit(b); };
   $('.piano').oncontextmenu = e => e.preventDefault();
   $('.songs').onclick = e => { const b = e.target.closest('button'); if (b) choose(b.dataset.song); };
   $('#demo').onclick = () => { if (demo >= 0) return stop(); clearTimeout(timer); at = 0; demo = 0; play(); };

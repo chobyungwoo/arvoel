@@ -102,7 +102,7 @@ function log(data, key) {
 }
 
 // 버튼 전체가 하나의 스위치입니다. 어디를 눌러도 다른 언어로 바뀝니다.
-const toggle = lang => `<button type="button" class="langs" data-lang="${lang === 'en' ? 'ko' : 'en'}" aria-label="${lang === 'en' ? '한국어로 바꾸기' : 'Switch to English'}">${[['ko', '한글'], ['en', 'Eng.']].map(([v, t]) => `<span class="${v === lang ? 'on' : ''}" lang="${v}">${FLAG[v]}<span>${t}</span></span>`).join('')}</button>`;
+const toggle = lang => `<button type="button" class="langs" data-lang="${lang === 'en' ? 'ko' : 'en'}" aria-label="${lang === 'en' ? '한국어로 바꾸기' : 'Switch to English'}">${[['ko', '한글'], ['en', 'Eng']].map(([v, t]) => `<span class="${v === lang ? 'on' : ''}" lang="${v}">${FLAG[v]}<span>${t}</span></span>`).join('')}</button>`;
 
 // 뉴스홈 상단 줄(프로필 + 언어)
 function news(lang) {
