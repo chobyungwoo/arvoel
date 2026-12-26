@@ -197,12 +197,13 @@ body:has(.pager) footer{padding-bottom:96px}
 </head>
 <body>
 <div id="deco" aria-hidden="true"></div>
-<header><div class="bar"><div class="brand"><a href="#home" id="logo"><img src="/logo-arv.png" alt="아르볼 키즈홈" width="403" height="120"></a></div><div class="tools"><button type="button" id="music"></button><div id="langs"></div></div></div>
+<header><div class="bar"><div class="brand"><a href="#home" id="logo"><img src="/logo-arv.png" alt="아르볼 키즈홈" width="403" height="120"></a></div><div class="tools"><button type="button" id="bell" aria-expanded="false" aria-controls="bellBox"></button><button type="button" id="music"></button><div id="langs"></div></div></div>
 <div class="bar"><a href="#profile" id="me"></a><a href="#stamps" class="stamp" id="stamp"></a></div>
+<div id="bellBox" role="status" hidden></div>
 <nav class="moves" aria-label="이동 Navigation"><a href="#home" id="back" hidden>← 뒤로</a><a href="#home" id="kidsHome">🏠 홈</a></nav></header>
 <nav id="mini" hidden aria-label="아르 · 보 · 엘"></nav>
 <main id="app"></main>
-<nav class="seo" aria-label="읽을거리"><p data-en="A free playground with easy news, stories in Korean and English, typing and math. No ads.">아이 눈높이 뉴스와 한글·영어 동화, 타자, 수학을 무료로 즐기는 어린이 놀이터예요. 광고가 없어요.</p><a href="/kids-news" data-en="Kids news">어린이 뉴스</a><a href="/stories/" data-en="30 stories">동화 30편</a><a href="/guide/math/" data-en="Math">수학 문제</a><a href="/guide/typing/" data-en="Typing">타자 연습</a></nav>
+<nav class="seo" aria-label="읽을거리"><a href="/kids-news"><i aria-hidden="true">📰</i><b data-en="Kids news">어린이 뉴스</b></a><a href="/stories/"><i aria-hidden="true">📚</i><b data-en="30 stories">동화 30편</b></a><a href="/guide/math/"><i aria-hidden="true">🔢</i><b data-en="Math">수학 문제</b></a><a href="/guide/typing/"><i aria-hidden="true">⌨️</i><b data-en="Typing">타자 연습</b></a><p data-en="A free playground with easy news, stories in Korean and English, typing and math. No ads.">아이 눈높이 뉴스와 한글·영어 동화, 타자, 수학을 무료로 즐기는 어린이 놀이터예요. 광고가 없어요.</p></nav>
 <footer><a href="/about" id="about">소개</a><a href="/parents/" id="parents">보호자</a><a href="/privacy.html" id="privacy">개인정보 안내</a></footer>
 
 <template id="friends">

@@ -85,8 +85,10 @@ function tale() {
 }
 const taleBlock = () => `<h2>${T('오늘의 동화', "Today's story")}</h2>${tale()}<div class="row end"><a class="btn" href="#stories">${T('동화 더 보기', 'More stories')}</a></div>`;
 async function newsSection(box, limit) {
-  if (!newsOpen()) { box.innerHTML = ageNote() + taleBlock(); return; }
-  const head = t => `${ageNote()}<h2>${t}</h2>`;
+  // 나이 안내는 뉴스 목록에서만 보여주고 홈에서는 뺍니다.
+  const note = limit >= 30 ? ageNote() : '';
+  if (!newsOpen()) { box.innerHTML = note + taleBlock(); return; }
+  const head = t => `${note}<h2>${t}</h2>`;
   box.innerHTML = `${head(T('오늘의 뉴스', "Today's news"))}<div class="state" role="status"><span class="spinner" aria-hidden="true"></span>${T('뉴스를 가져오는 중이에요', 'Loading news')}</div>${taleBlock()}`;
   let items;
   try { items = await fetchNews(); } catch {

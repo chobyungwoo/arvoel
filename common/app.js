@@ -115,6 +115,23 @@ function hint() {
     bar.lastChild.setAttribute('aria-label', T('닫기', 'Close'));
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 }
-addEventListener('load', () => setTimeout(hint, 800));
+// 키즈 화면은 자리를 차지하지 않게 상단 종을 눌렀을 때만 알려 줍니다. 아직 안 본 안내가 있으면 빨간 점이 보입니다.
+function bell() {
+  const b = document.getElementById('bell'), box = document.getElementById('bellBox');
+  const draw = () => {
+    let seen = true;
+    try { seen = !!localStorage.getItem('arv-hint'); } catch {}
+    b.innerHTML = `<span aria-hidden="true">🔔</span>${seen || standalone() ? '' : '<i></i>'}`;
+    b.setAttribute('aria-label', T('알림', 'Notices'));
+    box.innerHTML = `<b>📲 ${standalone() ? T('프로필과 도장을 옮길 수 있어요', 'You can move your profiles and stamps') : T('홈 화면에 추가하면 앱처럼 볼 수 있어요', 'Add to Home Screen to use it like an app')}</b><div class="row"><button type="button" class="on" data-install>${T('방법 보기', 'Show me how')}</button><button type="button" class="shut">${T('닫기', 'Close')}</button></div>`;
+  };
+  const show = on => { if (on) { try { localStorage.setItem('arv-hint', '1'); } catch {} draw(); } box.hidden = !on; b.setAttribute('aria-expanded', on); };
+  b.onclick = () => show(box.hidden);
+  document.addEventListener('click', e => { if (!box.hidden && !e.composedPath().includes(b) && (!box.contains(e.target) || e.target.closest('button'))) show(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) { show(false); b.focus(); } });
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  draw();
+}
+if (document.getElementById('bell')) bell(); else addEventListener('load', () => setTimeout(hint, 800));
 window.ARVAPP = { guide, standalone, exportCode, importCode };
 })();

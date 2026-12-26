@@ -130,15 +130,17 @@ function missionBox() {
 }
 
 // 오늘의 도장 순위(10위까지). 서버 목록은 10분마다 바뀌고, 내 개수는 이 기기에서 바로 더해 보여줍니다. 못 불러오면 숨깁니다.
-let ranks = null, ranksAt = 0;
+let ranks = null, ranksAt = 0, rankOpen = false;
 async function rankBox(box) {
+  const title = `🏆 ${T('오늘의 도장 순위', "Today's stamp ranking")}`;
+  box.innerHTML = `<h2>${title}</h2>`;
   const day = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
   if (!ranks || ranks.day !== day || Date.now() - ranksAt > 600000) {
     try {
       const r = await fetch('/api/log?rank=kids');
-      if (!r.ok) return;
+      if (!r.ok) throw 0;
       ranks = await r.json(); ranksAt = Date.now();
-    } catch { return; }
+    } catch { box.hidden = true; return; }
   }
   const fresh = ranks.day === day, me = current(), k = me && store.get('uid-' + me.id, '').slice(0, 6), mine = me && !store.get('nolog', false) ? myStamps().filter(x => x.date === today()).length : 0;
   let list = fresh ? ranks.list.map(x => ({ ...x, me: !!k && x.k === k })) : [];
@@ -149,11 +151,12 @@ async function rankBox(box) {
     list.splice(at < 0 ? list.length : at, 0, { n: me.ok ? me.nick : '', f: me.face, s: mine, me: true });
   }
   const above = fresh ? Object.entries(ranks.count).reduce((n, [s, c]) => n + (Number(s) > mine ? c : 0), 0) : 0;
-  const out = mine && (list.findIndex(x => x.me) > 9 || above >= 10);
+  const at = list.findIndex(x => x.me), out = mine && (at > 9 || above >= 10), place = out ? above + 1 : at + 1;
   const name = x => esc(x.n || T(...ARV.KIDS[x.f] ?? ['친구', 'Friend']));
   if (out) list = list.filter(x => !x.me);
-  box.innerHTML = `<h2>🏆 ${T('오늘의 도장 순위', "Today's stamp ranking")}</h2>${list.length ? `<ol>${list.slice(0, 10).map((x, i) => `<li class="${x.me ? 'me' : ''}"><b>${['🥇', '🥈', '🥉'][i] ?? i + 1}</b><span class="face">${ARV.kidFace(x.f)}</span><span class="n">${name(x)}</span><span>★${x.s}</span></li>`).join('')}</ol>` : `<p>${T('아직 아무도 없어요. 첫 도장을 받아 봐요!', 'No one yet. Earn the first stamp!')}</p>`}${out ? `<p>${T(`나는 지금 ${above + 1}위 · ★${mine}`, `You are number ${above + 1} · ★${mine}`)}</p>` : ''}${me?.nick && !me.ok ? `<p class="fine">${T('프로필에서 저장하기를 누르면 별명으로 나와요.', 'Save your profile to show your nickname.')}</p>` : ''}`;
-  box.hidden = false;
+  box.classList.toggle('open', rankOpen);
+  box.innerHTML = `<h2>${title}${list.length > 3 ? `<button type="button" class="more" aria-expanded="${rankOpen}">${rankOpen ? T('접기 ▴', 'Less ▴') : T('10위까지 ▾', 'Top 10 ▾')}</button>` : ''}</h2>${list.length ? `<ol>${list.slice(0, 10).map((x, i) => `<li class="${x.me ? 'me' : ''}"><b>${['🥇', '🥈', '🥉'][i] ?? i + 1}</b><span class="face">${ARV.kidFace(x.f)}</span><span class="n">${name(x)}</span><span>★${x.s}</span></li>`).join('')}</ol>` : `<p>${T('아직 아무도 없어요. 첫 도장을 받아 봐요!', 'No one yet. Earn the first stamp!')}</p>`}${mine && place > 3 ? `<p class="meline">${T(`나는 지금 ${place}위 · ★${mine}`, `You are number ${place} · ★${mine}`)}</p>` : ''}${me?.nick && !me.ok ? `<p class="fine">${T('프로필에서 저장하기를 누르면 별명으로 나와요.', 'Save your profile to show your nickname.')}</p>` : ''}`;
+  box.querySelector('.more')?.addEventListener('click', () => { rankOpen = !rankOpen; rankBox(box).then(() => box.querySelector('.more')?.focus({ preventScroll: true })); });
 }
 
 // 키즈 프로필: 이 기기에만 저장합니다. 접속 기록에는 캐릭터와 나이만 보냅니다.
@@ -363,9 +366,9 @@ function stamps() {
 const PAL_NAMES = [['아르', 'Ar'], ['보', 'Vo'], ['엘', 'El']];
 const ROLES = ['dino', 'robot', 'princess'];
 const GUIDE = [
-  { go: '#stories', x: '15%', ko: ['안녕! 나는 공룡 아르야. 이야기를 듣고 읽어 봐. 모르는 낱말은 콕 눌러!', '아르와 이야기 읽기'], en: ["Hi! I'm Ar the dinosaur. Listen to a story and read it. Tap a word you don't know!", 'Read with Ar'] },
-  { go: '#typing', x: '50%', ko: ['삐리빅! 나는 로봇 보야. 한글과 영어 타자를 같이 연습하자.', '보와 타자 치기'], en: ["Beep beep! I'm Vo the robot. Let's practice typing Korean and English.", 'Type with Vo'] },
-  { go: '#rest', x: '85%', ko: ['안녕, 나는 공주 엘이야. 공부한 다음에는 휴식 시간! 아르와 보도 만나 볼래?', '엘과 쉬러 가기'], en: ["Hi, I'm Princess El. After study, take a break! Come and meet Ar and Vo.", 'Rest with El'] }
+  { x: '15%', ko: ['안녕! 나는 공룡 아르야. 이야기를 듣고 읽어 봐. 모르는 낱말은 콕 눌러!'], en: ["Hi! I'm Ar the dinosaur. Listen to a story and read it. Tap a word you don't know!"] },
+  { x: '50%', ko: ['삐리빅! 나는 로봇 보야. 한글과 영어 타자를 같이 연습하자.'], en: ["Beep beep! I'm Vo the robot. Let's practice typing Korean and English."] },
+  { x: '85%', ko: ['안녕, 나는 공주 엘이야. 공부한 다음에는 휴식 시간! 아르와 보도 만나 볼래?'], en: ["Hi, I'm Princess El. After study, take a break! Come and meet Ar and Vo."] }
 ];
 let pal = 0, miniWatch = null;
 // 위의 큰 친구들이 화면에서 벗어나면 작은 메뉴를 맨 위에 붙입니다.
@@ -385,9 +388,8 @@ function dropMini() { miniWatch?.disconnect(); miniWatch = null; document.getEle
 function home() {
   const tile = (href, color, icon, title, small) => `<a href="${href}" style="background:${color}">${icon}${title}<small>${small}</small></a>`;
   app.innerHTML = `<div class="home">
-  <section class="stage" aria-label="${T('친구 메뉴', 'Friends menu')}"><div class="bubble" id="bubble" aria-live="polite"></div><div class="friends" id="cast"></div>
-    <div class="row" style="justify-content:center">${listen('id="hear"', T('들려줘', 'Read it to me'))}<a id="go" class="btn on"></a></div></section>
-  <div id="today"></div>
+  <section class="stage" aria-label="${T('친구 메뉴', 'Friends menu')}"><div class="bubble" id="bubble" aria-live="polite"></div><div class="friends" id="cast"></div></section>
+  <section class="rank" id="rank"></section>
   <div class="side"><div class="tiles">
   ${tile('#stories', '#c7a6ff', ICONS.books, T('동화 이야기', 'Story Time'), T('우리나라 · 세계 동화', 'Tales from Korea and the world'))}
   ${tile('#typing', '#6fe0a0', ICONS.typing, T('타자', 'Typing'), T('한글, 영어 자판, 타자게임', 'Korean & English keys, typing game'))}
@@ -396,8 +398,8 @@ function home() {
   ${tile('#art', '#ffb59a', ICONS.art, T('미술', 'Art'), T('그리기 · 색칠하기', 'Draw · Colour'))}
   ${tile('#rest', '#ff9ccb', ICONS.rest, T('휴식시간', 'Break Time'), T('물멍 · 불멍 · 친구들', 'Fish · Fire · Friends'))}</div>
   ${missionBox()}
-  <section class="rank" id="rank" hidden></section>
-  <div class="row" style="justify-content:center"><a class="btn" href="#words">${ARV.ICON.star} ${T('내 단어장', 'My words')}</a><a class="btn" href="#voice">${ARV.ICON.speaker} ${T('목소리', 'Voice')}</a><button type="button" data-install>📲 ${T('홈 화면에 추가', 'Add to Home Screen')}</button></div></div></div>`;
+  <div class="row" style="justify-content:center"><a class="btn" href="#words">${ARV.ICON.star} ${T('내 단어장', 'My words')}</a><a class="btn" href="#voice">${ARV.ICON.speaker} ${T('목소리', 'Voice')}</a></div></div>
+  <div id="today"></div></div>`;
   newsSection(document.getElementById('today'), 3);
   rankBox(document.getElementById('rank'));
   const cast = document.getElementById('cast');
@@ -408,9 +410,6 @@ function home() {
     const g = GUIDE[i], bubble = document.getElementById('bubble');
     bubble.textContent = g[who][0];
     bubble.style.setProperty('--x', g.x);
-    const go = document.getElementById('go');
-    go.href = g.go;
-    go.textContent = g[who][1];
     cast.querySelectorAll('button').forEach((b, n) => b.classList.toggle('talk', talk && n === i));
   };
   show(0);
@@ -421,11 +420,6 @@ function home() {
     b.classList.remove('talk');
     void b.offsetWidth;
     show(Number(b.dataset.i), true);
-    say(GUIDE[pal][who][0], who, 0, null, ROLES[pal]);
-  };
-  document.getElementById('hear').onclick = () => {
-    clearInterval(timer);
-    show(pal, true);
     if (!say(GUIDE[pal][who][0], who, 0, null, ROLES[pal])) document.getElementById('bubble').textContent = T('이 브라우저는 읽어주기를 지원하지 않아요.', 'This browser cannot read aloud.');
   };
   miniMenu(app.querySelector('.stage'));
