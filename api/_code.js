@@ -16,7 +16,7 @@ export function tidy(d) {
   const p = obj(d?.p);
   if (!/^[a-z0-9]{1,20}$/.test(p.id) || !Number.isInteger(p.face) || p.face < 0 || p.face > 31 || !Number.isInteger(p.age) || p.age < 1 || p.age > 10) return null;
   return {
-    p: { id: p.id, face: p.face, age: p.age, nick: str(p.nick, 8), country: str(p.country, 2), ok: p.ok ? 1 : 0, at: Number.isSafeInteger(p.at) && p.at > 0 ? Math.min(p.at, Date.now()) : 0 },
+    p: { id: p.id, face: p.face, age: p.age, nick: str(p.nick, 20), country: str(p.country, 2), ok: p.ok ? 1 : 0, at: Number.isSafeInteger(p.at) && p.at > 0 ? Math.min(p.at, Date.now()) : 0 },
     uid: /^[0-9a-f]{16}$/.test(d.uid) ? d.uid : '',
     st: arr(d.st).filter(x => x && /^[\w-]{1,60}$/.test(x.id)).slice(0, 6000).map(x => ({ id: x.id, type: TYPES.includes(x.type) ? x.type : 'read', ...(x.title ? { title: str(x.title, 80) } : {}), date: str(x.date, 10) })),
     done: arr(d.done).filter(x => typeof x === 'string' && x.length <= 80 && !/[<>"`]/.test(x)).slice(0, 3000),

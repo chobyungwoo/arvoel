@@ -22,7 +22,7 @@ export async function readUsers() {
 const kst = t => new Date(t + 9 * 3600000).toISOString().slice(0, 10);
 export const gameKey = () => 'arvoel:game:' + kst(Date.now());
 const GAMES = ['poop', 'meteor', 'tower'];
-const cleanNick = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 8) : '';
+const cleanNick = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20) : '';
 // 욕설이나 긴 숫자(전화번호)가 든 별명은 순위표에 보여주지 않습니다.
 const shown = n => /시발|씨발|ㅅㅂ|병신|ㅂㅅ|개새|좆|존나|섹스|자지|보지|fuck|shit|bitch|sex|porn/i.test(n.replace(/[\s._-]/g, '')) || n.replace(/\D/g, '').length > 5 ? '' : n;
 const memo = {};

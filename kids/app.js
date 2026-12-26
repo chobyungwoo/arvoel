@@ -243,7 +243,7 @@ function profile(arg) {
     <h2>${T('별명 (진짜 이름은 쓰지 마세요. 순위표에 보여요)', 'Nickname (not your real name; shown in the ranking)')}</h2><input id="nick" maxlength="8" autocomplete="off" value="${esc(editing?.nick || '')}">
     <div class="row" style="justify-content:center"><button id="ok" class="on" ${editing ? '' : 'disabled'}>${editing ? T('저장하기', 'Save') : T('시작하기', 'Start')}</button></div>
     ${editing ? `<div class="row" style="justify-content:center"><a href="#profile"><button tabindex="-1">${T('다른 친구 · 코드 · 로그아웃', 'Switch · Code · Log out')}</button></a></div>` : ''}
-    ${list.length ? '' : `<div class="row" style="justify-content:center"><a href="#home"><button class="del" tabindex="-1">${T('건너뛰기', 'Skip')}</button></a></div>`}
+    ${list.length ? '' : `<div class="row" style="justify-content:center"><button type="button" class="del" id="skip">${T('건너뛰기', 'Skip')}</button></div>`}
     ${editing ? '' : `<div class="row" style="justify-content:center"><a href="#profile/code"><button tabindex="-1">🔑 ${T('코드로 이어하기', 'Continue with a code')}</button></a></div>`}
     <p class="fine">${T('별명·캐릭터·나이·접속 횟수·머문 시간·도장 개수·누른 메뉴를 서버에 기록해요. 별명·캐릭터·오늘 도장 개수는 홈 순위표에서 누구나 볼 수 있어요. 보호자 화면에서 끌 수 있어요. 새 프로필은 다른 기기에서 이어 쓰도록 이어하기 코드를 만들고 도장 내용·진행도·타자 기록도 서버에 저장해요.', 'We save nickname, character, age, visits, time spent, stamp count and menus used on our server. Anyone can see the nickname, character and stamps earned today in the home ranking. Grown-ups can turn this off. New profiles also get a code, and stamps, progress and typing records are saved so you can continue on another device.')} <a href="/privacy.html">${T('개인정보 안내', 'Privacy')}</a></p></div>`;
   const $ = i => document.getElementById(i);
@@ -288,8 +288,7 @@ function profile(arg) {
   };
   $('up').onclick = () => { age = Math.min(10, age + 1); show(); };
   $('down').onclick = () => { age = Math.max(1, age - 1); show(); };
-  $('ok').onclick = () => {
-    const nick = $('nick').value.trim();
+  const save = nick => {
     if (editing) {
       // 도장과 레벨은 프로필 번호에 붙어 있어 그대로 남습니다.
       store.set('profiles', profiles().map(p => p.id === editing.id ? { ...p, face: picked, age, nick, country, ok: 1, at: Date.now() } : p));
@@ -306,6 +305,12 @@ function profile(arg) {
     // 새 프로필에는 이어하기 코드를 만들어 적어 두라고 알려 줍니다. 못 만들면 프로필 화면에서 나중에 만들 수 있습니다.
     if (current()) CODE.make(p.id).then(ok => { codeBell(); if (ok && current()?.id === p.id && document.body.dataset.page === 'home' && !ARV.dialogs()) showCode(p.id); });
   };
+  $('ok').onclick = () => save($('nick').value.trim());
+  // 건너뛰면 고른(없으면 무작위) 캐릭터 이름에 세 자리 숫자를 붙인 별명으로 시작합니다.
+  $('skip')?.addEventListener('click', () => {
+    picked ??= Math.floor(Math.random() * ARV.KIDS.length);
+    save(T(...ARV.KIDS[picked]) + (100 + Math.floor(Math.random() * 900)));
+  });
   show();
 }
 
