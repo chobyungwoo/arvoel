@@ -36,7 +36,7 @@ function clean(key, raw) {
   if (key === 'arv-profile') return JSON.stringify(Number.isInteger(v.face) && v.face >= 0 && v.face < 16 ? { face: v.face, nick: str(v.nick, 12), over14: v.over14 === true } : null);
   if (key === 'kids-cur') return JSON.stringify(/^[a-z0-9]{1,20}$/.test(v) ? v : '');
   if (key === 'kids-stamps') return JSON.stringify(v.filter(x => typeof x === 'string' && /^[\w-]{1,60}$/.test(x)));
-  if (key.startsWith('kids-st-')) return JSON.stringify(v.filter(x => /^[\w-]{1,60}$/.test(x.id)).map(x => ({ id: x.id, type: ['math', 'news', 'mission', 'rest', 'typing'].includes(x.type) ? x.type : 'read', title: x.title ? str(x.title, 80) : undefined, date: str(x.date, 10) })));
+  if (key.startsWith('kids-st-')) return JSON.stringify(v.filter(x => /^[\w-]{1,60}$/.test(x.id)).map(x => ({ id: x.id, type: ['math', 'news', 'mission', 'rest', 'typing', 'music', 'art'].includes(x.type) ? x.type : 'read', title: x.title ? str(x.title, 80) : undefined, date: str(x.date, 10) })));
   if (key.startsWith('kids-rec-')) return JSON.stringify(Object.fromEntries(Object.entries(v).filter(([d, r]) => /^\d{4}-\d\d-\d\d$/.test(d) && Array.isArray(r) && r.length === 4 && r.every(n => Number.isFinite(n) && n >= 0)).slice(-30)));
   if (key === 'scraps' || key === 'saved-en') return JSON.stringify(v.filter(n => web(n.link)).slice(0, 200));
   if (key === 'kids-words') return JSON.stringify(v.slice(0, 500).map(w => ({ word: str(w.word, 40), meaning: str(w.meaning, 120), meaningEn: str(w.meaningEn, 120), lang: w.lang === 'en' ? 'en' : 'ko' })));

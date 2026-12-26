@@ -24,6 +24,8 @@ const ICONS = {
   rest: art(`<path d="M12 52q0-22 22-22t22 22v8H12z" fill="#6fe0a0"/><circle cx="52" cy="28" r="14" fill="#6fe0a0"/><circle cx="56" cy="25" r="2.5" fill="#1d2150"/><path d="M10 68h60M22 30l4-9 6 9" fill="#ff8a3d"/>`),
   ko: paper('가'), en: paper('A'),
   typing: art(`<rect x="6" y="24" width="68" height="40" rx="8" fill="#fff"/><path d="M16 35h2M28 35h2M40 35h2M52 35h2M63 35h2M22 45h2M34 45h2M46 45h2M58 45h2M24 55h32" stroke-width="5" fill="none"/><path d="M40 24q0-12 14-14" fill="none"/>`),
+  music: art(`<path d="M30 58V20l34-8v38" fill="none" stroke-width="5"/><ellipse cx="22" cy="59" rx="10" ry="8" fill="#ff8f8f"/><ellipse cx="56" cy="51" rx="10" ry="8" fill="#8fd3ff"/>`),
+  art: art(`<path d="M40 10C18 10 6 26 8 44s18 28 30 26c8-2 2-10 6-15s28 4 28-15S58 10 40 10z" fill="#fff"/><circle cx="25" cy="34" r="5" fill="#ef4056"/><circle cx="38" cy="24" r="5" fill="#ffd23f"/><circle cx="54" cy="29" r="5" fill="#3f8cf0"/><circle cx="24" cy="50" r="5" fill="#3fbc6a"/>`),
   books: art(`<path d="M40 22Q26 12 8 16v46q18-4 32 6z" fill="#fff"/><path d="M40 22q14-10 32-6v46q-18-4-32 6z" fill="#fff3a8"/><path d="M16 28q9-1 16 3M16 40q9-1 16 3M48 31q7-4 16-3" fill="none"/>`),
   words: art(`<rect x="16" y="10" width="48" height="60" rx="8" fill="#fff"/><path d="M26 10v60" fill="none"/><path d="M45 24l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z" fill="#ff9f68"/>`),
   quiz: art(`<circle cx="40" cy="40" r="32" fill="#fff"/><path d="M29 31q1-12 12-11t10 10q-1 7-8 10-3 2-3 8" fill="none" stroke-width="7"/><circle cx="40" cy="60" r="3" fill="#1d2150"/>`)
@@ -95,11 +97,11 @@ function addStamp(id, type, title) {
   return true;
 }
 const isMath = x => x.type === 'math' || String(x.id).startsWith('math-');
-const isRead = x => !isMath(x) && !['mission', 'rest', 'typing'].includes(x.type);
+const isRead = x => !isMath(x) && !['mission', 'rest', 'typing', 'music', 'art'].includes(x.type);
 function album() {
   const list = [...myStamps()].reverse(), me = current(), left = 10 - list.length % 10, lv = me ? level(me.id) : 1;
   const title = x => x.title || (isMath(x) ? T('수학 5문제', '5 math questions') : x.type === 'mission' ? T('오늘의 미션 완료', 'Daily mission') : lessons().find(l => l.id === x.id)?.title || T('예전에 읽은 글', 'Something you read'));
-  const kind = x => isMath(x) ? T('🔢 수학', '🔢 Math') : x.type === 'mission' ? T('🎯 미션', '🎯 Mission') : x.type === 'rest' ? T('🌙 쉼터', '🌙 Rest') : x.type === 'typing' ? T('⌨️ 타자', '⌨️ Typing') : x.type === 'news' ? T('📰 뉴스', '📰 News') : T('📖 읽기', '📖 Reading');
+  const kind = x => isMath(x) ? T('🔢 수학', '🔢 Math') : x.type === 'mission' ? T('🎯 미션', '🎯 Mission') : x.type === 'rest' ? T('🌙 쉼터', '🌙 Rest') : x.type === 'typing' ? T('⌨️ 타자', '⌨️ Typing') : x.type === 'music' ? T('🎵 음악', '🎵 Music') : x.type === 'art' ? T('🎨 미술', '🎨 Art') : x.type === 'news' ? T('📰 뉴스', '📰 News') : T('📖 읽기', '📖 Reading');
   app.innerHTML = `<h1>${T('내 도장', 'My stamps')} <span class="badge">${T(list.length + '개', String(list.length))}</span></h1>
     <div class="card" style="text-align:center">${me ? `${face(me.face, lv)}<br><b class="big">Lv.${lv}</b><br>` : ''}${T(`다음 레벨까지 도장 ${left}개`, `${left} more stamps to level up`)}<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${10 - left}"><span style="width:${(10 - left) * 10}%"></span></div></div>
     ${me ? `<h2>${T('내 스티커', 'My stickers')}</h2><div class="stickers">${Array.from({ length: Math.max(8, lv + 2) }, (_, i) => i + 2).map(n => n <= lv ? `<span>${sticker(n)}</span>` : `<span class="locked" aria-label="${T(`레벨 ${n}에 열려요`, `Unlocks at level ${n}`)}">🔒<small>Lv.${n}</small></span>`).join('')}</div>
@@ -323,6 +325,8 @@ function home() {
   ${tile('#stories', '#c7a6ff', ICONS.books, T('이야기', 'Stories'), T('한글 · 영어 동화', 'Korean · English'))}
   ${tile('#typing', '#6fe0a0', ICONS.typing, T('타자', 'Typing'), T('한글 · 영어', 'Korean · English'))}
   ${tile('#math', '#8fd3ff', ICONS.math, T('수학', 'Math'), T('내 나이에 맞게', 'For my age'))}
+  ${tile('#music', '#ffd98a', ICONS.music, T('음악', 'Music'), T('건반 · 따라 치기', 'Piano · Play along'))}
+  ${tile('#art', '#ffb59a', ICONS.art, T('미술', 'Art'), T('그리기 · 색칠하기', 'Draw · Colour'))}
   ${tile('#rest', '#ff9ccb', ICONS.rest, T('쉼터', 'Rest area'), T('물멍 · 불멍 · 친구들', 'Fish · Fire · Friends'))}</div>
   ${missionBox()}
   <div class="row" style="justify-content:center"><a class="btn" href="#words">${ARV.ICON.star} ${T('내 단어장', 'My words')}</a><a class="btn" href="#voice">${ARV.ICON.speaker} ${T('목소리', 'Voice')}</a><button type="button" data-install>📲 ${T('홈 화면에 추가', 'Add to Home Screen')}</button></div></div></div>`;
@@ -369,7 +373,7 @@ function musicButton() {
   b.setAttribute('aria-label', on ? T('배경음악 끄기', 'Turn music off') : T('배경음악 켜기', 'Turn music on'));
 }
 function applyMusic() {
-  MUSIC.set(document.body.dataset.calm || location.hash.startsWith('#preview') ? { ...musicPrefs(), on: false } : musicPrefs());
+  MUSIC.set(document.body.dataset.calm || document.body.dataset.page === 'music' || location.hash.startsWith('#preview') ? { ...musicPrefs(), on: false } : musicPrefs());
   musicButton();
 }
 document.getElementById('music').onclick = () => {
@@ -677,6 +681,16 @@ function math(game) {
   draw();
 }
 
+// 음악과 미술은 열 때만 불러옵니다.
+async function studio(file) {
+  const ticket = visitNo;
+  app.innerHTML = `<p>${T('불러오는 중…', 'Loading…')}</p>`;
+  try {
+    const lib = await import(`/kids/${file}.js`);
+    if (ticket === visitNo) leave = lib.open();
+  } catch { if (ticket === visitNo) app.innerHTML = `<p>${T('불러오지 못했어요. 인터넷을 확인해 주세요.', 'Could not load. Check your connection.')}</p>`; }
+}
+
 // 휴식: 3D 장면은 이 화면을 열 때만 불러옵니다.
 let leave = null;
 const MENU = [['dino', '🦖', ['아르의 공룡 나라', "Ar's Dino Land"]], ['princess', '👑', ['엘의 공주 정원', "El's Garden"]], ['robot', '🤖', ['보의 로봇 마을', "Vo's Robot Town"]]];
@@ -738,7 +752,7 @@ async function rest(world) {
 }
 let visitNo = 0;
 
-const PAGES = { home, news: newsList, today: todayPage, preview: previewPage, stories, read, make, words, typing, math, rest, profile, stamps: album, voice: voicePage };
+const PAGES = { home, news: newsList, today: todayPage, preview: previewPage, stories, read, make, words, typing, math, music: () => studio('piano'), art: () => studio('art'), rest, profile, stamps: album, voice: voicePage };
 function route() {
   clearInterval(timer);
   dropMini();
@@ -758,6 +772,7 @@ function route() {
   back.href = ['rest', 'typing', 'math'].includes(page) && arg ? '#' + page : page === 'today' ? '#news' : '#home';
   document.body.classList.toggle('preview', page === 'preview');
   document.body.dataset.page = PAGES[page] ? page : 'home';
+  applyMusic(); // 음악 화면에서는 배경음악을 멈춥니다.
   (PAGES[page] || home)(arg, more);
   stamps();
   scrollTo(0, 0);
