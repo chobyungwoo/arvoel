@@ -1,4 +1,4 @@
-// 보호자용 킬링타임 게임 3개. 그림은 이모지·도형, 소리는 기기에서 만듭니다. 점수는 이 기기(localStorage arv-game-*)에만 저장합니다.
+// 보호자용 킬링타임 게임 3개. 그림은 이모지·도형, 소리는 기기에서 만듭니다. 내 최고 점수는 이 기기에, 오늘 10위 안에 든 점수와 이름만 서버에 이틀 동안 둡니다.
 const $ = id => document.getElementById(id);
 const load = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -161,6 +161,55 @@ function over() {
   if (isBest) save('arv-game-' + id, s);
   panel(`<b>${isBest ? '🎉 ' + T('최고 기록!', 'New best!') : T('아깝다!', 'So close!')}<br>${s}${T('점', '')}</b><span>${isBest ? T(`이전 기록 ${old}점`, `Previous ${old}`) : T(`최고 기록까지 ${old - s + 1}점`, `${old - s + 1} more to beat your best`)}</span>`, T('한 번 더', 'Again'));
   draw();
+  if (s) offer(s);
+}
+// 오늘의 순위(한국 시간). 저장소를 아끼려고 오늘 내 최고점이 10위 안에 들 때만 보냅니다.
+let ranks = null, ranksAt = 0;
+const kst = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const mine = () => { try { const x = JSON.parse(load('arv-game-day-' + id, '')); if (x.d === kst()) return x; } catch {} return { d: kst(), s: 0, sent: 0 }; };
+const keep = x => save('arv-game-day-' + id, JSON.stringify(x));
+const nick = () => load('arv-game-nick', null);
+const myId = () => { let u = load('arv-game-id', ''); if (!/^[0-9a-f]{16}$/.test(u)) { u = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); save('arv-game-id', u); } return u; };
+function board() {
+  const k = myId().slice(0, 6), x = mine(), list = (ranks?.day === kst() ? ranks[id] : []).filter(r => r.k !== k || !x.sent), sc = x.sent;
+  if (sc) { const at = list.findIndex(r => r.s < sc); list.splice(at < 0 ? list.length : at, 0, { n: nick() || '', s: sc, me: true }); }
+  return list.slice(0, 10);
+}
+async function showRank() {
+  if (!ranks || ranks.day !== kst() || Date.now() - ranksAt > 300000) {
+    try { const r = await fetch('/api/log?rank=game'); if (!r.ok) throw 0; ranks = await r.json(); ranksAt = Date.now(); } catch { ranks = null; }
+  }
+  const box = $('rank');
+  if (!box || !id) return;
+  box.hidden = !ranks;
+  if (!ranks) return;
+  const list = board();
+  box.innerHTML = `<h2>🏆 ${T('오늘의 순위', "Today's ranking")}</h2>${list.length ? `<ol>${list.map((r, i) => `<li class="${r.me ? 'me' : ''}"><b>${['🥇', '🥈', '🥉'][i] ?? i + 1}</b><span>${esc(r.n || T('손님', 'Guest'))}</span><em>${r.s}</em></li>`).join('')}</ol>` : `<p>${T('아직 기록이 없어요. 1위에 도전하세요!', 'No scores yet. Take first place!')}</p>`}${nick() === null ? '' : `<button type="button" id="rename">${T('이름 바꾸기', 'Change name')}</button>`}`;
+  if ($('rename')) $('rename').onclick = () => { const v = prompt(T('순위표에 보일 이름(8자까지). 진짜 이름은 쓰지 마세요.', 'Name for the ranking (up to 8 letters). Do not use your real name.'), nick() || ''); if (v === null) return; save('arv-game-nick', v.trim().slice(0, 8)); const x = mine(); if (x.sent) submit(x.sent); showRank(); };
+}
+const canRank = s => { if (ranks?.day !== kst()) return false; const l = ranks[id].filter(r => r.k !== myId().slice(0, 6)); return l.length < 10 || s > l[9].s; };
+async function submit(s) {
+  const g = id;
+  try {
+    const r = await fetch('/api/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'game', g, s, id: myId(), nick: nick() || '' }) });
+    if (!r.ok) return false;
+    if (g === id) { keep({ ...mine(), sent: s }); showRank(); }
+    return true;
+  } catch { return false; }
+}
+function offer(s) {
+  const x = mine();
+  if (s > x.s) { x.s = s; keep(x); }
+  if (x.s <= x.sent || !canRank(x.s)) return;
+  if (nick() !== null) return submit(x.s);
+  $('go').insertAdjacentHTML('beforebegin', `<form id="join"><label for="nick">${T('오늘 10위 안이에요! 이름을 남길까요?', 'Top 10 today! Leave a name?')}</label><div><input id="nick" maxlength="8" autocomplete="off" placeholder="${T('비우면 손님', 'Blank = Guest')}"><button>${T('올리기', 'Submit')}</button></div><small>${T('누구나 볼 수 있어요. 진짜 이름은 쓰지 마세요.', 'Anyone can see it. Do not use your real name.')}</small></form>`);
+  $('join').onsubmit = async e => {
+    e.preventDefault();
+    save('arv-game-nick', $('nick').value.trim().slice(0, 8));
+    const f = $('join'); f.querySelector('button').disabled = true;
+    f.textContent = await submit(x.s) ? T('순위에 올렸어요!', 'You are on the board!') : T('지금은 올릴 수 없어요.', 'Could not submit right now.');
+  };
 }
 // 끝나자마자 잘못 눌러 바로 시작되지 않게 잠깐 기다립니다.
 function press() {
@@ -178,12 +227,13 @@ function page() {
     $('app').innerHTML = `<h1>${T('🎮 잠깐 쉬어 가는 게임', '🎮 Quick break games')}</h1><div class="pick">${Object.entries(GAMES).map(([k, g]) => `<a href="#${k}"><i>${g.icon}</i><b>${g.name[n]}</b>${g.how[n]}<br><small>${T('최고', 'Best')} ${Number(load('arv-game-' + k, 0)) || 0}</small></a>`).join('')}</div>`;
     return;
   }
-  $('app').innerHTML = `<nav class="tabs">${Object.entries(GAMES).map(([k, g]) => `<a href="#${k}" class="${k === id ? 'on' : ''}">${g.name[n]}</a>`).join('')}</nav><div class="stage"><canvas aria-label="${GAMES[id].name[n]}"></canvas><div class="over" id="over"></div></div>`;
+  $('app').innerHTML = `<nav class="tabs">${Object.entries(GAMES).map(([k, g]) => `<a href="#${k}" class="${k === id ? 'on' : ''}">${g.name[n]}</a>`).join('')}</nav><div class="stage"><canvas aria-label="${GAMES[id].name[n]}"></canvas><div class="over" id="over"></div></div><section class="rank" id="rank" hidden></section>`;
+  showRank();
   ctx = document.querySelector('canvas').getContext('2d'); reset(); mode = 'ready';
   panel(`<b>${GAMES[id].icon} ${GAMES[id].name[n]}</b><span>${GAMES[id].how[n]}</span><small>${id === 'tower' ? T('화면 누르기 · 스페이스키', 'Tap · Space') : T('손가락 끌기 · 마우스 · 방향키', 'Drag · Mouse · Arrow keys')}</small>`, T('시작', 'Start'));
   draw();
   const st = document.querySelector('.stage'); let last = null;
-  st.onpointerdown = e => { last = [e.clientX, e.clientY]; if (e.pointerType !== 'mouse') st.setPointerCapture(e.pointerId); if (mode === 'play' || !e.target.closest('button')) press(); };
+  st.onpointerdown = e => { last = [e.clientX, e.clientY]; if (e.pointerType !== 'mouse' && !e.target.closest('form')) st.setPointerCapture(e.pointerId); if (mode === 'play' || !e.target.closest('button,form')) press(); };
   st.onpointerup = st.onpointercancel = () => { last = null; };
   st.onpointermove = e => {
     if (mode !== 'play' || id === 'tower') return;
@@ -195,7 +245,7 @@ function page() {
 }
 
 addEventListener('keydown', e => {
-  if (!id || document.documentElement.classList.contains('gated')) return;
+  if (e.target.closest?.('input') || !id || document.documentElement.classList.contains('gated')) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (k === ' ') { if (e.target.closest?.('a,button:not(#go)')) return; e.preventDefault(); if (!e.repeat) press(); }
   else if (k === 'Escape' || k === 'p') pause();

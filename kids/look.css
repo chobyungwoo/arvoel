@@ -192,8 +192,6 @@ main>.paints{max-width:460px!important}@media (min-width:900px){.easel{max-width
   .home .tiles a{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;font-size:clamp(30px,2.9vw,52px);line-height:1.25}.home .tiles small{font-size:clamp(20px,1.6vw,30px)}.home .tiles svg{width:clamp(90px,17vh,190px);height:clamp(90px,17vh,190px)}
   #today{grid-area:2/1/4/3}.home .mission{grid-area:2/3}.home .side>.row{grid-area:3/3;align-content:flex-start}
 }
-.tiles .cost{display:inline-block;margin-top:4px;padding:1px 10px;border-radius:999px;background:#fff;font-size:max(var(--min),calc(var(--k)*13px))}
-.gate{text-align:center}.gate .big-num{font-size:44px;color:#b36b00}
 /* 내려오는 낱말은 칸을 넘지 않게 */
 .sky b{font-size:23px}@media (min-width:700px){.sky b{font-size:32px}.sky .one{font-size:44px}}
 @media (min-width:1000px){
@@ -201,3 +199,10 @@ main>.paints{max-width:460px!important}@media (min-width:900px){.easel{max-width
   body:is([data-page=math],[data-page=typing],[data-page=voice],[data-page=music],[data-page=art]) main>*{max-width:1100px}
 }
 #hint button{font-size:max(var(--min),calc(var(--k)*13px));font-weight:400;box-shadow:none;margin:0}
+/* 오늘의 도장 순위 */
+.rank ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}.rank li{display:flex;align-items:center;gap:8px;min-height:44px;padding:2px 12px;border-radius:14px;background:#fff;font-size:max(var(--min),calc(var(--k)*15px))}
+.rank li.me{background:#ffe99a}.rank li>b{width:1.8em;text-align:center}.rank .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank .face,.rank .face svg{width:36px;height:36px;flex:none}
+@media (min-width:1000px){.home .rank{grid-area:3/3}#today{grid-area:2/1/5/3}.home .side>.row{grid-area:4/3}}
+/* 악보 */
+.staff{display:block;width:100%;height:auto;max-height:26vh;margin:0 auto;background:#fff;border:2px solid #1d2150;border-radius:16px}.staff[hidden]{display:none}
+body[data-song] main .piano button{height:min(28vh,240px)}

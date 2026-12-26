@@ -1,7 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { redis } from './stats.js';
 import { KEY, readPosts, surveyKey, SURVEY_KEEP } from './notice.js';
-import { LOG_KEY, KEEP, USERS, readUsers } from './log.js';
+import { LOG_KEY, KEEP, USERS, gameKey, readUsers } from './log.js';
 import { readNews, writeNews, clean, problems, photoProblems } from './_kidnews.js';
 import { cleanPhoto, okPhotoUrl, findPhotos, photoData, autoPhoto } from './_photos.js';
 import { candidates } from './_sources.js';
@@ -34,6 +34,19 @@ export default async function handler(req, res) {
       await redis(['ZREMRANGEBYSCORE', LOG_KEY, 0, Date.now() - KEEP]);
       if (action === 'logdel') await redis(['ZREM', LOG_KEY, String(entry)]);
       return res.status(200).json({ logs: await redis(['ZREVRANGE', LOG_KEY, 0, 999]) });
+    }
+    if (action === 'rankhide') {
+      const raw = /^[0-9a-f]{16}$/.test(id) && await redis(['HGET', USERS, id]);
+      if (!raw) return fail(400, '유저를 다시 선택해 주세요.');
+      const x = JSON.parse(raw); x.q = x.q ? 0 : 1;
+      await redis(['HSET', USERS, id, JSON.stringify(x)]);
+      return res.status(200).json({ users: await readUsers() });
+    }
+    if (action === 'games' || action === 'gamedel') {
+      if (action === 'gamedel') { if (!/^(poop|meteor|tower):[0-9a-f]{16}$/.test(id)) return fail(400, '기록을 다시 선택해 주세요.'); await redis(['HDEL', gameKey(), id]); }
+      const flat = await redis(['HGETALL', gameKey()]) ?? [], games = [];
+      for (let i = 0; i < flat.length; i += 2) try { games.push({ id: flat[i], ...JSON.parse(flat[i + 1]) }); } catch {}
+      return res.status(200).json({ games: games.sort((a, b) => b.s - a.s).slice(0, 100) });
     }
     if (action === 'users' || action === 'userdel') {
       if (action === 'userdel') { if (!/^[0-9a-f]{16}$/.test(id)) return fail(400, '유저를 다시 선택해 주세요.'); await redis(['HDEL', USERS, id]); }

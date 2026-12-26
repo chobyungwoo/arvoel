@@ -67,11 +67,6 @@ function chrome() {
 // 도장: 아이마다 따로 모읍니다. 같은 것은 한 번만 받습니다.
 const stampsOf = id => store.get('st-' + id, []);
 const myStamps = () => current() ? stampsOf(current().id) : [...store.get('stamps', []).map(id => ({ id })), ...stampsOf('guest')];
-// 쓴 도장은 개수만 따로 셉니다. 도장 기록은 지우지 않으므로 레벨·스티커·선물은 내려가지 않습니다.
-const REST_COST = 3, REST_MS = 30 * 60000;
-const pid = () => current()?.id || 'guest';
-const usable = () => Math.max(0, myStamps().length - store.get('spent-' + pid(), 0));
-const restLeft = () => Math.max(0, Math.min(REST_MS, store.get('pass-' + pid(), 0) - Date.now()));
 const level = id => Math.floor(stampsOf(id).length / 10) + 1;
 const RANK = ['', '', '🌟', '🎀', '🚀', '👑'];
 const face = (n, lv) => `<span class="face lv${Math.min(lv, 5)}">${ARV.kidFace(n)}<i>${RANK[Math.min(lv, 5)]}</i></span>`;
@@ -88,8 +83,6 @@ function migrate() {
   }
   for (const x of stampsOf('guest')) give(me.id, x);
   store.set('st-guest', []);
-  store.set('spent-' + me.id, store.get('spent-' + me.id, 0) + store.get('spent-guest', 0));
-  store.set('spent-guest', 0);
   store.set('moved', true);
 }
 function addStamp(id, type, title) {
@@ -110,7 +103,7 @@ function album() {
   const title = x => x.title || (isMath(x) ? T('수학 5문제', '5 math questions') : x.type === 'mission' ? T('오늘의 미션 완료', 'Daily mission') : lessons().find(l => l.id === x.id)?.title || T('예전에 읽은 글', 'Something you read'));
   const kind = x => isMath(x) ? T('🔢 수학', '🔢 Math') : x.type === 'mission' ? T('🎯 미션', '🎯 Mission') : x.type === 'rest' ? T('🌙 휴식시간', '🌙 Break Time') : x.type === 'typing' ? T('⌨️ 타자', '⌨️ Typing') : x.type === 'music' ? T('🎵 음악', '🎵 Music') : x.type === 'art' ? T('🎨 미술', '🎨 Art') : x.type === 'news' ? T('📰 뉴스', '📰 News') : T('📖 읽기', '📖 Reading');
   app.innerHTML = `<h1>${T('내 도장', 'My stamps')} <span class="badge">${T(list.length + '개', String(list.length))}</span></h1>
-    <div class="card" style="text-align:center">${me ? `${face(me.face, lv)}<br><b class="big">Lv.${lv}</b><br>` : ''}<p><b class="big">★ ${T(`쓸 수 있는 도장 ${usable()}개`, `${usable()} stamps to use`)}</b><br>${T(`지금까지 모은 도장 ${list.length}개`, `${list.length} collected so far`)}</p>${T(`다음 레벨까지 도장 ${left}개`, `${left} more stamps to level up`)}<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${10 - left}"><span style="width:${(10 - left) * 10}%"></span></div></div>
+    <div class="card" style="text-align:center">${me ? `${face(me.face, lv)}<br><b class="big">Lv.${lv}</b><br>` : ''}<p><b class="big">★ ${T(`모은 도장 ${list.length}개`, `${list.length} stamps`)}</b></p>${T(`다음 레벨까지 도장 ${left}개`, `${left} more stamps to level up`)}<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${10 - left}"><span style="width:${(10 - left) * 10}%"></span></div></div>
     ${me ? `<h2>${T('내 스티커', 'My stickers')}</h2><div class="stickers">${Array.from({ length: Math.max(8, lv + 2) }, (_, i) => i + 2).map(n => n <= lv ? `<span>${sticker(n)}</span>` : `<span class="locked" aria-label="${T(`레벨 ${n}에 열려요`, `Unlocks at level ${n}`)}">🔒<small>Lv.${n}</small></span>`).join('')}</div>
     <h2>${T('배경 고르기', 'Backgrounds')}</h2><div class="themes">${themeButtons(lv, document.body.dataset.theme)}</div>
     ${lv > 1 ? `<div class="row" style="justify-content:center"><button type="button" id="cert">📜 ${T('상장 받기', 'Certificate')}</button></div>` : ''}` : ''}
@@ -134,6 +127,33 @@ function missionBox() {
   const list = mission(), done = list.every(m => m[3] >= m[4]);
   const week = new Set(myStamps().filter(x => x.date && x.type !== 'rest' && Date.now() - Date.parse(x.date) < 7 * 86400e3).map(x => x.date)).size;
   return `<section class="mission"><h2>🎯 ${T('오늘의 미션', "Today's mission")}${done ? ' ✓' : ''}</h2><div class="goals">${list.map(([href, icon, name, n, max]) => `<a href="${href}" class="${n >= max ? 'done' : ''}">${n >= max ? '✅' : icon}<b>${name}</b><small>${n}/${max}</small></a>`).join('')}</div>${week ? `<p class="fine">${T(`최근 7일 중 ${week}일 배웠어요`, `${week} learning days in the last 7`)}</p>` : ''}</section>`;
+}
+
+// 오늘의 도장 순위(10위까지). 서버 목록은 10분마다 바뀌고, 내 개수는 이 기기에서 바로 더해 보여줍니다. 못 불러오면 숨깁니다.
+let ranks = null, ranksAt = 0;
+async function rankBox(box) {
+  const day = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  if (!ranks || ranks.day !== day || Date.now() - ranksAt > 600000) {
+    try {
+      const r = await fetch('/api/log?rank=kids');
+      if (!r.ok) return;
+      ranks = await r.json(); ranksAt = Date.now();
+    } catch { return; }
+  }
+  const fresh = ranks.day === day, me = current(), k = me && store.get('uid-' + me.id, '').slice(0, 6), mine = me && !store.get('nolog', false) ? myStamps().filter(x => x.date === today()).length : 0;
+  let list = fresh ? ranks.list.map(x => ({ ...x, me: !!k && x.k === k })) : [];
+  const old = list.find(x => x.me);
+  if (mine && old?.s !== mine) {
+    list = list.filter(x => !x.me);
+    const at = list.findIndex(x => x.s < mine);
+    list.splice(at < 0 ? list.length : at, 0, { n: me.ok ? me.nick : '', f: me.face, s: mine, me: true });
+  }
+  const above = fresh ? Object.entries(ranks.count).reduce((n, [s, c]) => n + (Number(s) > mine ? c : 0), 0) : 0;
+  const out = mine && (list.findIndex(x => x.me) > 9 || above >= 10);
+  const name = x => esc(x.n || T(...ARV.KIDS[x.f] ?? ['친구', 'Friend']));
+  if (out) list = list.filter(x => !x.me);
+  box.innerHTML = `<h2>🏆 ${T('오늘의 도장 순위', "Today's stamp ranking")}</h2>${list.length ? `<ol>${list.slice(0, 10).map((x, i) => `<li class="${x.me ? 'me' : ''}"><b>${['🥇', '🥈', '🥉'][i] ?? i + 1}</b><span class="face">${ARV.kidFace(x.f)}</span><span class="n">${name(x)}</span><span>★${x.s}</span></li>`).join('')}</ol>` : `<p>${T('아직 아무도 없어요. 첫 도장을 받아 봐요!', 'No one yet. Earn the first stamp!')}</p>`}${out ? `<p>${T(`나는 지금 ${above + 1}위 · ★${mine}`, `You are number ${above + 1} · ★${mine}`)}</p>` : ''}${me?.nick && !me.ok ? `<p class="fine">${T('프로필에서 저장하기를 누르면 별명으로 나와요.', 'Save your profile to show your nickname.')}</p>` : ''}`;
+  box.hidden = false;
 }
 
 // 키즈 프로필: 이 기기에만 저장합니다. 접속 기록에는 캐릭터와 나이만 보냅니다.
@@ -166,7 +186,7 @@ const USE = (() => {
     const d = Math.min(3600, Math.round((v.last - v.t0) / 1000) - v.sent);
     if (!v.first && d <= 0 && !Object.keys(v.m).length) return;
     const total = stampsOf(p.id).length;
-    post({ u: v.u, nick: p.ok ? p.nick : '', first: v.first, face: p.face, age: p.age, d: Math.max(0, d), have: Math.max(0, total - store.get('spent-' + p.id, 0)), total, m: v.m });
+    post({ u: v.u, nick: p.ok ? p.nick : '', first: v.first, face: p.face, age: p.age, d: Math.max(0, d), have: total, total, td: Math.min(200, stampsOf(p.id).filter(x => x.date === today()).length), m: v.m });
     v.sent += Math.max(0, d); v.first = false; v.m = {}; sentAt = Date.now(); save();
   }
   function begin() {
@@ -224,11 +244,11 @@ function profile(arg) {
     ${ageNote()}<p class="age-mine" id="mine" aria-live="polite"></p>
     <h2>${T('배경 고르기', 'Background')}</h2><div class="themes" id="themes">${themeButtons(editing ? level(editing.id) : 1, theme)}</div>
     <h2>${T('배경음악', 'Music')}</h2><div id="songs">${musicPanel(music)}</div>
-    <h2>${T('별명 (진짜 이름은 쓰지 마세요)', 'Nickname (not your real name)')}</h2><input id="nick" maxlength="8" autocomplete="off" value="${esc(editing?.nick || '')}">
+    <h2>${T('별명 (진짜 이름은 쓰지 마세요. 순위표에 보여요)', 'Nickname (not your real name; shown in the ranking)')}</h2><input id="nick" maxlength="8" autocomplete="off" value="${esc(editing?.nick || '')}">
     <div class="row" style="justify-content:center"><button id="ok" class="on" ${editing ? '' : 'disabled'}>${editing ? T('저장하기', 'Save') : T('시작하기', 'Start')}</button></div>
     ${editing ? `<div class="row" style="justify-content:center"><a href="#profile"><button tabindex="-1">${T('다른 친구 고르기', 'Switch friend')}</button></a></div>` : ''}
     ${list.length ? '' : `<div class="row" style="justify-content:center"><a href="#home"><button class="del" tabindex="-1">${T('건너뛰기', 'Skip')}</button></a></div>`}
-    <p class="fine">${T('별명·캐릭터·나이·접속 횟수·머문 시간·도장 개수·누른 메뉴를 서버에 기록해요. 보호자 화면에서 끌 수 있어요.', 'We save nickname, character, age, visits, time spent, stamp count and menus used on our server. Grown-ups can turn this off.')} <a href="/privacy.html">${T('개인정보 안내', 'Privacy')}</a></p></div>`;
+    <p class="fine">${T('별명·캐릭터·나이·접속 횟수·머문 시간·도장 개수·누른 메뉴를 서버에 기록해요. 별명·캐릭터·오늘 도장 개수는 홈 순위표에서 누구나 볼 수 있어요. 보호자 화면에서 끌 수 있어요.', 'We save nickname, character, age, visits, time spent, stamp count and menus used on our server. Anyone can see the nickname, character and stamps earned today in the home ranking. Grown-ups can turn this off.')} <a href="/privacy.html">${T('개인정보 안내', 'Privacy')}</a></p></div>`;
   const $ = i => document.getElementById(i);
   const show = () => {
     $('age').textContent = T(age + '살', age); $('up').disabled = age >= 10; $('down').disabled = age <= 1;
@@ -336,7 +356,7 @@ function voicePage() {
 }
 
 function stamps() {
-  document.getElementById('stamp').textContent = T(`★ 도장 ${usable()}개`, `★ Stamps ${usable()}`);
+  document.getElementById('stamp').textContent = T(`★ 도장 ${myStamps().length}개`, `★ Stamps ${myStamps().length}`);
 }
 
 // 홈: 맨 위에 아르·보·엘이 있고, 누르면 자기 소개를 하고 메뉴로 안내합니다.
@@ -374,10 +394,12 @@ function home() {
   ${tile('#math', '#8fd3ff', ICONS.math, T('수학', 'Math'), T('내 나이에 맞게', 'For my age'))}
   ${tile('#music', '#ffd98a', ICONS.music, T('음악', 'Music'), T('건반 · 따라 치기', 'Piano · Play along'))}
   ${tile('#art', '#ffb59a', ICONS.art, T('미술', 'Art'), T('그리기 · 색칠하기', 'Draw · Colour'))}
-  ${tile('#rest', '#ff9ccb', ICONS.rest, T('휴식시간', 'Break Time'), T('물멍 · 불멍 · 친구들', 'Fish · Fire · Friends') + `<br><span class="cost">${restLeft() ? T('쉬는 중', 'Open now') : T(`★ 도장 ${REST_COST}개 필요`, `★ ${REST_COST} stamps`)}</span>`)}</div>
+  ${tile('#rest', '#ff9ccb', ICONS.rest, T('휴식시간', 'Break Time'), T('물멍 · 불멍 · 친구들', 'Fish · Fire · Friends'))}</div>
   ${missionBox()}
+  <section class="rank" id="rank" hidden></section>
   <div class="row" style="justify-content:center"><a class="btn" href="#words">${ARV.ICON.star} ${T('내 단어장', 'My words')}</a><a class="btn" href="#voice">${ARV.ICON.speaker} ${T('목소리', 'Voice')}</a><button type="button" data-install>📲 ${T('홈 화면에 추가', 'Add to Home Screen')}</button></div></div></div>`;
   newsSection(document.getElementById('today'), 3);
+  rankBox(document.getElementById('rank'));
   const cast = document.getElementById('cast');
   cast.append(document.getElementById('friends').content.cloneNode(true));
   cast.querySelectorAll('button').forEach((b, i) => { b.querySelector('span').textContent = T(...PAL_NAMES[i]); b.querySelector('svg').setAttribute('preserveAspectRatio', 'xMidYMax meet'); });
@@ -755,47 +777,10 @@ async function calmRoom(kind) {
     if (ticket === visitNo) shut = lib.open(kind);
   } catch { if (ticket === visitNo) app.innerHTML = `<p>${T('불러오지 못했어요. 인터넷을 확인해 주세요.', 'Could not load. Check your connection.')}</p>`; }
 }
-// 휴식시간은 도장 3개로 30분 동안 엽니다. 묻고 나서 차감합니다.
-function restGate(world, again) {
-  const have = usable(), lack = REST_COST - have;
-  app.innerHTML = `<div class="card gate"><h1>🌙 ${again ? T('휴식시간이 끝났어요', 'Break time is over') : T('휴식시간', 'Break Time')}</h1>
-    <p>${T(`도장 ${REST_COST}개를 쓰면 30분 동안 쉴 수 있어요.`, `Use ${REST_COST} stamps to rest for 30 minutes.`)}<br>${T('지금 쓸 수 있는 도장', 'Stamps you can use')} <span class="big-num">★${have}</span></p>
-    ${lack > 0 ? `<p>${T(`${lack}개 더 모으면 쉴 수 있어요!`, `Collect ${lack} more to rest!`)}</p><div class="row" style="justify-content:center"><a class="btn on" href="#math">🔢 ${T('수학', 'Math')}</a><a class="btn on" href="#stories">📖 ${T('동화 이야기', 'Story Time')}</a><a class="btn on" href="#music">🎵 ${T('음악', 'Music')}</a><a class="btn on" href="#art">🎨 ${T('미술', 'Art')}</a></div>`
-      : `<p>${T(`도장 ${REST_COST}개를 쓸까요?`, `Use ${REST_COST} stamps?`)}</p><div class="row" style="justify-content:center"><button type="button" class="on" id="pay">★ ${T(`${REST_COST}개 쓰고 쉬기`, `Use ${REST_COST} and rest`)}</button><a class="btn" href="#home">${T('다음에', 'Not now')}</a></div>`}
-    <p class="fine">${T('레벨과 받은 선물은 줄지 않아요.', 'Your level and gifts stay the same.')}</p></div>`;
-  document.getElementById('pay')?.addEventListener('click', () => {
-    if (!restLeft()) {
-      if (usable() < REST_COST) return restGate(world);
-      store.set('spent-' + pid(), store.get('spent-' + pid(), 0) + REST_COST);
-      store.set('pass-' + pid(), Date.now() + REST_MS);
-      effect('good');
-    }
-    route();
-  });
-}
-let restTimer = 0;
-// 30분이 지나면 화면을 끊지 않고 물어봅니다.
-function watchRest() {
-  clearInterval(restTimer);
-  restTimer = setInterval(() => {
-    if (!location.hash.startsWith('#rest')) return clearInterval(restTimer);
-    const ms = restLeft(), box = document.getElementById('restLeft');
-    if (box) box.textContent = T(`남은 휴식시간 ${Math.ceil(ms / 60000)}분`, `${Math.ceil(ms / 60000)} min left`);
-    if (ms) return;
-    clearInterval(restTimer);
-    hush();
-    const d = popup(`<h1>🌙 ${T('휴식시간이 끝났어요', 'Break time is over')}</h1><p>${T('잘 쉬었나요? 이제 다른 놀이를 해 봐요.', 'Had a good rest? Try something else now.')}</p><button type="button" class="on">${T('홈으로', 'Go home')}</button>`, T('휴식시간', 'Break Time'));
-    const go = () => { if (location.hash.startsWith('#rest')) { d.close(true); location.replace('#home'); } };
-    d.querySelector('button:not(.x)').onclick = go;
-    restTimer = setInterval(() => { if (!d.isConnected) { clearInterval(restTimer); go(); } }, 500);
-  }, 1000);
-}
 async function rest(world) {
-  if (!restLeft()) return restGate(world);
-  watchRest();
   if (CALM.some(m => m[0] === world)) return calmRoom(world);
   if (!MENU.some(m => m[0] === world)) {
-    app.innerHTML = `<h1>${T('어디에서 쉴까요?', 'Where shall we rest?')}</h1><p id="restLeft">${T(`남은 휴식시간 ${Math.ceil(restLeft() / 60000)}분`, `${Math.ceil(restLeft() / 60000)} min left`)}</p><div class="worlds">${CALM.map(([k, icon, name, about]) => `<a href="#rest/${k}" class="${k}"><span>${icon}</span><b style="font-weight:400">${T(...name)}<small>${T(...about)} · ${myStamps().some(x => x.id === `calm-${k}-${current()?.id || 'guest'}-${today()}`) ? T('도장 받음 ✓', 'Stamp earned ✓') : T('3분 쉬면 도장 ★', '3 minutes for a stamp ★')}</small></b></a>`).join('')}${MENU.map(([k, icon, name]) => `<a href="#rest/${k}" class="${k}"><span>${icon}</span>${T(...name)}</a>`).join('')}</div>`;
+    app.innerHTML = `<h1>${T('어디에서 쉴까요?', 'Where shall we rest?')}</h1><div class="worlds">${CALM.map(([k, icon, name, about]) => `<a href="#rest/${k}" class="${k}"><span>${icon}</span><b style="font-weight:400">${T(...name)}<small>${T(...about)} · ${myStamps().some(x => x.id === `calm-${k}-${current()?.id || 'guest'}-${today()}`) ? T('도장 받음 ✓', 'Stamp earned ✓') : T('3분 쉬면 도장 ★', '3 minutes for a stamp ★')}</small></b></a>`).join('')}${MENU.map(([k, icon, name]) => `<a href="#rest/${k}" class="${k}"><span>${icon}</span>${T(...name)}</a>`).join('')}</div>`;
     return;
   }
   const info = MENU.find(m => m[0] === world), ticket = ++visitNo;

@@ -1,19 +1,39 @@
 // 음악: 건반 치기와 따라 치기. 소리는 파일 없이 기기에서 직접 만듭니다.
 // app.js 의 T, app, addStamp, today, current 를 함께 씁니다.
 const KEYS = [['도', 'C', 261.63, '#ff8f8f'], ['레', 'D', 293.66, '#ffb870'], ['미', 'E', 329.63, '#ffe066'], ['파', 'F', 349.23, '#9be59b'], ['솔', 'G', 392, '#8fd3ff'], ['라', 'A', 440, '#a9bbff'], ['시', 'B', 493.88, '#d3b5ff'], ['도', 'C', 523.25, '#ffb3d9']];
-// 저작권이 끝난 전래 곡조만 쓰고 가사는 넣지 않습니다. 숫자는 건반 순서(1=도 … 8=높은 도), short 는 6살보다 어릴 때 치는 앞부분입니다.
+// 저작권이 끝난 전래 곡조만 쓰고 가사는 넣지 않습니다. 숫자는 건반 순서(1=도 … 8=높은 도), len 은 음 길이(1=8분, 2=4분, 4=2분, 8=온음표, 한 마디는 8), short 는 6살보다 어릴 때 치는 앞부분입니다.
 export const SONGS = [
   // 프랑스 전래 곡조 "Ah! vous dirai-je, maman"(1761년 출판)
-  { name: ['작은 별', 'Twinkle Star'], notes: '115566544332215544332554433211556654433221', short: 14 },
+  { name: ['작은 별', 'Twinkle Star'], notes: '115566544332215544332554433211556654433221', len: '222222422222242222224222222422222242222224', short: 14 },
   // 미국 전래 곡조 "Mary Had a Little Lamb"(1830년대)
-  { name: ['메리의 어린 양', "Mary's Lamb"], notes: '32123332223553212333322321', short: 13 },
+  { name: ['메리의 어린 양', "Mary's Lamb"], notes: '32123332223553212333322321', len: '22222242242242222222222228', short: 13 },
   // 독일 전래 곡조 "Hänschen klein"(19세기)
-  { name: ['나비야', 'Little Hans'], notes: '5334221234555533422135512222234333334553342213551', short: 13 }
+  { name: ['나비야', 'Little Hans'], notes: '5334221234555533422135512222234333334553342213551', len: '2242242222224224224222282222224222222422422422228', short: 13 },
+  // 작곡자를 알 수 없는 피아노 곡조 "Der Flohwalzer"(IMSLP: Anonymous, 1876). 검은 건반 대신 흰 건반 8개로 옮긴 단순한 가락입니다. pick 은 첫 마디 앞의 못갖춘마디 길이.
+  { name: ['고양이춤', 'Cat Dance'], notes: '65133651336513635446554465544655464133', len: '11222112221122222221122211222112222222', ms: 150, short: 16, pick: 2 }
 ];
+
+// 오선 악보: 지금 칠 음이 있는 두 마디를 직접 그립니다.
+function sheet(song, now) {
+  let t = song.pick ? 8 - song.pick : 0;
+  const all = [...song.notes].map((k, i) => { const n = { i, k: Number(k), len: Number(song.len[i]), t }; t += n.len; return n; });
+  const page = n => Math.floor(n.t / 16), cur = page(all[Math.min(now, all.length - 1)]), list = all.filter(n => page(n) === cur);
+  const X = n => 100 + (n.t - cur * 16) * 33 + (n.t % 16 >= 8 ? 12 : 0), Y = n => 108 - (n.k - 3) * 6;
+  let s = [60, 72, 84, 96, 108].map(y => `<path d="M12 ${y}H648"/>`).join('') + '<path d="M352 60V108M648 60V108" stroke-width="3"/><path d="M42 124c-9 4-14-6-6-8 8 0 7 14 1 14 M41 122L34 52c-1-14 12-18 11-4-1 14-23 22-23 40 0 26 34 24 32 4-2-16-24-14-22 2 1 6 5 8 9 8" stroke-width="3.5"/>';
+  list.forEach((n, j) => {
+    const x = X(n), y = Y(n), up = n.k < 7, sx = up ? x + 8 : x - 8, pair = n.len === 1 && list[j + 1]?.len === 1 && n.t % 2 === 0 ? list[j + 1] : null, tail = n.len === 1 && n.t % 2 === 1;
+    const top = pair || tail ? 50 : up ? y - 40 : y + 40;
+    s += `<g opacity="${n.i < now ? .35 : 1}">${n.i === now ? `<rect x="${x - 17}" y="34" width="34" height="140" rx="10" fill="#ffe066" stroke="none"/>` : ''}
+      ${n.k === 1 ? `<path d="M${x - 15} ${y}H${x + 15}"/>` : ''}<ellipse cx="${x}" cy="${y}" rx="9" ry="6.5" transform="rotate(-18 ${x} ${y})" fill="${n.len >= 4 ? '#fff' : '#1d2150'}" stroke-width="3"/>
+      ${n.len < 8 ? `<path d="M${sx} ${y}V${top}" stroke-width="2.5"/>` : ''}${pair ? `<path d="M${sx - 1} 50H${X(pair) + 9}" stroke-width="7"/>` : ''}
+      <rect x="${x - 16}" y="142" width="32" height="32" rx="8" fill="${KEYS[n.k - 1][3]}" stroke="none"/><text x="${x}" y="167" text-anchor="middle" font-size="25" fill="#1d2150" stroke="none">${T(KEYS[n.k - 1][0], KEYS[n.k - 1][1])}</text></g>`;
+  });
+  return s;
+}
 
 export function open() {
   const me = current(), young = me && me.age < 6;
-  let ctx, song = null, at = 0, timer = 0;
+  let ctx, song = null, at = 0, timer = 0, demo = -1;
   const sound = f => {
     try {
       if (navigator.audioSession) navigator.audioSession.type = 'playback';
@@ -34,24 +54,40 @@ export function open() {
   };
   app.innerHTML = `<h1>${T('음악', 'Music')}</h1>${young ? `<p>${T('👨‍👩‍👧 어른과 함께 해요.', '👨‍👩‍👧 Play with a grown-up.')}</p>` : ''}
     <div class="row songs" role="group" aria-label="${T('놀이 고르기', 'Choose')}"><button type="button" data-song="">🎹 ${T('마음대로 치기', 'Free play')}</button>${SONGS.map((s, i) => `<button type="button" data-song="${i}">🎵 ${T(...s.name)}</button>`).join('')}</div>
-    <p class="tune" role="status"></p><div class="meter" hidden><span></span></div>
+    <svg class="staff" viewBox="0 0 660 182" role="img" aria-label="${T('악보', 'Sheet music')}" fill="none" stroke="#1d2150" stroke-width="1.5" hidden></svg>
+    <div class="row" style="justify-content:center;align-items:center;margin:4px 0"><button type="button" id="demo" hidden></button><p class="tune" role="status"></p></div><div class="meter" hidden><span></span></div>
     <div class="piano">${KEYS.map((k, i) => `<button type="button" data-k="${i}" style="background:${k[3]}" aria-label="${T(i === 7 ? '높은 도' : k[0], i === 7 ? 'high C' : k[1])}">${T(k[0], k[1])}</button>`).join('')}</div>`;
   const $ = s => app.querySelector(s), keys = [...app.querySelectorAll('.piano button')], say = t => { $('.tune').textContent = t; };
   const mark = () => {
-    keys.forEach((b, i) => b.classList.toggle('next', !!song && i === song.notes[at] - 1));
+    const now = demo >= 0 ? demo : at;
+    keys.forEach((b, i) => b.classList.toggle('next', !!song && i === song.notes[now] - 1));
+    $(".staff").toggleAttribute('hidden', !song);
+    if (song) $(".staff").innerHTML = sheet(song, now);
+    $('#demo').hidden = !song;
+    $('#demo').textContent = demo >= 0 ? T('■ 멈추기', '■ Stop') : T('▶ 들어 보기', '▶ Listen');
     $('.meter').hidden = !song;
     if (song) $('.meter span').style.width = at / song.notes.length * 100 + '%';
   };
+  // 들어 보기: 악보대로 한 번 들려줍니다. 건반을 누르면 멈춥니다.
+  const stop = () => { if (demo < 0) return; clearTimeout(timer); demo = -1; mark(); };
+  const play = () => {
+    if (demo >= song.notes.length) { demo = -1; return mark(); }
+    sound(KEYS[song.notes[demo] - 1][2]);
+    mark();
+    timer = setTimeout(() => { demo++; play(); }, song.len[demo] * (song.ms || 240));
+  };
   const choose = v => {
-    clearTimeout(timer);
+    clearTimeout(timer); demo = -1;
     const s = v === '' ? null : SONGS[v];
-    song = s && { name: s.name, notes: young ? s.notes.slice(0, s.short) : s.notes };
+    song = s && { ...s, notes: young ? s.notes.slice(0, s.short) : s.notes };
     at = 0;
+    if (song) document.body.dataset.song = 'on'; else delete document.body.dataset.song;
     app.querySelectorAll('.songs button').forEach(b => { b.classList.toggle('on', b.dataset.song === v); b.setAttribute('aria-pressed', b.dataset.song === v); });
     say(song ? T('반짝이는 건반을 눌러요.', 'Press the glowing key.') : T('건반을 마음대로 눌러요.', 'Press any key.'));
     mark();
   };
   const press = i => {
+    stop();
     sound(KEYS[i][2]);
     const b = keys[i];
     b.classList.add('down');
@@ -72,6 +108,7 @@ export function open() {
   $('.piano').onclick = e => { const b = e.target.closest('button'); if (b && e.detail === 0) press(Number(b.dataset.k)); };
   $('.piano').oncontextmenu = e => e.preventDefault();
   $('.songs').onclick = e => { const b = e.target.closest('button'); if (b) choose(b.dataset.song); };
+  $('#demo').onclick = () => { if (demo >= 0) return stop(); clearTimeout(timer); at = 0; demo = 0; play(); };
   choose('');
-  return () => { clearTimeout(timer); ctx?.close?.().catch(() => {}); };
+  return () => { delete document.body.dataset.song; clearTimeout(timer); ctx?.close?.().catch(() => {}); };
 }
