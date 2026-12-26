@@ -76,7 +76,7 @@ function askParent(url) {
   };
 }
 
-const newsCard = n => `<a class="news-card" href="#today/${esc(n.id)}">${newsPic(n, who, true)}<span><span class="badge">${T(n.topic, TOPIC_EN[n.topic] || n.topic)}</span><b>${esc(n[who].title)}</b><small>${newsDone(n.id) ? T('★ 도장 받음', '★ Stamp earned') : T('듣고 도장 받기', 'Listen and win a stamp')}</small>${credit(n)}</span></a>`;
+const newsCard = n => `<a class="news-card ${newsDone(n.id) ? 'is-done' : ''}" href="#today/${esc(n.id)}">${newsPic(n, who, true)}<span><span class="badge">${T(n.topic, TOPIC_EN[n.topic] || n.topic)}</span><b>${esc(n[who].title)}</b><small>${newsDone(n.id) ? T('★ 도장 받음', '★ Stamp earned') : T('듣고 도장 받기', 'Listen and win a stamp')}</small>${credit(n)}</span></a>`;
 
 // 4살부터는 뉴스 아래에 동화를 함께 보여줍니다.
 function tale() {
@@ -114,6 +114,7 @@ async function newsSection(box, limit) {
   box.innerHTML = news + taleBlock();
 }
 function newsList() {
+  if (!newsOpen()) { app.innerHTML = `<h1>🔒 ${T('뉴스', 'News')}</h1>${ageNote()}<div class="state">${T('뉴스는 4살부터 볼 수 있어요.', 'News opens at age 4.')}<a class="btn on" href="#stories">${T('동화 보기', 'See stories')}</a></div>`; return; }
   app.innerHTML = `<h1>${T('뉴스', 'News')}</h1><div id="box"></div>`;
   newsSection(document.getElementById('box'), 30);
 }

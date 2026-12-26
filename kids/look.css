@@ -252,3 +252,12 @@ main .cap{position:relative;overflow:hidden;width:max-content;max-width:100%;mar
 .cap{isolation:isolate}.cap::after{z-index:-1}.menus section{display:flex;flex-direction:column}.menus .tl{flex:1}
 @media (max-width:699px){.home .stage{height:calc(50vh - 120px);height:calc(50svh - 120px)}}
 @media (min-width:1000px){.home .friends{--tag:9%}.home .friends span{font-size:clamp(18px,1.4vw,26px)}}
+/* 진행 현황: 홈 소메뉴의 개수와 막대, 완료한 콘텐츠는 옅은 회색과 ✓ */
+.prog{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;font-style:normal;font-size:13px;line-height:1.2}
+.prog i{display:block;width:70%;height:5px;border-radius:9px;background:#fff;overflow:hidden}.prog b{display:block;height:100%;background:#1d2150}
+main .is-done,main .is-done.on,main button.is-done[aria-pressed=true]{background:#e4e5ec;color:#4a4d6b;filter:grayscale(.6)}
+main .is-done::after{content:' ✓';font-weight:700}
+main .is-done.on,main button.is-done[aria-pressed=true]{outline:3px solid #1d2150;outline-offset:1px}
+.long-list button.is-done::after{content:none}.long-list button.is-done small::after{content:" ✓";font-weight:700}
+.tl button.locked-news{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 0;border:0;border-radius:20px;background:#dcdde6;color:#4a4d6b;font:inherit;font-size:16px;line-height:1.25;cursor:pointer}.locked-news svg{filter:grayscale(1);opacity:.6}.locked-news em{font-style:normal;font-size:13px}
+@media (min-width:700px){.tl button.locked-news{font-size:22px}}

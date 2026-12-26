@@ -216,7 +216,7 @@ export function open(kind) {
     const before = watched;
     watched = Math.min(NEED, watched + dt); left = Math.max(0, left - dt);
     if (Math.floor(before / 5) !== Math.floor(watched / 5)) keep();
-    if (before < NEED && watched >= NEED) { keep(); addStamp(stampId + day, 'rest', kind === 'sea' ? T('물멍 3분', 'Fish tank 3 min') : T('불멍 3분', 'Campfire 3 min')); refresh(); }
+    if (before < NEED && watched >= NEED) { keep(); markDone('rest:' + kind); addStamp(stampId + day, 'rest', kind === 'sea' ? T('물멍 3분', 'Fish tank 3 min') : T('불멍 3분', 'Campfire 3 min')); refresh(); }
     if (!left) { ended = true; show(''); }
   }
   let shown = '';

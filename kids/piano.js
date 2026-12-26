@@ -76,6 +76,7 @@ export function open() {
     mark();
     timer = setTimeout(() => { demo++; play(); }, song.len[demo] * (song.ms || 240));
   };
+  const marks = () => { const done = doneSet(); app.querySelectorAll('.songs button').forEach(b => { const i = b.dataset.song; b.classList.toggle('is-done', i !== '' && doneNamed(done, 'music', i, SONGS[i].name)); }); };
   const choose = v => {
     clearTimeout(timer); demo = -1;
     const s = v === '' ? null : SONGS[v];
@@ -99,7 +100,9 @@ export function open() {
     say(`♪ ${at} / ${song.notes.length}`);
     mark();
     if (at < song.notes.length) return;
+    markDone('music:' + SONGS.findIndex(s => s.name === song.name));
     const fresh = addStamp(`music-${me?.id || 'guest'}-${today()}`, 'music', T(...song.name));
+    marks();
     say(fresh ? T('끝까지 쳤어요! 🎉 도장 1개를 받았어요.', 'You finished! 🎉 You earned a stamp.') : T('끝까지 쳤어요! 🎉 오늘 음악 도장은 이미 받았어요.', "You finished! 🎉 You already have today's music stamp."));
     timer = setTimeout(() => { at = 0; mark(); }, 2500);
   };
@@ -110,5 +113,6 @@ export function open() {
   $('.songs').onclick = e => { const b = e.target.closest('button'); if (b) choose(b.dataset.song); };
   $('#demo').onclick = () => { if (demo >= 0) return stop(); clearTimeout(timer); at = 0; demo = 0; play(); };
   choose('');
+  marks();
   return () => { delete document.body.dataset.song; clearTimeout(timer); ctx?.close?.().catch(() => {}); };
 }

@@ -163,11 +163,11 @@ const stampId = (g, me) => `play-${g.id}-${me.id}-${today()}`;
 
 // 놀이 고르기: 나이에 맞는 놀이를 먼저 보여 줍니다.
 export function menu(me) {
-  const got = g => myStamps().some(x => x.id === stampId(g, me)), fits = g => me.age >= g.from && me.age <= g.to;
-  const card = g => `<a href="#math/${g.id}" class="${fits(g) ? '' : 'other'}"><i aria-hidden="true">${g.icon}</i>${T(...g.name)}<small>${got(g) ? T('오늘 도장 ✓', 'Stamp earned ✓') : T(`${g.from}~${g.to}살`, `Ages ${g.from}-${g.to}`)}</small></a>`;
+  const done = doneSet(), got = g => myStamps().some(x => x.id === stampId(g, me)), fits = g => me.age >= g.from && me.age <= g.to;
+  const card = g => `<a href="#math/${g.id}" class="${fits(g) ? '' : 'other'} ${done.has('play:' + g.id) ? 'is-done' : ''}"><i aria-hidden="true">${g.icon}</i>${T(...g.name)}<small>${got(g) ? T('오늘 도장 ✓', 'Stamp earned ✓') : T(`${g.from}~${g.to}살`, `Ages ${g.from}-${g.to}`)}</small></a>`;
   const mine = GAMES.filter(fits), other = GAMES.filter(g => !fits(g));
   app.innerHTML = `<h1>${T('수학', 'Math')} <span class="badge">${T(me.age + '살', 'Age ' + me.age)}</span></h1>${me.age < 6 ? `<p>${T('👨‍👩‍👧 어른과 함께 해요.', '👨‍👩‍👧 Play with a grown-up.')}</p>` : ''}
-    <a class="btn on bank" href="#math/quiz">📘 ${T('나이에 맞는 100문제', '100 questions for my age')}</a>
+    <a class="btn on bank ${MATH.bank(me.age).every(q => done.has('math:' + q.id)) ? 'is-done' : ''}" href="#math/quiz">📘 ${T('나이에 맞는 100문제', '100 questions for my age')}</a>
     ${mine.length ? `<h2>${T(`${me.age}살에게 맞는 놀이`, `Games for age ${me.age}`)}</h2><div class="plays">${mine.map(card).join('')}</div>` : ''}
     ${other.length ? `<h2>${T('다른 나이 놀이', 'Games for other ages')}</h2><div class="plays">${other.map(card).join('')}</div>` : ''}`;
 }
@@ -204,6 +204,7 @@ export function open(id, me) {
     };
   };
   const finish = () => {
+    markDone('play:' + g.id);
     const fresh = addStamp(stampId(g, me), 'math', T(...g.name));
     app.innerHTML = `<h1>${T('참 잘했어요!', 'Well done!')}</h1><div class="card" style="text-align:center;font-size:calc(var(--h)*22px)"><div style="font-size:60px" aria-hidden="true">⭐</div>${fresh ? T('도장 1개를 받았어요.', 'You earned a stamp.') : T('오늘 이 놀이의 도장은 이미 받았어요.', "You already have today's stamp for this game.")}<br><small>${T(`한 번에 맞힌 문제 ${first} / ${ROUNDS}`, `First try: ${first} / ${ROUNDS}`)}</small></div>
       <div class="row" style="justify-content:center"><button type="button" id="again" class="on">${T('다시 5문제', '5 more')}</button><a class="btn" href="#math">${T('다른 놀이', 'Other games')}</a></div>`;

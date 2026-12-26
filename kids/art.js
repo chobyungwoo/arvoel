@@ -43,6 +43,7 @@ export function open() {
     $('.sizes').hidden = mine.page !== '';
     app.querySelectorAll('[data-p]').forEach(b => { b.classList.toggle('on', b.dataset.p === mine.page); b.setAttribute('aria-pressed', b.dataset.p === mine.page); });
   };
+  const marks = () => { const done = doneSet(); app.querySelectorAll('[data-p]').forEach(b => { const i = b.dataset.p; b.classList.toggle('is-done', doneNamed(done, 'art', i === '' ? 'free' : i, i === '' ? FREE_ART : PAGES_ART[i].name)); }); };
   const show = () => {
     const free = mine.page === '';
     $('.easel').innerHTML = free ? `<canvas width="${W}" height="${H}" role="img" aria-label="${T('그림판', 'Drawing board')}"></canvas>` : `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" stroke="#1d2150" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${PAGES_ART[mine.page].body}</svg>`;
@@ -52,6 +53,7 @@ export function open() {
       paint(); say(T('색을 고르고 칸을 콕 눌러요.', 'Pick a colour and tap a part.'));
     }
     tools();
+    marks();
   };
   const board = cv => {
     let now = null, finger = null;
@@ -77,7 +79,9 @@ export function open() {
     filled().push([n, erase ? '' : color]);
     const now = paint(), all = app.querySelectorAll('.easel .f').length, done = Object.values(now).filter(Boolean).length;
     if (done < all) return say(T(`${done} / ${all}칸 칠했어요.`, `${done} / ${all} parts done.`));
+    markDone('art:' + mine.page);
     const fresh = stamp(T(...PAGES_ART[mine.page].name));
+    marks();
     say(fresh ? T('다 칠했어요! 🎉 도장 1개를 받았어요.', 'All done! 🎉 You earned a stamp.') : T('다 칠했어요! 🎉', 'All done! 🎉'));
   };
   $('.easel').onclick = e => { const p = e.target.closest('.f'); if (p) fill(p); };
@@ -107,7 +111,9 @@ export function open() {
       }
     } catch {}
     if (!ok) return say(T('저장하지 못했어요. 다시 눌러 주세요.', 'Could not save. Try again.'));
+    if (free) markDone('art:free');
     const fresh = free && stamp(T('자유 그리기', 'Drawing'));
+    marks();
     say(T('이 기기에 저장했어요.', 'Saved on this device.') + (fresh ? T(' 도장 1개를 받았어요! 🎉', ' You earned a stamp! 🎉') : ''));
   };
   app.querySelector('.pages').onclick = e => { const b = e.target.closest('button'); if (b) { mine.page = b.dataset.p; show(); } };
