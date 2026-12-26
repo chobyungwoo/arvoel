@@ -37,6 +37,10 @@ async function progressOf(kind) {
     const { GAMES } = await import('/kids/play.js');
     return count([...MATH.bank(current().age).map(q => set.has('math:' + q.id)), ...GAMES.map(g => set.has('play:' + g.id))]);
   }
+  if (kind === 'hangul') {
+    const { KEYS } = await import('/kids/hangul.js');
+    return count(KEYS.map(k => set.has(k)));
+  }
   if (kind === 'art') {
     const { PAGES_ART } = await import('/kids/art.js');
     return count([doneNamed(set, 'art', 'free', FREE_ART), ...PAGES_ART.map((p, i) => doneNamed(set, 'art', i, p.name))]);
@@ -47,7 +51,7 @@ async function progressOf(kind) {
 }
 // 홈 소메뉴마다 "완료/전체"와 작은 막대를 붙입니다.
 function progressTiles(root) {
-  for (const kind of ['stories', 'news', 'math', 'art', 'music', 'typing', 'rest']) {
+  for (const kind of ['stories', 'news', 'math', 'hangul', 'art', 'music', 'typing', 'rest']) {
     const tile = root.querySelector(`.tl a[href="#${kind}"]`);
     if (tile) progressOf(kind).then(p => {
       if (!p || !tile.isConnected) return;

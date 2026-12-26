@@ -7,7 +7,7 @@ const WORDS = 100, KEEP = 180 * 86400, MAX = 400000;
 const mac = v => createHmac('sha256', process.env.SHARE_SECRET).update('code:' + v).digest('hex').slice(0, 40);
 const keyOf = (w, n) => 'arvoel:code:' + mac(w + '-' + n);
 const str = (v, n) => String(v ?? '').replace(/[<>"`\u0000-\u001f]/g, '').slice(0, n);
-const TYPES = ['math', 'news', 'mission', 'rest', 'typing', 'music', 'art', 'read'];
+const TYPES = ['math', 'news', 'mission', 'rest', 'typing', 'music', 'art', 'hangul', 'read'];
 const arr = v => Array.isArray(v) ? v : [];
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 

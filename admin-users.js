@@ -1,7 +1,7 @@
 // 유저 관리: 아이가 입력한 별명(없으면 캐릭터 이름)과 번호 앞 4자리로 보여줍니다.
 (() => {
   const $ = id => document.getElementById(id), DAY = 86400000;
-  const MENU = { news: '뉴스', stories: '동화', read: '동화·뉴스 읽기', typing: '타자', math: '수학', music: '음악', art: '미술', rest: '휴식시간', words: '단어장', stamps: '도장첩' };
+  const MENU = { news: '뉴스', stories: '동화', read: '동화·뉴스 읽기', typing: '타자', math: '수학', hangul: '한글 배우기', music: '음악', art: '미술', rest: '휴식시간', words: '단어장', stamps: '도장첩' };
   let users = [];
   const name = x => `${x.n || ARV.KIDS[x.f]?.[0] || '친구'} #${x.u.slice(0, 4).toUpperCase()}`;
   const date = t => new Date(t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: '2-digit', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });

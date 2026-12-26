@@ -8,7 +8,7 @@ export const KEEP = 30 * 86400000;
 // 키즈 유저 기록: 프로필마다 만든 무작위 번호로 구분합니다. 아이가 입력한 별명을 함께 저장하고 IP 주소는 받지 않습니다. 180일 동안 오지 않으면 지웁니다.
 export const USERS = 'arvoel:users';
 export const USER_KEEP = 180 * 86400000;
-const MENUS = ['home', 'news', 'stories', 'read', 'typing', 'math', 'music', 'art', 'rest', 'words', 'stamps'];
+const MENUS = ['home', 'hangul', 'news', 'stories', 'read', 'typing', 'math', 'music', 'art', 'rest', 'words', 'stamps'];
 export async function readUsers() {
   const flat = await redis(['HGETALL', USERS]) ?? [], list = [], old = [];
   for (let i = 0; i < flat.length; i += 2) {

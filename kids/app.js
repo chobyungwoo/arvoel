@@ -86,11 +86,11 @@ function addStamp(id, type, title) {
   return true;
 }
 const isMath = x => x.type === 'math' || String(x.id).startsWith('math-');
-const isRead = x => !isMath(x) && !['mission', 'rest', 'typing', 'music', 'art'].includes(x.type);
+const isRead = x => !isMath(x) && !['mission', 'rest', 'typing', 'music', 'art', 'hangul'].includes(x.type);
 function album() {
   const list = [...myStamps()].reverse(), me = current(), left = 10 - list.length % 10, lv = me ? level(me.id) : 1;
   const title = x => x.title || (isMath(x) ? T('수학 5문제', '5 math questions') : x.type === 'mission' ? T('오늘의 미션 완료', 'Daily mission') : lessons().find(l => l.id === x.id)?.title || T('예전에 읽은 글', 'Something you read'));
-  const kind = x => isMath(x) ? T('🔢 수학', '🔢 Math') : x.type === 'mission' ? T('🎯 미션', '🎯 Mission') : x.type === 'rest' ? T('🌙 휴식시간', '🌙 Break Time') : x.type === 'typing' ? T('⌨️ 타자', '⌨️ Typing') : x.type === 'music' ? T('🎵 음악', '🎵 Music') : x.type === 'art' ? T('🎨 미술', '🎨 Art') : x.type === 'news' ? T('📰 뉴스', '📰 News') : T('📖 읽기', '📖 Reading');
+  const kind = x => isMath(x) ? T('🔢 수학', '🔢 Math') : x.type === 'mission' ? T('🎯 미션', '🎯 Mission') : x.type === 'rest' ? T('🌙 휴식시간', '🌙 Break Time') : x.type === 'typing' ? T('⌨️ 타자', '⌨️ Typing') : x.type === 'music' ? T('🎵 음악', '🎵 Music') : x.type === 'art' ? T('🎨 미술', '🎨 Art') : x.type === 'hangul' ? T('가 한글', '가 Hangul') : x.type === 'news' ? T('📰 뉴스', '📰 News') : T('📖 읽기', '📖 Reading');
   app.innerHTML = `<h1>${T('내 도장', 'My stamps')} <span class="badge">${T(list.length + '개', String(list.length))}</span></h1>
     <div class="card" style="text-align:center">${me ? `${face(me.face, lv)}<br><b class="big">Lv.${lv}</b><br>` : ''}<p><b class="big">★ ${T(`모은 도장 ${list.length}개`, `${list.length} stamps`)}</b></p>${T(`다음 레벨까지 도장 ${left}개`, `${left} more stamps to level up`)}<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${10 - left}"><span style="width:${(10 - left) * 10}%"></span></div></div>
     ${me ? `<h2>${T('내 스티커', 'My stickers')}</h2><div class="stickers">${Array.from({ length: Math.max(8, lv + 2) }, (_, i) => i + 2).map(n => n <= lv ? `<span>${sticker(n)}</span>` : `<span class="locked" aria-label="${T(`레벨 ${n}에 열려요`, `Unlocks at level ${n}`)}">🔒<small>Lv.${n}</small></span>`).join('')}</div>
@@ -193,7 +193,7 @@ const USE = (() => {
   addEventListener('keydown', act, true);
   addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && Date.now() - sentAt > 5000) send(); });
   setInterval(() => { if (document.visibilityState === 'visible') send(); }, 300000);
-  return { begin, page(name) { if (v) v.m[name] = Math.min(99, (v.m[name] || 0) + 1); }, forget(id) { const u = store.get('uid-' + id, ''); if (u) post({ u, x: 1 }); if (v?.p === id) v = null; ['uid-', 'spent-', 'pass-', 'wear-'].forEach(k => { try { localStorage.removeItem('kids-' + k + id); } catch {} }); } };
+  return { begin, page(name) { if (v) v.m[name] = Math.min(99, (v.m[name] || 0) + 1); }, forget(id) { const u = store.get('uid-' + id, ''); if (u) post({ u, x: 1 }); if (v?.p === id) v = null; ['uid-', 'spent-', 'pass-', 'wear-', 'hmiss-'].forEach(k => { try { localStorage.removeItem('kids-' + k + id); } catch {} }); } };
 })();
 
 // 프로필 화면 닫기: X, ESC, 바깥 누르기, 휴대폰 뒤로가기. 들어오기 전 화면이 없으면 키즈홈으로 갑니다.
@@ -389,7 +389,8 @@ function home() {
     tile('#stories', '#c7a6ff', TILE.books, T('동화 이야기', 'Story Time'), T('우리나라 · 세계 동화', 'Tales from Korea and the world')),
     newsOpen() ? tile('#news', '#ffe066', TILE.news, T('신기한 뉴스', 'Fun News'), T('아이 눈높이 뉴스', 'Easy news for kids'))
       : `<button type="button" class="locked-news">${TILE.news}${T('신기한 뉴스', 'Fun News')}<em>🔒 ${T('4살부터', 'Age 4+')}</em></button>`,
-    tile('#math', '#8fd3ff', TILE.math, T('수학 문제', 'Math'), T('내 나이에 맞게', 'For my age'))])}
+    tile('#math', '#8fd3ff', TILE.math, T('수학 문제', 'Math'), T('내 나이에 맞게', 'For my age')),
+    tile('#hangul', '#ff9d9d', TILE.hangul, T('한글 배우기', 'Hangul'), T('쓰고 · 만들고 · 맞춰요', 'Write · build · quiz'))])}
   ${group('g2', '#ffb59a', T('마음껏 해봐요', 'Create & Play'), [
     tile('#art', '#ffb59a', TILE.art, T('그리기', 'Drawing'), T('그리기 · 색칠하기', 'Draw · Colour')),
     tile('#music', '#ffd98a', TILE.music, T('음악', 'Music'), T('건반 · 따라 치기', 'Piano · Play along'))])}
@@ -853,7 +854,18 @@ async function dressRoom() {
 }
 let visitNo = 0;
 
-const PAGES = { home, news: newsList, today: todayPage, preview: previewPage, stories, read, make, words, typing, math, music: arg => studio(arg === 'drum' ? 'drum' : 'piano'), art: () => studio('art'), rest, profile, stamps: album, voice: voicePage };
+// 한글 마을(kids/hangul.js).
+async function hangul(arg, more) {
+  const ticket = ++visitNo;
+  let shut = null;
+  leave = () => shut?.();
+  app.innerHTML = `<p>${T('불러오는 중…', 'Loading…')}</p>`;
+  try {
+    const lib = await import('/kids/hangul.js');
+    if (ticket === visitNo) shut = lib.open(arg, more);
+  } catch { if (ticket === visitNo) app.innerHTML = `<p>${T('불러오지 못했어요. 인터넷을 확인해 주세요.', 'Could not load. Check your connection.')}</p>`; }
+}
+const PAGES = { hangul, home, news: newsList, today: todayPage, preview: previewPage, stories, read, make, words, typing, math, music: arg => studio(arg === 'drum' ? 'drum' : 'piano'), art: () => studio('art'), rest, profile, stamps: album, voice: voicePage };
 function route() {
   clearInterval(timer);
   dropMini();
@@ -870,7 +882,7 @@ function route() {
   // 뒤로가기는 방금 있던 곳의 윗 단계로 갑니다.
   const back = document.getElementById('back');
   back.hidden = !PAGES[page] || page === 'home';
-  back.href = ['rest', 'typing', 'math', 'music'].includes(page) && arg ? '#' + page : page === 'today' ? '#news' : '#home';
+  back.href = ['rest', 'typing', 'math', 'music', 'hangul'].includes(page) && arg ? '#' + page : page === 'today' ? '#news' : '#home';
   document.body.classList.toggle('preview', page === 'preview');
   document.body.dataset.page = PAGES[page] ? page : 'home';
   applyMusic(); // 음악 화면에서는 배경음악을 멈춥니다.

@@ -18,10 +18,15 @@ let newsList = null;
 const fetchNews = () => newsList ||= fetch('/api/learn', { signal: AbortSignal.timeout(8000) }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => d.items);
 
 const day = d => d.toLocaleDateString('sv-SE');
-const KINDS = [['stories', ['동화', 'Stories'], '#ff8fb8'], ['news', ['뉴스', 'News'], '#19b5c9'], ['math', ['수학', 'Math'], '#5b7cfa'], ['typing', ['타자', 'Typing'], '#2fbf71'], ['music', ['음악', 'Music'], '#f0a500'], ['art', ['그리기', 'Art'], '#9b6bef'], ['rest', ['휴식', 'Rest'], '#7f8db3']];
+const KINDS = [['stories', ['동화', 'Stories'], '#ff8fb8'], ['news', ['뉴스', 'News'], '#19b5c9'], ['math', ['수학', 'Math'], '#5b7cfa'], ['hangul', ['한글', 'Hangul'], '#e5484d'], ['typing', ['타자', 'Typing'], '#2fbf71'], ['music', ['음악', 'Music'], '#f0a500'], ['art', ['그리기', 'Art'], '#9b6bef'], ['rest', ['휴식', 'Rest'], '#7f8db3']];
 const name = (p, i) => p.nick || T(`아이 ${i + 1}`, `Child ${i + 1}`);
-const kindOf = x => x.type === 'math' || String(x.id).startsWith('math-') ? 'math' : x.type === 'news' || String(x.id).startsWith('news-') ? 'news' : ['typing', 'music', 'art', 'rest', 'mission'].includes(x.type) ? x.type : 'stories';
+const kindOf = x => x.type === 'math' || String(x.id).startsWith('math-') ? 'math' : x.type === 'news' || String(x.id).startsWith('news-') ? 'news' : ['typing', 'music', 'art', 'hangul', 'rest', 'mission'].includes(x.type) ? x.type : 'stories';
 
+// 한글 마을에서 자주 틀린 글자 (두 번 이상)
+const tricky = id => {
+  const list = Object.entries(store.get('hmiss-' + id, {})).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  return list.length ? `<p>${T('한글에서 자주 틀려요', 'Tricky in Hangul')}: <b>${list.map(([k]) => esc(k)).join(' · ')}</b></p>` : '';
+};
 let posts = [], turn = 0;
 function render() {
   const list = profiles(), me = current(), box = document.getElementById('report'), mine = ++turn;
@@ -48,7 +53,7 @@ function render() {
       </section>
     </div><div class="col">
       <section class="card"><h2>${T('무엇을 했나요', 'Progress')}</h2><ul class="bars">${KINDS.map(([k, n, c]) => `<li data-kind="${k}" style="--c:${c}"><span>${T(...n)}</span><i><b style="width:0"></b></i><em>…</em></li>`).join('')}</ul>
-        <p class="fine">${T('이 기기에 있는 기록이에요. 한 것 / 전체 개수입니다.', 'Records on this device: done / total.')}</p></section>
+        ${tricky(me.id)}<p class="fine">${T('이 기기에 있는 기록이에요. 한 것 / 전체 개수입니다.', 'Records on this device: done / total.')}</p></section>
     </div></div>`;
   for (const [k] of KINDS) progressOf(k).catch(() => null).then(p => {
     const row = mine === turn && box.querySelector(`[data-kind="${k}"]`);
