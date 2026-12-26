@@ -89,11 +89,11 @@ function addStamp(id, type, title) {
   return true;
 }
 const isMath = x => x.type === 'math' || String(x.id).startsWith('math-');
-const isRead = x => !isMath(x) && x.type !== 'mission';
+const isRead = x => !isMath(x) && !['mission', 'rest', 'typing'].includes(x.type);
 function album() {
   const list = [...myStamps()].reverse(), me = current(), left = 10 - list.length % 10, lv = me ? level(me.id) : 1;
   const title = x => x.title || (isMath(x) ? T('수학 5문제', '5 math questions') : x.type === 'mission' ? T('오늘의 미션 완료', 'Daily mission') : lessons().find(l => l.id === x.id)?.title || T('예전에 읽은 글', 'Something you read'));
-  const kind = x => isMath(x) ? T('🔢 수학', '🔢 Math') : x.type === 'mission' ? T('🎯 미션', '🎯 Mission') : x.type === 'news' ? T('📰 뉴스', '📰 News') : T('📖 읽기', '📖 Reading');
+  const kind = x => isMath(x) ? T('🔢 수학', '🔢 Math') : x.type === 'mission' ? T('🎯 미션', '🎯 Mission') : x.type === 'rest' ? T('🌙 쉼터', '🌙 Rest') : x.type === 'typing' ? T('⌨️ 타자', '⌨️ Typing') : x.type === 'news' ? T('📰 뉴스', '📰 News') : T('📖 읽기', '📖 Reading');
   app.innerHTML = `<h1>${T('내 도장', 'My stamps')} <span class="badge">${T(list.length + '개', String(list.length))}</span></h1>
     <div class="card" style="text-align:center">${me ? `${face(me.face, lv)}<br><b class="big">Lv.${lv}</b><br>` : ''}${T(`다음 레벨까지 도장 ${left}개`, `${left} more stamps to level up`)}<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${10 - left}"><span style="width:${(10 - left) * 10}%"></span></div></div>
     ${me ? `<h2>${T('내 스티커', 'My stickers')}</h2><div class="stickers">${Array.from({ length: Math.max(8, lv + 2) }, (_, i) => i + 2).map(n => n <= lv ? `<span>${sticker(n)}</span>` : `<span class="locked" aria-label="${T(`레벨 ${n}에 열려요`, `Unlocks at level ${n}`)}">🔒<small>Lv.${n}</small></span>`).join('')}</div>
@@ -117,7 +117,7 @@ function checkMission() {
 }
 function missionBox() {
   const list = mission(), done = list.every(m => m[3] >= m[4]);
-  const week = new Set(myStamps().filter(x => x.date && Date.now() - Date.parse(x.date) < 7 * 86400e3).map(x => x.date)).size;
+  const week = new Set(myStamps().filter(x => x.date && x.type !== 'rest' && Date.now() - Date.parse(x.date) < 7 * 86400e3).map(x => x.date)).size;
   return `<section class="mission"><h2>🎯 ${T('오늘의 미션', "Today's mission")}${done ? ' ✓' : ''}</h2><div class="goals">${list.map(([href, icon, name, n, max]) => `<a href="${href}" class="${n >= max ? 'done' : ''}">${n >= max ? '✅' : icon}<b>${name}</b><small>${n}/${max}</small></a>`).join('')}</div>${week ? `<p class="fine">${T(`최근 7일 중 ${week}일 배웠어요`, `${week} learning days in the last 7`)}</p>` : ''}</section>`;
 }
 
@@ -154,7 +154,7 @@ function profile(arg) {
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.in) { enter(list.find(p => p.id === b.dataset.in)); chrome(); location.hash = '#home'; }
-      else if (confirm(T('이 프로필을 지울까요?', 'Delete this profile?'))) { store.set('profiles', list.filter(p => p.id !== b.dataset.del)); store.set('st-' + b.dataset.del, []); chrome(); profile(); }
+      else if (confirm(T('이 프로필을 지울까요?', 'Delete this profile?'))) { store.set('profiles', list.filter(p => p.id !== b.dataset.del)); store.set('st-' + b.dataset.del, []); store.set('rec-' + b.dataset.del, {}); chrome(); profile(); }
     };
     return;
   }
@@ -317,7 +317,7 @@ function home() {
   ${tile('#stories', '#c7a6ff', ICONS.books, T('이야기', 'Stories'), T('한글 · 영어 동화', 'Korean · English'))}
   ${tile('#typing', '#6fe0a0', ICONS.typing, T('타자', 'Typing'), T('한글 · 영어', 'Korean · English'))}
   ${tile('#math', '#8fd3ff', ICONS.math, T('수학', 'Math'), T('내 나이에 맞게', 'For my age'))}
-  ${tile('#rest', '#ff9ccb', ICONS.rest, T('쉼터', 'Rest area'), T('아르 · 보 · 엘', 'Ar · Vo · El'))}</div>
+  ${tile('#rest', '#ff9ccb', ICONS.rest, T('쉼터', 'Rest area'), T('물멍 · 불멍 · 친구들', 'Fish · Fire · Friends'))}</div>
   ${missionBox()}
   <div class="row" style="justify-content:center"><a class="btn" href="#words">${ARV.ICON.star} ${T('내 단어장', 'My words')}</a><a class="btn" href="#voice">${ARV.ICON.speaker} ${T('목소리', 'Voice')}</a><button type="button" data-install>📲 ${T('홈 화면에 추가', 'Add to Home Screen')}</button></div></div></div>`;
   newsSection(document.getElementById('today'), 3);
@@ -363,7 +363,7 @@ function musicButton() {
   b.setAttribute('aria-label', on ? T('배경음악 끄기', 'Turn music off') : T('배경음악 켜기', 'Turn music on'));
 }
 function applyMusic() {
-  MUSIC.set(location.hash.startsWith('#preview') ? { ...musicPrefs(), on: false } : musicPrefs());
+  MUSIC.set(document.body.dataset.calm || location.hash.startsWith('#preview') ? { ...musicPrefs(), on: false } : musicPrefs());
   musicButton();
 }
 document.getElementById('music').onclick = () => {
@@ -486,54 +486,127 @@ function words() {
 
 // 타자연습: 한글은 자모로 풀어서 타수와 정확도를 셉니다.
 const strokes = s => s.normalize('NFD').length;
-function typing() {
-  let lang = who, kind = 'word', index = 0, start = 0, total = 0, right = 0, done = 0;
+// 휴대폰이 바꿔 넣는 둥근 따옴표와 말줄임표는 같은 글자로 봅니다.
+const plainText = s => s.normalize('NFC').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, '...').replace(/\s+/g, ' ');
+// 틀린 타수: 한 글자를 빠뜨려도 그 뒤가 모두 틀린 것으로 세지 않습니다.
+function misses(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; }
+  return row[b.length];
+}
+// 타자 기록: 이 기기에만 날짜별 합계 [타수, 초, 맞은 타수, 전체 타수]를 최근 30일만 남깁니다.
+const recKey = () => 'rec-' + (current()?.id || 'guest');
+const dayAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('sv-SE'); };
+function record(add) {
+  const all = store.get(recKey(), {}), from = dayAgo(29);
+  all[today()] = (all[today()] || [0, 0, 0, 0]).map((n, i) => Math.round((n + add[i]) * 10) / 10);
+  store.set(recKey(), Object.fromEntries(Object.entries(all).filter(([d]) => d >= from)));
+}
+function typingRecord() {
+  const all = store.get(recKey(), {}), W = 340, H = 170, L = 40, B = 140, x = i => L + i * (W - L - 14) / 29;
+  const days = Array.from({ length: 30 }, (_, i) => dayAgo(29 - i)).map((d, i) => ({ d, i, v: all[d] })).filter(p => p.v).map(p => ({ ...p, speed: p.v[1] ? Math.round(p.v[0] / p.v[1] * 60) : null, acc: p.v[3] ? Math.round(p.v[2] / p.v[3] * 100) : null }));
+  const md = d => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+  const chart = (key, name, unit, max) => {
+    const pts = days.filter(p => p[key] !== null), y = v => B - v / max * (B - 24), last = pts.at(-1);
+    if (!last) return '';
+    return `<div class="card rec"><h2>${name}</h2><p class="fine" data-read="${key}">${md(last.d)} · <b>${last[key]}${unit}</b></p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${name}. ${T('최근 30일', 'Last 30 days')}">
+      ${[0, max / 2, max].map(v => `<path d="M${L} ${y(v)}H${W - 14}" stroke="#dfe2f0"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('')}
+      <text x="${L}" y="${H - 10}">${md(dayAgo(29))}</text><text x="${W - 14}" y="${H - 10}" text-anchor="end">${T('오늘', 'Today')}</text>
+      <path d="M${pts.map(p => `${x(p.i)} ${y(p[key])}`).join('L')}" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/>
+      ${pts.map(p => `<circle cx="${x(p.i)}" cy="${y(p[key])}" r="4.5" fill="#2a78d6" stroke="#fff" stroke-width="2"/>`).join('')}
+      ${pts.map(p => `<rect x="${x(p.i) - 5}" y="10" width="10" height="${B}" fill="transparent" data-key="${key}" data-say="${md(p.d)} · ${p[key]}${unit}"/>`).join('')}</svg></div>`;
+  };
+  const top = Math.max(100, Math.ceil(Math.max(0, ...days.map(p => p.speed || 0)) / 100) * 100);
+  app.innerHTML = `<h1>📈 ${T('내 타자 기록', 'My typing record')}</h1><p>${T('최근 30일 · 낱말, 문장, 장문', 'Last 30 days · words, sentences and stories')}</p>
+    ${days.length ? `<div class="recs">${chart('speed', T('분당 타수', 'Keys per minute'), T('타', ''), top)}${chart('acc', T('정확도', 'Accuracy'), '%', 100)}</div>
+    <details class="card"><summary>${T('표로 보기', 'Show as a table')}</summary><table class="rec-table"><tr><th>${T('날짜', 'Date')}</th><th>${T('분당 타수', 'Keys / min')}</th><th>${T('정확도', 'Accuracy')}</th></tr>${[...days].reverse().map(p => `<tr><td>${md(p.d)}</td><td>${p.speed ?? '-'}</td><td>${p.acc ?? '-'}%</td></tr>`).join('')}</table></details>` : `<div class="state">${T('아직 기록이 없어요. 타자를 치면 여기에 보여요.', 'No records yet. Type something and it will show here.')}<a class="btn on" href="#typing">${T('타자 치기', 'Start typing')}</a></div>`}
+    <p class="fine">${T('기록은 이 기기에만 저장해요.', 'Records stay on this device only.')}</p>`;
+  app.querySelectorAll('.rec rect').forEach(r => r.onpointerenter = r.onclick = () => { app.querySelector(`[data-read=${r.dataset.key}]`).innerHTML = `<b>${r.dataset.say}</b>`; });
+}
+async function cityRoom() {
+  const ticket = visitNo;
+  let shut = null;
+  leave = () => shut?.();
+  app.innerHTML = `<p>${T('불러오는 중…', 'Loading…')}</p>`;
+  try {
+    const lib = await import('/kids/city.js');
+    if (ticket === visitNo) shut = lib.open();
+  } catch { if (ticket === visitNo) app.innerHTML = `<p>${T('불러오지 못했어요. 인터넷을 확인해 주세요.', 'Could not load. Check your connection.')}</p>`; }
+}
+function typing(view) {
+  if (view === 'record') return typingRecord();
+  if (view === 'city') return cityRoom();
+  let lang = who, kind = 'word', index = 0, start = 0, last = 0, total = 0, right = 0, done = 0, keys = 0, time = 0, tale = null, band = myBand();
   app.innerHTML = `<h1>${T('타자연습', 'Typing')}</h1>
-  <div class="row"><button id="sfx"></button></div>
+  <div class="row"><button id="sfx"></button><a class="btn" href="#typing/record">📈 ${T('내 기록', 'My record')}</a><a class="btn" href="#typing/city">🏙️ ${T('물의 도시 지키기', 'Guard the Water City')}</a></div>
   <div class="row" id="lang"><button data-v="ko">한글</button><button data-v="en">English</button></div>
-  <div class="row" id="kind"><button data-v="word">${T('낱말', 'Words')}</button><button data-v="line">${T('짧은 문장', 'Sentences')}</button></div>
-  <div class="card"><div class="target" id="target"></div></div>
+  <div class="row" id="kind"><button data-v="word">${T('낱말', 'Words')}</button><button data-v="line">${T('짧은 문장', 'Sentences')}</button><button data-v="long">${T('장문', 'Stories')}</button></div>
+  <div id="tales" hidden></div>
+  <div id="play"><div id="progress" hidden></div><div class="card"><div class="target" id="target"></div></div>
   <form id="form"><p><label for="typed">${T('따라 쓰고 Enter(완료)를 눌러요', 'Type it, then press Enter')}</label></p><input id="typed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
-  <div class="row" style="justify-content:center"><button class="on">${T('확인', 'Check')}</button></div></form>
+  <div class="row" style="justify-content:center"><button class="on">${T('확인', 'Check')}</button></div></form></div>
   <p id="msg" role="status">${T('천천히 써도 괜찮아요.', 'Take your time.')}</p>
   <div class="stats"><div>${T('맞힌 개수', 'Correct')}<b id="count">0</b></div><div>${T('분당 타수', 'Keys / min')}<b id="speed">-</b></div><div>${T('정확도', 'Accuracy')}<b id="acc">-</b></div></div>`;
   const $ = i => document.getElementById(i);
-  const target = () => C.typing[lang][kind][index % C.typing[lang][kind].length];
+  const lines = () => tale ? tale.levels.easy : C.typing[lang][kind];
+  const target = () => plainText(lines()[index % lines().length]);
   const paint = () => {
-    const typed = $('typed').value;
+    const typed = plainText($('typed').value);
     // 마지막 글자는 아직 조합 중일 수 있어 빨갛게 표시하지 않습니다.
     $('target').innerHTML = [...target()].map((c, i) => `<span class="${typed[i] === c ? 'ok' : i < typed.length - 1 ? 'bad' : ''}">${esc(c)}</span>`).join('');
+  };
+  const longId = l => `long-${l.id}`;
+  const talesBox = () => {
+    const got = new Set(myStamps().map(x => x.id));
+    $('tales').innerHTML = `<div class="row" id="bands">${Object.entries(BANDS).map(([k, name]) => `<button type="button" data-band="${k}" class="${k === band ? 'on' : ''}" aria-pressed="${k === band}">${T(...name)}</button>`).join('')}</div><div class="long-list">${window.STORIES.filter(l => l.lang === lang && l.band === band).map(l => `<button type="button" data-tale="${l.id}">${l.pic || '📖'} ${esc(l.title)}<small>${got.has(longId(l)) ? T('★ 도장 받음', '★ Stamped') : T(`${l.levels.easy.length}줄`, `${l.levels.easy.length} lines`)}</small></button>`).join('')}</div>`;
   };
   const reset = () => {
     $('typed').value = ''; start = 0;
     for (const [row, v] of [['lang', lang], ['kind', kind]]) $(row).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    const picking = kind === 'long' && !tale;
+    $('tales').hidden = !picking; $('play').hidden = picking; $('progress').hidden = !tale; $('target').classList.toggle('long', !!tale);
+    if (picking) return talesBox();
+    if (tale) $('progress').innerHTML = `<div class="row"><b>${esc(tale.title)}</b><span class="badge">${index + 1} / ${lines().length}</span><button type="button" id="other">${T('다른 동화', 'Other stories')}</button></div><div class="meter" role="progressbar" aria-label="${T('진행률', 'Progress')}" aria-valuemin="0" aria-valuemax="${lines().length}" aria-valuenow="${index}"><span style="width:${index / lines().length * 100}%"></span></div>`;
     paint();
   };
-  $('lang').onclick = e => { if (e.target.dataset.v) { lang = e.target.dataset.v; index = 0; reset(); } };
-  $('kind').onclick = e => { if (e.target.dataset.v) { kind = e.target.dataset.v; index = 0; reset(); } };
+  const fresh = () => { index = total = right = done = keys = time = 0; $('count').textContent = 0; $('speed').textContent = $('acc').textContent = '-'; };
+  $('lang').onclick = e => { if (e.target.dataset.v) { lang = e.target.dataset.v; index = 0; tale = null; reset(); } };
+  $('kind').onclick = e => { if (e.target.dataset.v) { kind = e.target.dataset.v; index = 0; tale = null; reset(); } };
+  $('tales').onclick = e => {
+    const b = e.target.closest('button');
+    if (b?.dataset.band) { band = b.dataset.band; talesBox(); }
+    if (b?.dataset.tale) { tale = window.STORIES.find(l => l.id === b.dataset.tale); fresh(); $('msg').textContent = T('한 줄씩 따라 써요.', 'Type one line at a time.'); reset(); $('typed').focus({ preventScroll: true }); $('progress').scrollIntoView({ block: 'start' }); }
+  };
+  $('progress').onclick = e => { if (e.target.id === 'other') { tale = null; reset(); } };
   const sound = effect;
   const label = () => { const on = store.get('sfx', true); $('sfx').textContent = on ? T('🔊 효과음 켜짐', '🔊 Sounds on') : T('🔇 효과음 꺼짐', '🔇 Sounds off'); $('sfx').setAttribute('aria-pressed', on); };
   $('sfx').onclick = () => { store.set('sfx', !store.get('sfx', true)); label(); sound('good'); };
   label();
-  // 휴대폰 자판은 누른 키를 알려주지 않아, 글자가 바뀔 때 소리를 냅니다.
-  $('typed').oninput = () => { start ||= Date.now(); paint(); sound('key'); };
+  // 휴대폰 자판은 누른 키를 알려주지 않아, 글자가 바뀔 때 소리를 냅니다. 10초 넘게 쉰 시간은 타수에서 뺍니다.
+  $('typed').oninput = () => { const now = Date.now(); if (start) start += Math.max(0, now - last - 10000); else start = now; last = now; paint(); sound('key'); };
   $('form').onsubmit = e => {
     e.preventDefault();
-    const typed = $('typed').value.trim(), goal = target();
+    const typed = plainText($('typed').value).trim(), goal = target();
     if (!typed) return;
-    const a = typed.normalize('NFD'), b = goal.normalize('NFD');
-    total += Math.max(a.length, b.length);
-    right += [...b].filter((c, i) => a[i] === c).length;
+    const a = typed.normalize('NFD'), b = goal.normalize('NFD'), all = Math.max(a.length, b.length), good = all - misses(a, b);
+    total += all; right += good;
     $('acc').textContent = Math.round(right / total * 100) + '%';
     sound(typed === goal ? 'good' : 'bad');
-    if (typed !== goal) { $('msg').textContent = T('조금 달라요. 다시 써 볼까요?', 'Not quite. Try again.'); return; }
-    const seconds = (Date.now() - start) / 1000;
-    if (start && seconds > 0.3) $('speed').textContent = Math.round(strokes(goal) / seconds * 60);
+    if (typed !== goal) { record([0, 0, good, all]); $('msg').textContent = T('조금 달라요. 다시 써 볼까요?', 'Not quite. Try again.'); return; }
+    const seconds = start ? (Date.now() - start - Math.max(0, Date.now() - last - 10000)) / 1000 : 0, timed = seconds > 0.3;
+    if (timed) { keys += strokes(goal); time += seconds; $('speed').textContent = Math.round(tale ? keys / time * 60 : strokes(goal) / seconds * 60); }
+    record([timed ? strokes(goal) : 0, timed ? seconds : 0, good, all]);
     $('count').textContent = ++done;
     store.set(typedKey(), store.get(typedKey(), 0) + 1);
     if (store.get(typedKey(), 0) === 5) setTimeout(checkMission, 0);
     $('msg').textContent = T('딩동댕! 잘했어요.', 'Great job!');
-    index++; reset(); $('typed').focus();
+    index++;
+    if (tale && index >= lines().length) {
+      const l = tale, isNew = addStamp(longId(l), 'typing', l.title);
+      $('msg').textContent = `🎉 ${T(`'${l.title}' 끝까지 썼어요!`, `You finished "${l.title}"!`)} ${isNew ? T('도장 1개를 받았어요.', 'You earned a stamp.') : T('도장은 이미 받았어요.', 'You already have this stamp.')}`;
+      tale = null; index = 0; $('typed').blur(); reset(); return;
+    }
+    reset(); $('typed').focus();
   };
   reset();
 }
@@ -588,9 +661,24 @@ function math() {
 // 휴식: 3D 장면은 이 화면을 열 때만 불러옵니다.
 let leave = null;
 const MENU = [['dino', '🦖', ['아르의 공룡 나라', "Ar's Dino Land"]], ['princess', '👑', ['엘의 공주 정원', "El's Garden"]], ['robot', '🤖', ['보의 로봇 마을', "Vo's Robot Town"]]];
+const CALM = [['sea', '🐠', ['물멍', 'Fish tank'], ['물고기를 보며 쉬어요', 'Rest with the fish']], ['fire', '🔥', ['불멍', 'Campfire'], ['모닥불을 보며 쉬어요', 'Rest by the fire']]];
+// 물멍·불멍: 이 화면에서는 배경음악과 눈 쉬기 알림을 멈추고, 나가면 되돌립니다.
+async function calmRoom(kind) {
+  const ticket = visitNo;
+  document.body.dataset.calm = 'on';
+  applyMusic();
+  let shut = null;
+  leave = () => { delete document.body.dataset.calm; shut?.(); };
+  app.innerHTML = `<p>${T('불러오는 중…', 'Loading…')}</p>`;
+  try {
+    const lib = await import('/kids/calm.js');
+    if (ticket === visitNo) shut = lib.open(kind);
+  } catch { if (ticket === visitNo) app.innerHTML = `<p>${T('불러오지 못했어요. 인터넷을 확인해 주세요.', 'Could not load. Check your connection.')}</p>`; }
+}
 async function rest(world) {
+  if (CALM.some(m => m[0] === world)) return calmRoom(world);
   if (!MENU.some(m => m[0] === world)) {
-    app.innerHTML = `<h1>${T('어디에서 쉴까요?', 'Where shall we rest?')}</h1><div class="worlds">${MENU.map(([k, icon, name]) => `<a href="#rest/${k}" class="${k}"><span>${icon}</span>${T(...name)}</a>`).join('')}</div>`;
+    app.innerHTML = `<h1>${T('어디에서 쉴까요?', 'Where shall we rest?')}</h1><div class="worlds">${CALM.map(([k, icon, name, about]) => `<a href="#rest/${k}" class="${k}"><span>${icon}</span><b style="font-weight:400">${T(...name)}<small>${T(...about)} · ${myStamps().some(x => x.id === `calm-${k}-${current()?.id || 'guest'}-${today()}`) ? T('도장 받음 ✓', 'Stamp earned ✓') : T('3분 쉬면 도장 ★', '3 minutes for a stamp ★')}</small></b></a>`).join('')}${MENU.map(([k, icon, name]) => `<a href="#rest/${k}" class="${k}"><span>${icon}</span>${T(...name)}</a>`).join('')}</div>`;
     return;
   }
   const info = MENU.find(m => m[0] === world), ticket = ++visitNo;
@@ -648,7 +736,7 @@ function route() {
   // 뒤로가기는 방금 있던 곳의 윗 단계로 갑니다.
   const back = document.getElementById('back');
   back.hidden = !PAGES[page] || page === 'home';
-  back.href = page === 'rest' && arg ? '#rest' : page === 'today' ? '#news' : '#home';
+  back.href = ['rest', 'typing'].includes(page) && arg ? '#' + page : page === 'today' ? '#news' : '#home';
   document.body.classList.toggle('preview', page === 'preview');
   document.body.dataset.page = PAGES[page] ? page : 'home';
   (PAGES[page] || home)(arg, more);
@@ -677,7 +765,7 @@ document.getElementById('langs').onclick = e => {
   let seen = 0;
   setInterval(() => {
     const minutes = store.get('break', 20);
-    if (!minutes || document.visibilityState !== 'visible' || document.querySelector('.break') || ++seen < minutes * 60) return;
+    if (!minutes || document.body.dataset.calm || document.visibilityState !== 'visible' || document.querySelector('.break') || ++seen < minutes * 60) return;
     seen = 0;
     hush();
     const d = popup(`<h1>👀 ${T('눈을 쉬어요', 'Rest your eyes')}</h1><p>${T('먼 곳을 20초 동안 바라보고 기지개를 켜요.', 'Look far away for 20 seconds and stretch.')}</p><button type="button" class="on">${T('쉬었어요', 'Done')}</button>`, T('쉬는 시간', 'Break time'));

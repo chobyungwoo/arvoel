@@ -112,3 +112,41 @@ h1,h2{scroll-margin-top:110px}
 }
 @media (min-width:1000px){.pager{background:none}}
 @media (min-width:1000px) and (min-height:950px){.home .stage{justify-content:flex-end;gap:14px}.home .bubble{margin-bottom:auto}.home .stage{background:linear-gradient(#bfe8ff calc(100% - 150px),#a8e6a1 calc(100% - 150px))}.home .friends{margin:0}}
+
+/* 쉼터: 물멍·불멍 */
+.calm{position:fixed;inset:0;z-index:15;background:#10204a;color:#fff;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.calm canvas,.calm-dark{position:absolute;inset:0;width:100%;height:100%}.calm-dark{background:#05070f;opacity:0;pointer-events:none}
+.calm-bar{position:absolute;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;transition:opacity .6s}
+.calm-bar.top{top:calc(env(safe-area-inset-top) + 10px);justify-content:space-between}.calm-bar.low{bottom:calc(env(safe-area-inset-bottom) + 12px);justify-content:center}
+.calm-bar button,.calm-bar .goal,.calm-bar .vol{display:inline-flex;align-items:center;min-height:46px;margin:0;padding:4px 14px;border:0;border-radius:999px;background:#0b1430b3;color:#fff;box-shadow:none;font-size:16px;white-space:nowrap}
+.calm-bar button[hidden]{display:none}.calm-bar .vol{padding:0 14px 0 0}.calm-bar .vol button{background:none;padding:4px 10px 4px 14px}.calm-bar input{width:90px;min-height:44px;accent-color:#ffd23f}
+.calm.idle .low{opacity:0;pointer-events:none}.calm.idle .top{opacity:.35}.calm.idle .calm-bar:focus-within{opacity:1;pointer-events:auto}
+.calm-cap{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 136px);width:min(620px,calc(100% - 28px));margin:0;padding:10px 16px;border-radius:18px;background:#0b1430c4;text-align:center;font-size:21px;line-height:1.5}.calm-cap small{display:block;font-size:14px;opacity:.85}
+.calm-sheet{position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:#05070f80;color:#1d2150}.calm-sheet[hidden],.calm-cap[hidden]{display:none}
+.calm-sheet .card{position:relative;width:min(560px,100%);max-height:88vh;overflow:auto;margin:0}.calm-sheet h2{margin:4px 52px 8px 0}.calm-x{position:absolute;right:14px;top:12px;width:48px;height:48px;padding:0;border-radius:50%}
+.calm-list{display:grid;gap:8px}.calm-list button{text-align:left}
+.calm-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}.calm-items button{padding:8px 2px;border-radius:18px;font-size:15px;line-height:1.3}.calm-items button[aria-pressed=true]{background:#ffd23f}.calm-items button:disabled{background:#eef0f6;color:#5b6180;border-color:#c3c9e6}.calm-items button:disabled i{filter:grayscale(1);opacity:.5}.calm-items i{display:block;font-style:normal;font-size:32px}.calm-items small{display:block;font-size:12px}
+.worlds .sea{background:#a9e6f2}.worlds .fire{background:#ffc38f}.worlds small{display:block;font-size:15px}
+@media (min-width:1000px){.worlds{grid-template-columns:repeat(6,1fr)}.worlds a{grid-column:span 2;min-height:min(32vh,300px);text-align:center}.worlds a.sea,.worlds a.fire{grid-column:span 3}.worlds span{font-size:80px}}
+
+/* 타자: 장문과 기록 */
+.target.long{font-size:27px;line-height:1.5}#progress{scroll-margin-top:8px}#progress .row{align-items:center}
+.long-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.long-list button{margin:0;text-align:left}.long-list small{display:block;font-size:14px}
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.rec{margin:0}.rec h2{margin:0}.rec .fine{margin:4px 0;font-size:17px;text-align:left;color:#1d2150}.rec svg{width:100%;height:auto}.rec text{font-size:12px;fill:#5b6180}
+.rec-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:16px}.rec-table :is(th,td){padding:6px;border-bottom:1px solid #dfe2f0;text-align:right;font-weight:400}.rec-table :is(th,td):first-child{text-align:left}
+
+/* 타자: 물의 도시 지키기 */
+.city{position:fixed;left:0;right:0;top:0;z-index:15;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#bfe9ff,#fff3d6)}
+.city-top{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 10px 4px}.city-top button{margin:0;min-height:44px;padding:4px 14px;font-size:16px}.city-top b{font-size:22px;font-weight:400}
+.sky{position:relative;flex:1;min-height:0;width:min(760px,100%);margin:auto}.city.slow .sky{background:#c9b8ff40}
+.sky b{position:absolute;top:0;width:31%;padding:9px 2px;border:3px solid #1d2150;border-radius:14px;text-align:center;font-size:24px;font-weight:400;line-height:1.2;color:#1d2150;white-space:nowrap}.sky .one{font-size:34px}
+.sky .c0{left:1%;background:#ffd23f}.sky .c1{left:34.5%;background:#ffb3d9}.sky .c2{left:68%;background:#a9f0c0}.sky .pop{opacity:0;scale:1.4;transition:.3s}.sky .splash{opacity:0;transition:.3s}
+.town{position:relative;height:104px;background:linear-gradient(transparent 62%,#3aa7dc 62%,#1f7fc0)}
+.posts{display:flex;justify-content:center;gap:4px;height:100%;padding-left:84px}.posts span{position:relative;flex:0 1 62px;height:64px;margin-top:4px;border-bottom:7px solid #1d2150;text-align:center;transition:.6s}.posts i{font-style:normal;font-size:38px;line-height:62px}
+.posts span:after{content:"";position:absolute;left:calc(50% - 7px);top:70px;width:14px;height:32px;background:#b9774a;border:2px solid #1d2150;transition:.6s}.posts .down{transform:translateY(38px) rotate(10deg);opacity:.35}.posts .down:after{opacity:0}
+.guard{position:absolute;left:8px;bottom:26px;width:80px;text-align:center}.guard i{display:block;font-style:normal;font-size:48px;line-height:1.1}.combo{font-size:13px;color:#1d2150;background:#fff;border-radius:9px;padding:1px 5px}.guard.hop i{animation:hop .4s}@keyframes hop{50%{transform:translateY(-14px)}}
+.cheer{position:absolute;left:12px;bottom:106px;margin:0;padding:5px 12px;border-radius:14px;background:#fff;color:#1d2150;font-size:17px}.cheer:empty{display:none}
+.city form{padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:#1f7fc0}.city input{display:block;width:min(520px,100%);margin:auto;min-height:48px;padding:6px 12px;font-size:22px}
+.city-heroes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.city-heroes button{margin:0;padding:8px 4px;border-radius:18px;line-height:1.25}.city-heroes i{display:block;font-style:normal;font-size:40px}.city-heroes small{display:block;font-size:13px}
+@media (prefers-reduced-motion:reduce){.guard.hop i{animation:none}}
+main>.city{max-width:none!important;margin:0!important}
