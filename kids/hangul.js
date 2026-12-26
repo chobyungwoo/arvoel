@@ -110,7 +110,7 @@ export function open(arg, more) {
     app.innerHTML = `${top(T('한글 마을', 'Hangul Village'), T('한 곳을 마치면 마을에 불이 켜져요', 'Finish a house and its light turns on'))}
       <div class="hg-map">${STAGES.map((s, i) => { const all = s.items.length, lit = count[i] === all; return `<a href="#hangul/${i + 1}" class="${lit ? 'lit' : ''} ${i === now ? 'now' : ''}">
         <svg viewBox="0 0 100 92" aria-hidden="true"><ellipse cx="50" cy="80" rx="46" ry="11" fill="#6fd08c" stroke="#1d2150" stroke-width="3"/><g stroke="#1d2150" stroke-width="3" stroke-linejoin="round"><path d="M24 78V42h52v36z" fill="#fff"/><path d="M16 46L50 16l34 30z" fill="${s.color}"/><path d="M42 78V58h16v20z" fill="${lit ? '#ffd23f' : '#c9d1e6'}"/></g>${lit ? '<path d="M82 6l4 9 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1z" fill="#ffd23f" stroke="#1d2150" stroke-width="2"/>' : ''}<text x="50" y="43" text-anchor="middle" font-size="17" font-weight="800" fill="#1d2150">${s.sign}</text></svg>
-        <b>${i + 1}. ${T(s.ko, s.en)}</b><small>${count[i]}/${all}</small></a>`; }).join('')}</div>
+        <b>${i + 1}. ${T(s.ko, s.en)}</b>${lvTag('AABBCC'[i])}<small>${count[i]}/${all}</small></a>`; }).join('')}</div>
       <div class="row" style="justify-content:center"><a class="btn on" href="#hangul/balloon">🎈 ${T('글자 풍선 놀이', 'Letter balloons')}</a></div>`;
   }
 

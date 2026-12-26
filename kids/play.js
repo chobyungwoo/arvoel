@@ -156,7 +156,7 @@ export const GAMES = [
   { id: 'pattern', icon: '🔴', name: ['패턴 잇기', 'Patterns'], from: 3, to: 6, make: pattern },
   { id: 'compare', icon: '📏', name: ['길이·무게 비교', 'Length and weight'], from: 4, to: 8, make: compare },
   { id: 'clock', icon: '🕒', name: ['시계 읽기', 'Tell the time'], from: 6, to: 9, make: clock },
-  { id: 'graph', icon: '📊', name: ['그래프 읽기', 'Read a graph'], from: 7, to: 10, make: graph }
+  { id: 'graph', icon: '📊', name: ['그래프 읽기', 'Read a graph'], from: 7, to: 13, make: graph }
 ];
 const ROUNDS = 5;
 const stampId = (g, me) => `play-${g.id}-${me.id}-${today()}`;
@@ -166,10 +166,12 @@ export function menu(me) {
   const done = doneSet(), got = g => myStamps().some(x => x.id === stampId(g, me)), fits = g => me.age >= g.from && me.age <= g.to;
   const card = g => `<a href="#math/${g.id}" class="${fits(g) ? '' : 'other'} ${done.has('play:' + g.id) ? 'is-done' : ''}"><i aria-hidden="true">${g.icon}</i>${T(...g.name)}<small>${got(g) ? T('오늘 도장 ✓', 'Stamp earned ✓') : T(`${g.from}~${g.to}살`, `Ages ${g.from}-${g.to}`)}</small></a>`;
   const mine = GAMES.filter(fits), other = GAMES.filter(g => !fits(g));
-  app.innerHTML = `<h1>${T('수학', 'Math')} <span class="badge">${T(me.age + '살', 'Age ' + me.age)}</span></h1>${me.age < 6 ? `<p>${T('👨‍👩‍👧 어른과 함께 해요.', '👨‍👩‍👧 Play with a grown-up.')}</p>` : ''}
-    <a class="btn on bank ${MATH.bank(me.age).every(q => done.has('math:' + q.id)) ? 'is-done' : ''}" href="#math/quiz">📘 ${T('나이에 맞는 100문제', '100 questions for my age')}</a>
-    ${mine.length ? `<h2>${T(`${me.age}살에게 맞는 놀이`, `Games for age ${me.age}`)}</h2><div class="plays">${mine.map(card).join('')}</div>` : ''}
-    ${other.length ? `<h2>${T('다른 나이 놀이', 'Games for other ages')}</h2><div class="plays">${other.map(card).join('')}</div>` : ''}`;
+  const band = bandOf(me.age), bank = MATH.bank(me.age), solved = bank.filter(q => done.has('math:' + q.id)).length;
+  app.innerHTML = `<h1>${T('수학', 'Math')} <span class="badge">${T(...BANDS[band])}</span></h1>${bandTabs(band)}${me.age < 6 ? `<p>${T('👨‍👩‍👧 어른과 함께 해요.', '👨‍👩‍👧 Play with a grown-up.')}</p>` : ''}
+    <a class="btn on bank ${solved === bank.length ? 'is-done' : ''}" href="#math/quiz">📘 ${T(`${BANDS[band][0]} 100문제 (${solved}/${bank.length})`, `${BANDS[band][1]}: 100 questions (${solved}/${bank.length})`)}</a>
+    ${mine.length ? `<h2>${T(`${BANDS[band][0]}에게 맞는 놀이`, `Games for ${BANDS[band][1]}`)}</h2><div class="plays">${mine.map(card).join('')}</div>` : ''}
+    ${other.length ? `<h2>${T('다른 단계 놀이', 'Games for other levels')}</h2><div class="plays">${other.map(card).join('')}</div>` : ''}`;
+  app.querySelector('.bands').onclick = e => { const b = e.target.closest('[data-band]'); if (b) { mathPick = { id: me.id, band: b.dataset.band }; route(); } };
 }
 
 // 한 번에 5문제. 틀리면 힌트를 주고 다시 고르며, 점수는 깎지 않습니다. 돌려주는 함수는 화면을 나갈 때 부릅니다.

@@ -23,7 +23,7 @@ export function open() {
   const me = current(), id = me?.id || 'guest', mine = kept[id] ||= { page: '', strokes: [], fills: {} };
   let color = COLORS[4][0], size = SIZES[1], erase = false;
   app.innerHTML = `<h1>${T('미술', 'Art')}</h1>${me && me.age < 6 ? `<p>${T('👨‍👩‍👧 어른과 함께 해요.', '👨‍👩‍👧 Play with a grown-up.')}</p>` : ''}
-    <div class="row pages" role="group" aria-label="${T('놀이 고르기', 'Choose')}"><button type="button" data-p="">✏️ ${T('자유 그리기', 'Draw')}</button>${PAGES_ART.map((p, i) => `<button type="button" data-p="${i}">${p.icon} ${T(...p.name)}</button>`).join('')}</div>
+    <div class="row pages" role="group" aria-label="${T('놀이 고르기', 'Choose')}"><button type="button" data-p="">✏️ ${T('자유 그리기', 'Draw')}</button>${PAGES_ART.map((p, i) => `<button type="button" data-p="${i}">${p.icon} ${T(...p.name)} ${lvTag(['A', 'B', 'C', 'A', 'B', 'A', 'C', 'D', 'B', 'D'][i])}</button>`).join('')}</div>
     <div class="easel"></div>
     <div class="paints" role="group" aria-label="${T('색', 'Colours')}">${COLORS.map(c => `<button type="button" data-c="${c[0]}" style="background:${c[0]}" aria-label="${T(c[1], c[2])}"></button>`).join('')}</div>
     <div class="row brush"><span class="sizes">${SIZES.map((s, i) => `<button type="button" data-s="${s}" aria-label="${T(['가늘게', '보통', '굵게'][i], ['Thin', 'Medium', 'Thick'][i])}"><i style="width:${8 + i * 8}px;height:${8 + i * 8}px"></i></button>`).join('')}</span><button type="button" data-a="erase">🧽 ${T('지우개', 'Eraser')}</button><button type="button" data-a="undo">↩ ${T('되돌리기', 'Undo')}</button><button type="button" data-a="clear">🗑 ${T('모두 지우기', 'Clear')}</button><button type="button" class="on" data-a="save">💾 ${T('저장', 'Save')}</button></div>

@@ -13,7 +13,6 @@ const current = () => profiles().find(p => p.id === picked) || profiles()[0] || 
 const myStamps = () => current() ? store.get('st-' + current().id, []) : [];
 const lessons = () => [...window.STORIES, ...window.CONTENT.lessons];
 const CALM = [['sea'], ['fire']], MENU = [['dino'], ['princess'], ['robot']];
-const newsOpen = () => (current()?.age ?? 6) >= 4;
 let newsList = null;
 const fetchNews = () => newsList ||= fetch('/api/learn', { signal: AbortSignal.timeout(8000) }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => d.items);
 

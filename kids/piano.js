@@ -67,7 +67,7 @@ export function open() {
     } catch {}
   };
   app.innerHTML = `${musicTabs('piano')}<h1>${T('음악', 'Music')}</h1>${young ? `<p>${T('👨‍👩‍👧 어른과 함께 해요.', '👨‍👩‍👧 Play with a grown-up.')}</p>` : ''}
-    <div class="row songs" role="group" aria-label="${T('놀이 고르기', 'Choose')}"><button type="button" data-song="">🎹 ${T('마음대로 치기', 'Free play')}</button>${SONGS.map((s, i) => `<button type="button" data-song="${i}">🎵 ${T(...s.name)}</button>`).join('')}</div>
+    <div class="row songs" role="group" aria-label="${T('놀이 고르기', 'Choose')}"><button type="button" data-song="">🎹 ${T('마음대로 치기', 'Free play')}</button>${SONGS.map((s, i) => `<button type="button" data-song="${i}">🎵 ${T(...s.name)} ${lvTag('AAACBBBCDD'[i])}</button>`).join('')}</div>
     <svg class="staff" viewBox="0 0 660 182" role="img" aria-label="${T('악보', 'Sheet music')}" fill="none" stroke="#1d2150" stroke-width="1.5" hidden></svg>
     <div class="row" style="justify-content:center;align-items:center;margin:4px 0"><button type="button" id="demo" hidden></button><p class="tune" role="status"></p></div><div class="meter" hidden><span></span></div>
     <div class="piano">${KEYS.map((k, i) => `<button type="button" data-k="${i}" aria-label="${T(i === 7 ? '높은 도' : k[0], i === 7 ? 'high C' : k[1])}"><span style="--c:${k[3]}">${T(k[0], k[1])}</span></button>`).join('')}${BLACK.map(([after, name], i) => `<button type="button" class="black" data-b="${i}" style="left:${after * 12.5}%" aria-label="${T('검은 건반 ' + name.replace('#', ' 올림'), name.replace('#', ' sharp'))}"></button>`).join('')}</div>`;

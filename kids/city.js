@@ -4,15 +4,17 @@ const W = {
   ko: {
     A: 'ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ',
     B: '거북이 코끼리 무지개 바나나 소나기 자전거 비행기 도서관 놀이터 운동화 강아지 고양이 다람쥐 개구리 잠자리 눈사람 물고기 미끄럼틀 수영장 해바라기',
-    C: '우주선 소방차 태극기 세종대왕 박물관 지구본 망원경 현미경 햇빛 별자리 북극곰 돌고래 단풍잎 고슴도치 반딧불이 떡볶이 김밥 줄넘기 징검다리 숨바꼭질'
+    C: '우주선 소방차 태극기 세종대왕 박물관 지구본 망원경 현미경 햇빛 별자리 북극곰 돌고래 단풍잎 고슴도치 반딧불이 떡볶이 김밥 줄넘기 징검다리 숨바꼭질',
+    D: '민주주의 환경보호 광합성 인공위성 문화유산 생태계 의사소통 지구온난화 재생에너지 독립운동 세계지도 천문학자 고고학자 자원봉사 공정무역 화석연료 태양계 미생물 발효식품 전통놀이'
   },
   en: {
     A: 'a b c d e f g h i j k l m n o p q r s t u v w x y z',
     B: 'tree moon star bird frog milk cake duck ship rain lion bear snow leaf jump happy green tiger water bread',
-    C: 'planet rocket garden castle island bridge winter summer orange flower dolphin rainbow library science kitchen elephant umbrella mountain dinosaur butterfly'
+    C: 'planet rocket garden castle island bridge winter summer orange flower dolphin rainbow library science kitchen elephant umbrella mountain dinosaur butterfly',
+    D: 'democracy environment satellite heritage community experiment atmosphere adventure knowledge electricity volunteer discovery telescope pollution recycle continent volcano ancient invention journey'
   }
 };
-const PACE = { A: [20, 1], B: [15, 2], C: [11, 3] }; // [내려오는 시간(초), 한 번에 나오는 수]
+const PACE = { A: [20, 1], B: [15, 2], C: [11, 3], D: [9, 3] }; // [내려오는 시간(초), 한 번에 나오는 수]
 const GOAL = 20, POSTS = 5;
 const HERO = {
   ar: ['🦖', ['아르', 'Ar'], ['맨 아래 글자를 날려요', 'Blows away the lowest block'], ['크앙! 날려 버렸어!', 'Roar! Blown away!']],

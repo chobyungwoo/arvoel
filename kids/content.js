@@ -23,6 +23,15 @@ window.CONTENT = {
   ],
   // 새 책: { title, author, publisher, date: '2026-12-01', grade: '1-2' | '3-4' | '5-6', tag, intro, question, cover: '/kids/파일이름.jpg' }
   books: [],
+  // 단계별 타자 낱말·문장. B(어린이)는 아래 typing 을 씁니다.
+  typingBands: {
+    A: { ko: { word: ['아', '우유', '아기', '나비', '오이', '모자', '나무', '우산'], line: ['나는 아기.', '우유 좋아.', '나비야 안녕.'] },
+      en: { word: ['a', 'me', 'mom', 'dad', 'cat', 'dog', 'sun', 'egg'], line: ['I am me.', 'Hi, mom.', 'A big sun.'] } },
+    C: { ko: { word: ['도서관', '우주선', '망원경', '무지개', '박물관', '운동장', '바닷속', '발명품'], line: ['지구는 하루에 한 바퀴씩 돕니다.', '도서관에서는 조용히 책을 읽어요.', '식물은 햇빛을 받아 자랍니다.'] },
+      en: { word: ['library', 'planet', 'rainbow', 'museum', 'science', 'bicycle', 'weather', 'holiday'], line: ['The Earth spins once every day.', 'We read quietly in the library.', 'Plants grow with sunlight.'] } },
+    D: { ko: { word: ['민주주의', '환경보호', '광합성', '지속가능', '문화유산', '인공위성', '의사소통', '생태계'], line: ['서로 다른 의견을 존중하는 태도가 필요합니다.', '작은 실천이 모여 환경을 지키는 큰 힘이 됩니다.', '훈민정음은 백성을 위해 만든 우리의 글자입니다.'] },
+      en: { word: ['democracy', 'environment', 'photosynthesis', 'satellite', 'heritage', 'community', 'experiment', 'atmosphere'], line: ['We should respect opinions that differ from our own.', 'Small actions can add up to protect the environment.', 'Scientists test their ideas with careful experiments.'] } }
+  },
   typing: {
     ko: { word: ['공룡', '로봇', '공주', '바다', '학교', '하늘', '친구', '사과'], line: ['펭귄은 새예요.', '오늘도 즐겁게 읽어요.', '나는 책을 좋아해요.'] },
     en: { word: ['dino', 'robot', 'princess', 'sea', 'school', 'sky', 'friend', 'apple'], line: ['Bees are small.', 'I like reading books.', 'The sky is blue.'] }

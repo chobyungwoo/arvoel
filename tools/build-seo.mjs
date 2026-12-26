@@ -6,7 +6,7 @@ const read = p => fs.readFileSync(root + p, 'utf8').replace(/\r\n/g, '\n');
 const write = (p, s) => { fs.mkdirSync(root + p.replace(/[^/]*$/, ''), { recursive: true }); fs.writeFileSync(root + p, s); };
 const SITE = 'https://www.arvoel.com';
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-const AGE = { A: '1~4세', B: '5~7세', C: '8~10세' };
+const AGE = { A: '1~4세', B: '5~7세', C: '8~10세', D: '11~13세' };
 
 const win = {};
 new Function('window', read('kids/stories.js'))(win);

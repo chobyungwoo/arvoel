@@ -72,7 +72,7 @@ const int = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
 async function user(b, req, res) {
   if (!/^[0-9a-f]{16}$/.test(b.u)) return res.status(400).json({ error: 'input' });
   const now = Date.now(), day = 'arvoel:usecount:' + new Date(now).toISOString().slice(0, 10);
-  if (b.x !== 1 && !(int(b.face, 31) && int(b.age, 10) && b.age >= 1 && int(b.d, 3600) && int(b.total, 100000) && int(b.have, b.total))) return res.status(400).json({ error: 'input' });
+  if (b.x !== 1 && !(int(b.face, 31) && int(b.age, 13) && b.age >= 1 && int(b.d, 3600) && int(b.total, 100000) && int(b.have, b.total))) return res.status(400).json({ error: 'input' });
   try {
     // 무료 한도를 지키려고 하루 3,000건까지만 받습니다. 하루 첫 기록 때 오래된 유저를 지웁니다.
     const n = await redis(['INCR', day]);
@@ -108,7 +108,7 @@ export default async function handler(req, res) {
   if (kind === 'user') return user(req.body, req, res);
   if (kind === 'game') return game(req.body, req, res);
   const kid = kind === 'kid';
-  if (!(kid || kind === 'adult') || !Number.isInteger(face) || face < 0 || face >= (req.body.p === 1 ? 32 : 16) || (kid && !(Number.isInteger(age) && age >= 1 && age <= 10)))
+  if (!(kid || kind === 'adult') || !Number.isInteger(face) || face < 0 || face >= (req.body.p === 1 ? 32 : 16) || (kid && !(Number.isInteger(age) && age >= 1 && age <= 13)))
     return res.status(400).json({ error: 'input' });
   const now = Date.now();
   const entry = { i: randomBytes(5).toString('hex'), t: now, k: kind, f: face, c: String(req.headers['x-vercel-ip-country'] ?? '').slice(0, 2) };

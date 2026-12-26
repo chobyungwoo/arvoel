@@ -19,9 +19,8 @@ async function fetchNews() {
   return newsCache;
 }
 const kst = t => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
-const newsBand = () => (current()?.age ?? 6) <= 7 ? 'B' : 'C';
-const newsOpen = () => (current()?.age ?? 6) >= 4;
-const ageNote = () => `<p class="age-note">${T('3살까지는 <b>동화</b>만, 4살부터는 <b>동화 + 뉴스</b>를 볼 수 있어요.', 'Up to age 3: <b>stories</b>. From age 4: <b>stories + news</b>.')}</p>`;
+// 뉴스 글은 쉬운 글(B)과 긴 글(C) 두 가지입니다. 아기·어린이는 B, 초등학생은 C를 먼저 보여줍니다.
+const textLevel = band => band === 'A' || band === 'B' ? 'B' : 'C';
 const newsDone = id => myStamps().some(x => x.id === 'news-' + id);
 // 사진이 없거나 열리지 않으면 직접 만든 주제 그림을 보여줍니다.
 const photoAlt = (n, lang) => (lang === 'en' ? n.photo.altEn : n.photo.altKo) || n[lang].title;
@@ -76,24 +75,36 @@ function askParent(url) {
   };
 }
 
+// 관리자 화면은 보호자 확인 뒤에 엽니다. 비밀번호 로그인은 관리자 화면에서 합니다.
+document.getElementById('adminLink')?.addEventListener('click', e => {
+  e.preventDefault();
+  const a = 12 + Math.floor(Math.random() * 8), b = 6 + Math.floor(Math.random() * 4);
+  const d = popup(`<h1>${T('보호자 확인', 'Grown-ups only')}</h1><form><output class="ask">${a} × ${b} = ?</output><input inputmode="numeric" autocomplete="off" aria-label="${T('답', 'Answer')}" required><button class="on">${T('확인', 'Check')}</button></form><p role="status"></p><button type="button" class="shut">${T('닫기', 'Close')}</button>`, T('보호자 확인', 'Grown-ups only'));
+  d.querySelector('.shut').onclick = () => d.close();
+  d.querySelector('form').onsubmit = ev => {
+    ev.preventDefault();
+    if (Number(d.querySelector('input').value) !== a * b) { d.querySelector('[role=status]').textContent = T('답이 달라요.', 'Not quite.'); return; }
+    location.href = '/admin';
+  };
+});
+
 const newsCard = n => `<a class="news-card ${newsDone(n.id) ? 'is-done' : ''}" href="#today/${esc(n.id)}">${newsPic(n, who, true)}<span><span class="badge">${T(n.topic, TOPIC_EN[n.topic] || n.topic)}</span><b>${esc(n[who].title)}</b><small>${newsDone(n.id) ? T('★ 도장 받음', '★ Stamp earned') : T('듣고 도장 받기', 'Listen and win a stamp')}</small>${credit(n)}</span></a>`;
 
-// 4살부터는 뉴스 아래에 동화를 함께 보여줍니다.
-function tale() {
+// 첫 화면에는 내 단계의 옛날 동화를 날마다 바꿔 세 편 보여줍니다.
+function tales(n) {
   const all = window.STORIES.filter(l => l.lang === who && l.band === myBand()), day = Math.floor((Date.now() + 9 * 3600e3) / 86400e3);
-  return all.length ? card(all[day % all.length], myStamps()) : '';
+  return Array.from({ length: Math.min(n, all.length) }, (_, i) => card(all[(day * n + i) % all.length], myStamps())).join('');
 }
-const taleBlock = () => `<h2>${T('오늘의 동화', "Today's story")}</h2>${tale()}<div class="row end"><a class="btn" href="#stories">${T('동화 더 보기', 'More stories')}</a></div>`;
+const taleBlock = () => `<h2>📚 ${T('옛날 동화', 'Old tales')}</h2>${tales(3)}<div class="row end"><a class="btn" href="#stories">${T('동화 더 보기', 'More stories')}</a></div>`;
 async function newsSection(box, limit) {
-  // 나이 안내는 뉴스 목록에서만 보여주고 홈에서는 뺍니다.
-  const note = limit >= 30 ? ageNote() : '';
-  if (!newsOpen()) { box.innerHTML = note + taleBlock(); return; }
-  const head = t => `${note}<h2>${t}</h2>`;
-  box.innerHTML = `${head(T('오늘의 뉴스', "Today's news"))}<div class="state" role="status"><span class="spinner" aria-hidden="true"></span>${T('뉴스를 가져오는 중이에요', 'Loading news')}</div>${taleBlock()}`;
+  // 첫 화면은 뉴스와 동화를 좌우로 놓습니다.
+  const wrap = news => limit >= 30 ? news + taleBlock() : `<div class="two-col"><section>${news}</section><section>${taleBlock()}</section></div>`;
+  const head = t => `<h2>📰 ${t}</h2>`;
+  box.innerHTML = wrap(`${head(T('중요한 뉴스', 'Top news'))}<div class="state" role="status"><span class="spinner" aria-hidden="true"></span>${T('뉴스를 가져오는 중이에요', 'Loading news')}</div>`);
   let items;
   try { items = await fetchNews(); } catch {
     if (!box.isConnected) return;
-    box.innerHTML = `${head(T('오늘의 뉴스', "Today's news"))}<div class="state" role="alert">${T('뉴스를 불러오지 못했어요.', 'Could not load the news.')}<button type="button" class="retry">${T('다시 시도', 'Try again')}</button></div>${taleBlock()}`;
+    box.innerHTML = wrap(`${head(T('중요한 뉴스', 'Top news'))}<div class="state" role="alert">${T('뉴스를 불러오지 못했어요.', 'Could not load the news.')}<button type="button" class="retry">${T('다시 시도', 'Try again')}</button></div>`);
     box.querySelector('.retry').onclick = () => newsSection(box, limit);
     return;
   }
@@ -108,27 +119,23 @@ async function newsSection(box, limit) {
     show('');
     return;
   }
-  const fresh = items.filter(n => kst(n.publishAt) === kst(Date.now()));
-  const news = !items.length ? `${head(T('오늘의 뉴스', "Today's news"))}<p class="state">${T('아직 새 뉴스가 없어요.', 'No news yet.')}</p>`
-    : `${head(fresh.length ? T('오늘의 뉴스', "Today's news") : T('지난 뉴스', 'Earlier news'))}${(fresh.length ? fresh : items).slice(0, limit).map(newsCard).join('')}${limit < items.length ? `<div class="row end"><a class="btn" href="#news">${T('뉴스 더 보기', 'More news')}</a></div>` : ''}`;
-  box.innerHTML = news + taleBlock();
+  const news = !items.length ? `${head(T('중요한 뉴스', 'Top news'))}<p class="state">${T('아직 새 뉴스가 없어요.', 'No news yet.')}</p>`
+    : `${head(T('중요한 뉴스', 'Top news'))}${items.slice(0, limit).map(newsCard).join('')}${limit < items.length ? `<div class="row end"><a class="btn" href="#news">${T('뉴스 더 보기', 'More news')}</a></div>` : ''}`;
+  box.innerHTML = wrap(news);
 }
 function newsList() {
-  if (!newsOpen()) { app.innerHTML = `<h1>🔒 ${T('뉴스', 'News')}</h1>${ageNote()}<div class="state">${T('뉴스는 4살부터 볼 수 있어요.', 'News opens at age 4.')}<a class="btn on" href="#stories">${T('동화 보기', 'See stories')}</a></div>`; return; }
   app.innerHTML = `<h1>${T('뉴스', 'News')}</h1><div id="box"></div>`;
   newsSection(document.getElementById('box'), 30);
 }
 
 function todayPage(id) {
-  // 3살까지는 뉴스 주소로 들어와도 동화를 안내합니다.
-  if (!newsOpen()) { app.innerHTML = `${ageNote()}<div class="state">${T('지금은 동화를 읽어요.', "Let's read a story now.")}<a class="btn on" href="#stories">${T('동화 보기', 'See stories')}</a></div>`; return; }
   app.innerHTML = `<div class="state" role="status"><span class="spinner" aria-hidden="true"></span>${T('불러오는 중이에요', 'Loading')}</div>`;
   const ticket = location.hash;
   fetchNews().then(items => {
     if (location.hash !== ticket) return;
     const n = items.find(x => x.id === id);
     if (!n) { app.innerHTML = `<div class="state">${T('이 뉴스는 지금 볼 수 없어요.', 'This story is not available.')}<a class="btn" href="#news">${T('다른 뉴스 보기', 'Other news')}</a></div>`; return; }
-    newsReader(n, who, newsBand(), false);
+    newsReader(n, who, myBand(), false);
   }).catch(() => {
     if (location.hash !== ticket) return;
     app.innerHTML = `<div class="state" role="alert">${T('뉴스를 불러오지 못했어요.', 'Could not load the news.')}<button type="button" class="retry">${T('다시 시도', 'Try again')}</button></div>`;
@@ -140,11 +147,12 @@ function previewPage() {
   const p = store.get('preview', null);
   if (!p) { app.innerHTML = `<div class="state">${T('미리볼 글이 없어요.', 'Nothing to preview.')}</div>`; return; }
   who = p.lang;
-  newsReader(p.item, p.lang, p.age <= 7 ? 'B' : 'C', true);
+  newsReader(p.item, p.lang, bandOf(p.age), true);
 }
 
 function newsReader(n, lang, band, preview) {
-  const l = n[lang][band], steps = [T('읽기', 'Read'), T('낱말', 'Words'), T('퀴즈', 'Quiz'), T('도장', 'Stamp')];
+  let l = n[lang][textLevel(band)];
+  const steps = [T('읽기', 'Read'), T('낱말', 'Words'), T('퀴즈', 'Quiz'), T('도장', 'Stamp')];
   let step = 0, quiz = 0, rate = 0.92, playing = false;
   const $ = i => document.getElementById(i);
   const bar = () => `<ol class="steps">${steps.map((s, i) => `<li ${i === step ? 'aria-current="step"' : ''} class="${i < step ? 'done' : ''}"><i>${i < step ? '✓' : i + 1}</i>${s}</li>`).join('')}</ol>`;
@@ -161,7 +169,7 @@ function newsReader(n, lang, band, preview) {
   const nav = (next, label) => `<div class="pager">${step ? `<button type="button" id="prev" class="step">${ARV.ICON.left} ${T('이전', 'Back')}</button>` : '<span></span>'}${next === null ? '<span></span>' : `<button type="button" class="step next" id="nextStep">${label} ${ARV.ICON.right}</button>`}</div>`;
   const draw = () => {
     let body = '';
-    if (step === 0) body = `<div class="news-read"><figure class="hero">${newsPic(n, lang)}${credit(n)}</figure><div><h1 tabindex="-1">${esc(n[lang].title)}</h1>
+    if (step === 0) body = `${bandTabs(band)}${band === 'A' || band === 'D' ? `<p class="fine">${band === 'A' ? T('아기 단계는 쉬운 글을 어른과 함께 들어요.', 'Listen to the easy text with a grown-up.') : T('고학년 단계는 긴 글을 읽어요.', 'Seniors read the long text.')}</p>` : ''}<div class="news-read"><figure class="hero">${newsPic(n, lang)}${credit(n)}</figure><div><h1 tabindex="-1">${esc(n[lang].title)}</h1>
       <div class="row"><button type="button" id="play" class="play">${playLabel(false)}</button><button type="button" id="slow" aria-pressed="${rate < 0.9}" class="${rate < 0.9 ? 'on' : ''}">${ARV.ICON.turtle} ${T('천천히', 'Slow')}</button></div>
       <div class="card">${l.s.map(s => `<span class="sentence">${esc(s)}</span> `).join('')}</div>
       <p class="fine">${T('출처', 'Source')}: ${esc(n.source)}${n.date ? ` · ${newsDate(n.date, lang)}` : ''}<br>${T('원문을 바탕으로 아르볼이 쉽게 다시 썼어요.', 'Rewritten in easy words by Arvoel.')}</p>${n.url ? `<div class="row" style="justify-content:center"><button type="button" id="origin">${ARV.ICON.lock} ${T('원문 보기', 'Original article')}</button></div>` : ''}</div></div>${nav(1, T('낱말 보기', 'Words'))}`;
@@ -174,6 +182,7 @@ function newsReader(n, lang, band, preview) {
     if ($('prev')) $('prev').onclick = () => go(step - 1);
     if ($('nextStep')) $('nextStep').onclick = () => go(step + 1);
     if (step === 0) {
+      app.querySelector('.bands').onclick = e => { const b = e.target.closest('[data-band]'); if (b) { stop(); band = b.dataset.band; l = n[lang][textLevel(band)]; quiz = 0; draw(); } };
       $('play').onclick = () => {
         if (playing) return stop();
         if (!window.speechSynthesis) return;
@@ -186,7 +195,7 @@ function newsReader(n, lang, band, preview) {
       app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => say(l.w[b.dataset.say][0], lang));
       app.querySelectorAll('[data-keep]').forEach(b => b.onclick = () => {
         const i = b.dataset.keep, word = l.w[i][0], list = store.get('words', []);
-        if (!preview && !list.some(x => x.word === word)) store.set('words', [...list, { word, meaning: n.ko[band].w[i]?.[1] || l.w[i][1], meaningEn: n.en[band].w[i]?.[1] || l.w[i][1], lang }]);
+        if (!preview && !list.some(x => x.word === word)) store.set('words', [...list, { word, meaning: n.ko[textLevel(band)].w[i]?.[1] || l.w[i][1], meaningEn: n.en[textLevel(band)].w[i]?.[1] || l.w[i][1], lang }]);
         b.innerHTML = `${ARV.ICON.star} ${T('담았어요', 'Saved')}`;
       });
     }

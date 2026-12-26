@@ -10,9 +10,31 @@ let timer;
 const lessons = () => [...window.STORIES, ...C.lessons];
 // 효과음은 한 곳에서 켜고 끕니다.
 const effect = name => store.get('sfx', true) && SFX(name);
-const bandOf = age => age <= 4 ? 'A' : age <= 7 ? 'B' : 'C';
+const bandOf = age => age <= 4 ? 'A' : age <= 7 ? 'B' : age <= 10 ? 'C' : 'D';
 const myBand = () => bandOf(current()?.age ?? 6);
-const BANDS = { A: ['1~4살', 'Age 1–4'], B: ['5~7살', 'Age 5–7'], C: ['8~10살', 'Age 8–10'] };
+const BANDS = { A: ['아기', 'Baby'], B: ['어린이', 'Child'], C: ['초등 저학년', 'Junior'], D: ['초등 고학년', 'Senior'] };
+const AGES = { A: ['1~4살', '1–4'], B: ['5~7살', '5–7'], C: ['8~10살', '8–10'], D: ['11~13살', '11–13'] };
+// 다른 단계를 골라 볼 때 문제를 내는 대표 나이
+const BAND_AGE = { A: 3, B: 6, C: 9, D: 12 };
+// 단계 그림: 아기(쪽쪽이), 어린이(풍선), 저학년(책가방), 고학년(안경과 책). 모두 직접 그렸습니다.
+const bandArt = k => {
+  const head = (skin, hair) => `<circle cx="32" cy="27" r="17" fill="${skin}" stroke="#1d2150" stroke-width="2.5"/>${hair}<circle cx="26" cy="27" r="2.4" fill="#1d2150"/><circle cx="38" cy="27" r="2.4" fill="#1d2150"/><circle cx="21" cy="33" r="3" fill="#ff9db0" opacity=".7"/><circle cx="43" cy="33" r="3" fill="#ff9db0" opacity=".7"/>`;
+  const body = c => `<path d="M14 62q2-20 18-20t18 20z" fill="${c}" stroke="#1d2150" stroke-width="2.5"/>`;
+  const art = {
+    A: body('#ffd23f') + head('#ffe3cb', '<path d="M30 11q8-8 6 2q-2 4-6 1" fill="none" stroke="#8a5a3b" stroke-width="3" stroke-linecap="round"/>') + '<circle cx="32" cy="36" r="6" fill="#63b9f0" stroke="#1d2150" stroke-width="2"/><circle cx="32" cy="36" r="2" fill="#fff"/>',
+    B: body('#ff7aa8') + head('#ffe3cb', '<path d="M15 26q0-18 17-18t17 18q-10 0-17-9q-6 9-17 9z" fill="#5a3b2c"/>') + '<path d="M28 36q4 4 8 0" fill="none" stroke="#1d2150" stroke-width="2.2" stroke-linecap="round"/><path d="M51 44l4-24" stroke="#1d2150" stroke-width="1.5"/><ellipse cx="56" cy="13" rx="7" ry="9" fill="#ff6b6b" stroke="#1d2150" stroke-width="2"/>',
+    C: body('#4fbf86') + '<path d="M20 46l3 16M44 46l-3 16" stroke="#e5484d" stroke-width="5"/>' + head('#ffe3cb', '<path d="M15 24q2-17 17-16q16 0 17 16z" fill="#2f9be0" stroke="#1d2150" stroke-width="2.5"/><path d="M45 23h13" stroke="#2f9be0" stroke-width="5" stroke-linecap="round"/>') + '<path d="M27 35q5 5 10 0" fill="none" stroke="#1d2150" stroke-width="2.2" stroke-linecap="round"/>',
+    D: body('#9a7cf0') + head('#ffe3cb', '<path d="M14 28q-2-21 18-21t18 21q-6-2-10-12q-10 10-26 12z" fill="#3b2c35"/>') + '<g fill="none" stroke="#1d2150" stroke-width="2"><circle cx="26" cy="27" r="6"/><circle cx="38" cy="27" r="6"/></g><path d="M28 37h8" stroke="#1d2150" stroke-width="2.2" stroke-linecap="round"/><path d="M19 50l13 4l13-4v11l-13 4l-13-4z" fill="#fff" stroke="#1d2150" stroke-width="2"/><path d="M32 54v11" stroke="#1d2150" stroke-width="2"/>'
+  }[k];
+  return `<svg class="band-art" viewBox="0 0 66 66" aria-hidden="true">${art}</svg>`;
+};
+// 단계 고르기. href 를 주면 링크, 아니면 data-band 단추입니다. 내 단계에는 ★를 붙입니다.
+const bandTabs = (now, href) => `<div class="bands" role="group" aria-label="${T('나이 단계', 'Level')}">${Object.keys(BANDS).map(k => {
+  const inner = `${bandArt(k)}<b>${T(...BANDS[k])}${k === myBand() ? ' ★' : ''}</b><small>${T(...AGES[k])}</small>`;
+  return href ? `<a href="${href(k)}" class="${k === now ? 'on' : ''}" ${k === now ? 'aria-current="true"' : ''}>${inner}</a>` : `<button type="button" data-band="${k}" class="${k === now ? 'on' : ''}" aria-pressed="${k === now}">${inner}</button>`;
+}).join('')}</div>`;
+// 컨텐츠에 붙이는 단계 표시
+const lvTag = k => `<em class="lv lv-${k}">${T(...[['아기', 'Baby'], ['어린이', 'Child'], ['저학년', 'Junior'], ['고학년', 'Senior']]['ABCD'.indexOf(k)])}</em>`;
 const shelf = (lang, band) => lessons().filter(l => l.lang === lang && (l.band || 'B') === band);
 
 // 첫 화면에서 고르는 아이: 'ko' 한국 아이(기본), 'en' 영어권 아이
@@ -39,6 +61,7 @@ function chrome() {
   document.getElementById('kidsHome').innerHTML = `${ARV.ICON.home} ${T('홈', 'Home')}`;
   document.getElementById('about').textContent = T('소개', 'About');
   document.querySelector('#parents span').textContent = T('부모님용', 'For parents');
+  document.querySelector('#adminLink span').textContent = T('관리자', 'Admin');
   // 소개 글은 검색용으로 한글이 HTML에 있고, 영어로 볼 때만 바꿔 보여 줍니다.
   const seo = document.querySelector('.seo');
   seo.setAttribute('aria-label', T('읽을거리', 'More to read'));
@@ -79,9 +102,10 @@ function addStamp(id, type, title) {
   if (myStamps().some(x => x.id === id)) return false;
   store.set('st-' + who_, [...stampsOf(who_), { id, type, title, date: today() }]);
   stamps();
-  const count = stampsOf(who_).length;
-  if (current() && count % 10 === 0) { chrome(); levelParty(level(who_)); }
-  else { confetti(50); effect('good'); }
+  const count = stampsOf(who_).length, up = current() && count % 10 === 0 ? level(who_) : 0;
+  if (up) chrome();
+  // 도장이 찍히는 팝업을 먼저 보여주고, 레벨이 올랐으면 이어서 축하합니다.
+  stampParty(title, up ? () => levelParty(up) : null);
   if (type !== 'mission') setTimeout(checkMission, 0);
   return true;
 }
@@ -97,7 +121,7 @@ function album() {
     <h2>${T('배경 고르기', 'Backgrounds')}</h2><div class="themes">${themeButtons(lv, document.body.dataset.theme)}</div>
     ${lv > 1 ? `<div class="row" style="justify-content:center"><button type="button" id="cert">📜 ${T('상장 받기', 'Certificate')}</button></div>` : ''}` : ''}
     <h2>${T('모은 도장', 'Stamp book')}</h2>
-    ${list.length ? `<div class="album">${list.map(x => `<div><span class="seal">★</span><small>${kind(x)}</small><b>${esc(title(x))}</b><small>${esc(x.date || T('예전', 'earlier'))}</small></div>`).join('')}</div>` : `<div class="state">${T('아직 도장이 없어요. 읽으러 가 볼까요?', 'No stamps yet. Go and read!')}<a class="btn on" href="${newsOpen() ? '#news' : '#stories'}">${newsOpen() ? T('뉴스 보기', 'Read news') : T('동화 보기', 'See stories')}</a></div>`}`;
+    ${list.length ? `<div class="album">${list.map(x => `<div><span class="seal">${STAMP()}</span><small>${kind(x)}</small><b>${esc(title(x))}</b><small>${esc(x.date || T('예전', 'earlier'))}</small></div>`).join('')}</div>` : `<div class="state">${T('아직 도장이 없어요. 읽으러 가 볼까요?', 'No stamps yet. Go and read!')}<a class="btn on" href="#news">${T('뉴스 보기', 'Read news')}</a></div>`}`;
   app.querySelectorAll('[data-theme-pick]').forEach(b => b.onclick = () => { setTheme(b.dataset.themePick); app.querySelectorAll('[data-theme-pick]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   document.getElementById('cert')?.addEventListener('click', () => certificate(lv));
 }
@@ -106,7 +130,7 @@ function album() {
 const typedKey = () => `type-${current()?.id || 'guest'}-${today()}`;
 function mission() {
   const mine = myStamps().filter(x => x.date === today());
-  return [[newsOpen() ? '#news' : '#stories', '📰', T('읽기', 'Read'), mine.some(isRead) ? 1 : 0, 1], ['#math', '🔢', T('수학', 'Math'), mine.some(isMath) ? 1 : 0, 1], ['#typing', '⌨️', T('타자', 'Typing'), Math.min(5, store.get(typedKey(), 0)), 5]];
+  return [['#news', '📰', T('읽기', 'Read'), mine.some(isRead) ? 1 : 0, 1], ['#math', '🔢', T('수학', 'Math'), mine.some(isMath) ? 1 : 0, 1], ['#typing', '⌨️', T('타자', 'Typing'), Math.min(5, store.get(typedKey(), 0)), 5]];
 }
 function checkMission() {
   if (!current() || !mission().every(m => m[3] >= m[4])) return;
@@ -229,7 +253,7 @@ function profile(arg) {
     <div class="nations" role="group" aria-label="${T('나라', 'Country')}">${Object.entries(NATIONS).map(([k, v]) => `<button type="button" data-nation="${k}" aria-pressed="${k === country}">${v[2]}<small>${T(v[0], v[1])}</small></button>`).join('')}</div>
     <h2>${T('몇 살이에요?', 'How old are you?')}</h2>
     <div class="age"><button id="up" aria-label="${T('나이 올리기', 'Older')}">▲</button><output id="age" aria-live="polite"></output><button id="down" aria-label="${T('나이 내리기', 'Younger')}">▼</button></div>
-    ${ageNote()}<p class="age-mine" id="mine" aria-live="polite"></p>
+    <p class="age-mine" id="mine" aria-live="polite"></p>
     <h2>${T('배경 고르기', 'Background')}</h2><div class="themes" id="themes">${themeButtons(editing ? level(editing.id) : 1, theme)}</div>
     <h2>${T('배경음악', 'Music')}</h2><div id="songs">${musicPanel(music)}</div>
     <h2>${T('별명 (진짜 이름은 쓰지 마세요. 순위표에 보여요)', 'Nickname (not your real name; shown in the ranking)')}</h2><input id="nick" maxlength="8" autocomplete="off" value="${esc(editing?.nick || '')}">
@@ -240,8 +264,8 @@ function profile(arg) {
     <p class="fine">${T('별명·캐릭터·나이·접속 횟수·머문 시간·도장 개수·누른 메뉴를 서버에 기록해요. 별명·캐릭터·나라·오늘 도장 개수는 순위표에서 누구나 볼 수 있어요. 나라를 안 고르면 접속 국가가 보여요. 보호자 화면에서 끌 수 있어요. 새 프로필은 다른 기기에서 이어 쓰도록 이어하기 코드를 만들고 도장 내용·진행도·타자 기록도 서버에 저장해요.', 'We save nickname, character, age, visits, time spent, stamp count and menus used on our server. Anyone can see the nickname, character, country and stamps earned today in the rankings. Without a chosen country, the connection country is shown. Grown-ups can turn this off. New profiles also get a code, and stamps, progress and typing records are saved so you can continue on another device.')} <a href="/privacy.html">${T('개인정보 안내', 'Privacy')}</a></p></div>`;
   const $ = i => document.getElementById(i);
   const show = () => {
-    $('age').textContent = T(age + '살', age); $('up').disabled = age >= 10; $('down').disabled = age <= 1;
-    $('mine').textContent = age <= 3 ? T(`${age}살은 동화를 볼 수 있어요.`, `Age ${age}: stories.`) : T(`${age}살은 동화와 뉴스를 모두 볼 수 있어요.`, `Age ${age}: stories and news.`);
+    $('age').textContent = T(age + '살', age); $('up').disabled = age >= 13; $('down').disabled = age <= 1;
+    $('mine').innerHTML = `${bandArt(bandOf(age))} ${T(`${BANDS[bandOf(age)][0]} 단계`, `${BANDS[bandOf(age)][1]} level`)}`;
   };
   // 배경과 음악은 누르면 바로 보이고 들립니다. 고치기 화면에서는 바로 저장합니다.
   $('themes').onclick = e => {
@@ -278,7 +302,7 @@ function profile(arg) {
     country = b.dataset.nation === country ? '' : b.dataset.nation;
     app.querySelectorAll('.nations button').forEach(x => x.setAttribute('aria-pressed', x.dataset.nation === country));
   };
-  $('up').onclick = () => { age = Math.min(10, age + 1); show(); };
+  $('up').onclick = () => { age = Math.min(13, age + 1); show(); };
   $('down').onclick = () => { age = Math.max(1, age - 1); show(); };
   const save = nick => {
     if (editing) {
@@ -352,7 +376,7 @@ function voicePage() {
 }
 
 function stamps() {
-  document.getElementById('stamp').textContent = T(`★ 도장 ${myStamps().length}개`, `★ Stamps ${myStamps().length}`);
+  document.getElementById('stamp').innerHTML = `${STAMP('mini')} ${T(`도장 ${myStamps().length}개`, `Stamps ${myStamps().length}`)}`;
 }
 
 // 홈: 맨 위에 아르·보·엘이 있고, 누르면 자기 소개를 하고 메뉴로 안내합니다.
@@ -387,9 +411,8 @@ function home() {
   <div class="side"><div class="menus">
   ${group('g1', '#c7a6ff', T('읽고 풀어봐요', 'Read & Solve'), [
     tile('#stories', '#c7a6ff', TILE.books, T('동화 이야기', 'Story Time'), T('우리나라 · 세계 동화', 'Tales from Korea and the world')),
-    newsOpen() ? tile('#news', '#ffe066', TILE.news, T('신기한 뉴스', 'Fun News'), T('아이 눈높이 뉴스', 'Easy news for kids'))
-      : `<button type="button" class="locked-news">${TILE.news}${T('신기한 뉴스', 'Fun News')}<em>🔒 ${T('4살부터', 'Age 4+')}</em></button>`,
-    tile('#math', '#8fd3ff', TILE.math, T('수학 문제', 'Math'), T('내 나이에 맞게', 'For my age')),
+    tile('#news', '#ffe066', TILE.news, T('신기한 뉴스', 'Fun News'), T('아이 눈높이 뉴스', 'Easy news for kids')),
+    tile('#math', '#8fd3ff', TILE.math, T('수학 문제', 'Math'), T('내 단계에 맞게', 'For my level')),
     tile('#hangul', '#ff9d9d', TILE.hangul, T('한글 배우기', 'Hangul'), T('쓰고 · 만들고 · 맞춰요', 'Write · build · quiz'))])}
   ${group('g2', '#ffb59a', T('마음껏 해봐요', 'Create & Play'), [
     tile('#art', '#ffb59a', TILE.art, T('그리기', 'Drawing'), T('그리기 · 색칠하기', 'Draw · Colour')),
@@ -424,17 +447,6 @@ function home() {
     if (!say(GUIDE[pal][who][0], who, 0, null, ROLES[pal])) document.getElementById('bubble').textContent = T('이 브라우저는 읽어주기를 지원하지 않아요.', 'This browser cannot read aloud.');
   };
   progressTiles(app);
-  // 잠긴 뉴스를 누르면 언제 열리는지 알려 줍니다.
-  app.querySelector('.locked-news')?.addEventListener('click', () => {
-    clearInterval(timer);
-    const text = T('뉴스는 4살부터 볼 수 있어요. 지금은 동화를 읽어요.', "News opens at age 4. Let's read a story now.");
-    const bubble = document.getElementById('bubble');
-    bubble.textContent = text;
-    bubble.scrollIntoView({ block: 'nearest' });
-    say(text, who);
-  });
-  miniMenu(app.querySelector('.stage'));
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => show((pal + 1) % 3, true), 6000);
 }
 
 // 배경음악: 켜짐이 기본이고, 선택은 아이마다 기억합니다.
@@ -473,7 +485,7 @@ function stories(lang, band) {
   lastList = `#stories/${lang}/${band}`;
   app.innerHTML = `<h1>${T('동화 이야기', 'Story Time')}</h1>
     <div class="row tabs">${[['ko', '한글'], ['en', 'English']].map(([k, name]) => `<a href="#stories/${k}/${band}" class="${k === lang ? 'on' : ''}" ${k === lang ? 'aria-current="true"' : ''}>${name}</a>`).join('')}</div>
-    <div class="row tabs">${Object.entries(BANDS).map(([k, name]) => `<a href="#stories/${lang}/${k}" class="${k === band ? 'on' : ''}" ${k === band ? 'aria-current="true"' : ''}>${T(...name)}</a>`).join('')}</div>`
+    ${bandTabs(band, k => `#stories/${lang}/${k}`)}`
     + (shelf(lang, band).length && `<div class="grid">${shelf(lang, band).map(l => card(l, myStamps())).join('')}</div>` || `<div class="state">${T('아직 이야기가 없어요.', 'No stories yet.')}</div>`)
     + `<a href="#make" class="make">✨ ${T('오늘의 이야기 5편', "Today's 5 stories")}</a>`;
 }
@@ -557,7 +569,7 @@ function make() {
   lastList = '#make';
   const band = myBand(), day = Math.floor((Date.now() + 9 * 3600e3) / 86400e3);
   const picks = lang => { const all = window.STORIES.filter(l => l.lang === lang && l.band === band); return Array.from({ length: 5 }, (_, i) => all[(day * 5 + i) % all.length]); };
-  app.innerHTML = `<h1>✨ ${T('오늘의 이야기', "Today's stories")}</h1><p>${T(BANDS[band][0] + ' 친구에게 맞춘 5편이에요.', 'Five stories for ' + BANDS[band][1] + '.')}</p>
+  app.innerHTML = `<h1>✨ ${T('오늘의 이야기', "Today's stories")}</h1><p>${T(BANDS[band][0] + ' 단계에 맞춘 5편이에요.', 'Five stories for the ' + BANDS[band][1] + ' level.')}</p>
   <div class="grid">${picks(who).map(l => card(l, myStamps())).join('')}</div>`;
 }
 
@@ -621,18 +633,19 @@ function typing(view) {
   if (view === 'record') return typingRecord();
   if (view === 'city') return cityRoom();
   let lang = who, kind = 'word', index = 0, start = 0, last = 0, total = 0, right = 0, done = 0, keys = 0, time = 0, tale = null, band = myBand();
-  app.innerHTML = `<h1>${T('타자연습', 'Typing')}</h1>
+  app.innerHTML = `<div class="ty"><h1>${T('타자연습', 'Typing')}</h1>
   <div class="row"><button id="sfx"></button><a class="btn" href="#typing/record">📈 ${T('내 기록', 'My record')}</a><a class="btn" href="#typing/city">🏙️ ${T('물의 도시 지키기', 'Guard the Water City')}</a></div>
   <div class="row" id="lang"><button data-v="ko">한글</button><button data-v="en">English</button></div>
   <div class="row" id="kind"><button data-v="word">${T('낱말', 'Words')}</button><button data-v="line">${T('짧은 문장', 'Sentences')}</button><button data-v="long">${T('장문', 'Stories')}</button></div>
+  <div id="level">${bandTabs(band)}</div>
   <div id="tales" hidden></div>
   <div id="play"><div id="progress" hidden></div><div class="card"><div class="target" id="target"></div></div>
   <form id="form"><p><label for="typed">${T('따라 쓰고 Enter(완료)를 눌러요', 'Type it, then press Enter')}</label></p><input id="typed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
   <div class="row" style="justify-content:center"><button class="on">${T('확인', 'Check')}</button></div></form></div>
   <p id="msg" role="status">${T('천천히 써도 괜찮아요.', 'Take your time.')}</p>
-  <div class="stats"><div>${T('맞힌 개수', 'Correct')}<b id="count">0</b></div><div>${T('분당 타수', 'Keys / min')}<b id="speed">-</b></div><div>${T('정확도', 'Accuracy')}<b id="acc">-</b></div></div>`;
+  <div class="stats"><div>${T('맞힌 개수', 'Correct')}<b id="count">0</b></div><div>${T('분당 타수', 'Keys / min')}<b id="speed">-</b></div><div>${T('정확도', 'Accuracy')}<b id="acc">-</b></div></div></div>`;
   const $ = i => document.getElementById(i);
-  const lines = () => tale ? tale.levels.easy : C.typing[lang][kind];
+  const lines = () => tale ? tale.levels.easy : (C.typingBands[band] || C.typing)[lang][kind];
   const target = () => plainText(lines()[index % lines().length]);
   const paint = () => {
     const typed = plainText($('typed').value);
@@ -643,7 +656,7 @@ function typing(view) {
   const talesBox = () => {
     const got = new Set(myStamps().map(x => x.id));
     const read_ = doneSet();
-    $('tales').innerHTML = `<div class="row" id="bands">${Object.entries(BANDS).map(([k, name]) => `<button type="button" data-band="${k}" class="${k === band ? 'on' : ''}" aria-pressed="${k === band}">${T(...name)}</button>`).join('')}</div><div class="long-list">${window.STORIES.filter(l => l.lang === lang && l.band === band).map(l => `<button type="button" data-tale="${l.id}" class="${read_.has(taleKey(l.id)) ? 'is-done' : ''}">${l.pic || '📖'} ${esc(l.title)}<small>${got.has(longId(l)) ? T('★ 도장 받음', '★ Stamped') : T(`${l.levels.easy.length}줄`, `${l.levels.easy.length} lines`)}</small></button>`).join('')}</div>`;
+    $('tales').innerHTML = `<div class="long-list">${window.STORIES.filter(l => l.lang === lang && l.band === band).map(l => `<button type="button" data-tale="${l.id}" class="${read_.has(taleKey(l.id)) ? 'is-done' : ''}">${l.pic || '📖'} ${esc(l.title)}<small>${got.has(longId(l)) ? T('★ 도장 받음', '★ Stamped') : T(`${l.levels.easy.length}줄`, `${l.levels.easy.length} lines`)}</small></button>`).join('')}</div>`;
   };
   const reset = () => {
     $('typed').value = ''; start = 0;
@@ -661,10 +674,16 @@ function typing(view) {
   $('kind').onclick = e => { if (e.target.dataset.v) { kind = e.target.dataset.v; index = 0; tale = null; reset(); } };
   $('tales').onclick = e => {
     const b = e.target.closest('button');
-    if (b?.dataset.band) { band = b.dataset.band; talesBox(); }
     if (b?.dataset.tale) { tale = window.STORIES.find(l => l.id === b.dataset.tale); fresh(); $('msg').textContent = T('한 줄씩 따라 써요.', 'Type one line at a time.'); reset(); $('typed').focus({ preventScroll: true }); $('progress').scrollIntoView({ block: 'start' }); }
   };
   $('progress').onclick = e => { if (e.target.id === 'other') { tale = null; reset(); } };
+  $('level').onclick = e => {
+    const b = e.target.closest('[data-band]');
+    if (!b) return;
+    band = b.dataset.band; index = 0; tale = null;
+    $('level').innerHTML = bandTabs(band);
+    reset();
+  };
   const sound = effect;
   const label = () => { const on = store.get('sfx', true); $('sfx').textContent = on ? T('🔊 효과음 켜짐', '🔊 Sounds on') : T('🔇 효과음 꺼짐', '🔇 Sounds off'); $('sfx').setAttribute('aria-pressed', on); };
   $('sfx').onclick = () => { store.set('sfx', !store.get('sfx', true)); label(); sound('good'); };
@@ -712,16 +731,20 @@ async function mathPlay(game, me) {
   } catch { if (ticket === visitNo) app.innerHTML = `<p>${T('불러오지 못했어요. 인터넷을 확인해 주세요.', 'Could not load. Check your connection.')}</p><a class="btn on" href="#math/quiz">${T('100문제 풀기', '100 questions')}</a>`; }
 }
 
+// 고른 수학 단계는 프로필마다 이번 방문 동안 기억합니다. 프로필 나이는 바뀌지 않습니다.
+let mathPick = null;
 function math(game) {
-  const me = current();
+  let me = current();
   if (!me) { app.innerHTML = `<h1>${T('수학', 'Math')}</h1><div class="card">${T('나이에 맞는 문제를 내려면 프로필이 필요해요.', 'Make a profile to get questions for your age.')}</div><div class="row"><a href="#profile/new"><button class="on" tabindex="-1">${T('프로필 만들기', 'Make profile')}</button></a></div>`; return; }
+  const band = mathPick?.id === me.id ? mathPick.band : myBand();
+  if (band !== myBand()) me = { ...me, age: BAND_AGE[band] };
   if (game !== 'quiz') return mathPlay(game, me);
   const key = 'math-' + me.id, recent = store.get(key, []), set = MATH.pick(me.age, [...recent, ...[...doneSet()].filter(k => k.startsWith('math:')).map(k => k.slice(5))]);
   store.set(key, [...recent, ...set.map(q => q.id)].slice(-40));
   let n = 0, right = 0, missed = false;
   const draw = () => {
     const q = set[n];
-    app.innerHTML = `<h1>${T('수학', 'Math')} <span class="badge">${T(me.age + '살', 'Age ' + me.age)}</span> <span class="badge">${n + 1} / ${set.length}</span></h1>
+    app.innerHTML = `<h1>${T('수학', 'Math')} <span class="badge">${T(...BANDS[band])}</span> <span class="badge">${n + 1} / ${set.length}</span></h1>
       ${me.age <= 3 ? `<p>${T('어른과 함께 풀어요.', 'Solve with a grown-up.')}</p>` : ''}
       <div class="card quiz"><div id="ask">${esc(q.q[who])}</div>${q.show ? `<div class="show">${esc(q.show)}</div>` : ''}${listen('id="hear"', T('들려줘', 'Read it to me'))}</div>
       <div class="answers">${q.options.map((o, i) => `<button data-n="${i}">${esc(o[who])}</button>`).join('')}</div><p id="result" role="status"></p>

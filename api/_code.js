@@ -14,7 +14,7 @@ const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 // 기기에서 온 기록은 모양을 확인해 필요한 것만 남깁니다.
 export function tidy(d) {
   const p = obj(d?.p);
-  if (!/^[a-z0-9]{1,20}$/.test(p.id) || !Number.isInteger(p.face) || p.face < 0 || p.face > 31 || !Number.isInteger(p.age) || p.age < 1 || p.age > 10) return null;
+  if (!/^[a-z0-9]{1,20}$/.test(p.id) || !Number.isInteger(p.face) || p.face < 0 || p.face > 31 || !Number.isInteger(p.age) || p.age < 1 || p.age > 13) return null;
   return {
     p: { id: p.id, face: p.face, age: p.age, nick: str(p.nick, 20), country: str(p.country, 2), ok: p.ok ? 1 : 0, at: Number.isSafeInteger(p.at) && p.at > 0 ? Math.min(p.at, Date.now()) : 0 },
     uid: /^[0-9a-f]{16}$/.test(d.uid) ? d.uid : '',

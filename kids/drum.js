@@ -81,7 +81,7 @@ export function open() {
     setTimeout(() => b.classList.remove('down'), 120);
   };
   app.innerHTML = `${musicTabs('drum')}<div class="drumroom"><div class="drumside"><h1>${T('드럼 치기', 'Drums')}</h1>${young ? `<p>${T('👨‍👩‍👧 어른과 함께 해요.', '👨‍👩‍👧 Play with a grown-up.')}</p>` : ''}
-    <div class="row songs" role="group" aria-label="${T('놀이 고르기', 'Choose')}"><button type="button" data-song="">🥁 ${T('마음대로 치기', 'Free play')}</button>${LESSONS.map((l, i) => `<button type="button" data-song="${i}">${T(...l.name)}</button>`).join('')}</div>
+    <div class="row songs" role="group" aria-label="${T('놀이 고르기', 'Choose')}"><button type="button" data-song="">🥁 ${T('마음대로 치기', 'Free play')}</button>${LESSONS.map((l, i) => `<button type="button" data-song="${i}">${T(...l.name)} ${lvTag('AABBBCCCDD'[i])}</button>`).join('')}</div>
     <div class="row" style="justify-content:center;align-items:center;margin:4px 0"><button type="button" id="demo" hidden></button><p class="tune" role="status"></p></div>
     <div class="beats" aria-hidden="true" hidden></div></div>
     <div class="drums">${PADS.map(p => `<button type="button" data-pad="${p.id}" style="--c:${p.color}">${picture(p.id)}<b>${T(...p.name)}</b></button>`).join('')}</div></div>`;

@@ -28,8 +28,8 @@ const FREE_ART = ['자유 그리기', 'Drawing'];
 async function progressOf(kind) {
   const set = doneSet(), count = list => [list.filter(Boolean).length, list.length];
   if (kind === 'stories') return count([...new Set(lessons().map(l => storyKey(l.id)))].map(k => set.has(k)));
-  // 뉴스는 지금 게시된 글이 전체입니다. 3살까지는 잠겨 있어 세지 않습니다.
-  if (kind === 'news') return newsOpen() ? count((await fetchNews()).map(n => set.has('news:' + n.id))) : null;
+  // 뉴스는 지금 게시된 글이 전체입니다.
+  if (kind === 'news') return count((await fetchNews()).map(n => set.has('news:' + n.id)));
   if (kind === 'typing') return count(['type:word', 'type:line', ...new Set(window.STORIES.map(l => taleKey(l.id)))].map(k => set.has(k)));
   if (kind === 'rest') return count([...CALM, ...MENU].map(m => set.has('rest:' + m[0])));
   if (kind === 'math') {

@@ -39,6 +39,33 @@ function popup(html, label) {
   return d;
 }
 
+// 참 잘했어요 도장 그림(직접 그림)
+const STAMP = size => `<svg class="stamp-art ${size || ''}" viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-10 60 60)" fill="none" stroke="#d7263d"><circle cx="60" cy="60" r="54" stroke-width="7" fill="#fff5f4"/><circle cx="60" cy="60" r="44" stroke-width="2.5"/>${size === 'mini' ? '<path d="M60 30l9 19 21 3-15 14 4 21-19-10-19 10 4-21-15-14 21-3z" fill="#d7263d" stroke="none"/>' : '<g fill="#d7263d" stroke="none" text-anchor="middle" font-weight="900" font-family="system-ui,sans-serif"><path d="M60 21l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/><text x="60" y="68" font-size="30">참</text><text x="60" y="90" font-size="19">잘했어요</text></g>'}</g></svg>`;
+// 도장 팝업: 위에서 쾅 찍히고 잠시 뒤 닫힙니다. 눌러도 닫힙니다. 여러 개면 차례로 보여줍니다.
+const stampQueue = [];
+function stampParty(title, then) {
+  stampQueue.push([title, then]);
+  if (stampQueue.length === 1) showStamp();
+}
+function showStamp() {
+  const [title, then] = stampQueue[0], d = document.createElement('div');
+  d.className = 'stamp-pop';
+  d.setAttribute('role', 'status');
+  d.innerHTML = `<div>${STAMP('big')}<b>${T('참 잘했어요!', 'Well done!')}</b><span>${title ? esc(title) + ' · ' : ''}${T('도장 1개', '1 stamp')}</span></div>`;
+  document.body.append(d);
+  effect('good');
+  if (!calm()) setTimeout(() => confetti(60), 350);
+  let shut = false;
+  const close = () => {
+    if (shut) return;
+    shut = true; d.remove(); stampQueue.shift();
+    if (then) then();
+    if (stampQueue.length) showStamp();
+  };
+  d.onclick = close;
+  setTimeout(close, 2200);
+}
+
 function levelParty(lv) {
   const me = current(), theme = THEMES.find(t => t[1] === lv);
   effect('level');
