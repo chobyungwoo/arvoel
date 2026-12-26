@@ -20,6 +20,7 @@ const child = (hair, shirt, style) => `<svg viewBox="0 0 64 64" aria-hidden="tru
 const art = body => `<svg viewBox="0 0 80 80" aria-hidden="true" stroke="#1d2150" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
 const paper = letter => art(`<rect x="10" y="14" width="56" height="54" rx="6" fill="#fff"/><text x="28" y="44" font-size="26" font-weight="700" stroke="none" fill="#1d2150" text-anchor="middle">${letter}</text><path d="M46 26h12M46 36h12M18 52h40M18 60h28" fill="none"/><path d="M56 56l18-6v14l-18-6z" fill="#ffd23f"/>`);
 const ICONS = {
+  news: '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#fff" stroke="#1d2150" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M50 22h7v26a6 6 0 0 1-12 0"/><path d="M8 10h42v38a6 6 0 0 0 6 6H14a6 6 0 0 1-6-6Z"/><rect x="15" y="25" width="14" height="13" fill="#8fd3ff"/><path d="M15 18h28M35 26h8M35 32h8M35 38h8M15 45h28"/></g></svg>',
   math: art(`<rect x="10" y="10" width="60" height="60" rx="12" fill="#fff"/><path d="M22 27h16M30 19v16M48 27h14M23 51l14 14M37 51L23 65M48 53h14M48 62h14" fill="none" stroke-width="5"/>`),
   rest: art(`<path d="M12 52q0-22 22-22t22 22v8H12z" fill="#6fe0a0"/><circle cx="52" cy="28" r="14" fill="#6fe0a0"/><circle cx="56" cy="25" r="2.5" fill="#1d2150"/><path d="M10 68h60M22 30l4-9 6 9" fill="#ff8a3d"/>`),
   ko: paper('가'), en: paper('A'),
@@ -387,16 +388,22 @@ function miniMenu(stage) {
 function dropMini() { miniWatch?.disconnect(); miniWatch = null; document.getElementById('mini').hidden = true; }
 function home() {
   const tile = (href, color, icon, title, small) => `<a href="${href}" style="background:${color}">${icon}${title}<small>${small}</small></a>`;
+  const group = (c, color, title, list) => { const on = list.filter(Boolean); return `<section class="${c}"><h2 class="cap" style="background-color:${color}">${title}</h2><div class="tl" style="--n:${on.length}">${on.join('')}</div></section>`; };
   app.innerHTML = `<div class="home">
   <section class="stage" aria-label="${T('친구 메뉴', 'Friends menu')}"><div class="bubble" id="bubble" aria-live="polite"></div><div class="friends" id="cast"></div></section>
   <section class="rank" id="rank"></section>
-  <div class="side"><div class="tiles">
-  ${tile('#stories', '#c7a6ff', ICONS.books, T('동화 이야기', 'Story Time'), T('우리나라 · 세계 동화', 'Tales from Korea and the world'))}
-  ${tile('#typing', '#6fe0a0', ICONS.typing, T('타자', 'Typing'), T('한글, 영어 자판, 타자게임', 'Korean & English keys, typing game'))}
-  ${tile('#math', '#8fd3ff', ICONS.math, T('수학', 'Math'), T('내 나이에 맞게', 'For my age'))}
-  ${tile('#music', '#ffd98a', ICONS.music, T('음악', 'Music'), T('건반 · 따라 치기', 'Piano · Play along'))}
-  ${tile('#art', '#ffb59a', ICONS.art, T('미술', 'Art'), T('그리기 · 색칠하기', 'Draw · Colour'))}
-  ${tile('#rest', '#ff9ccb', ICONS.rest, T('휴식시간', 'Break Time'), T('물멍 · 불멍 · 친구들', 'Fish · Fire · Friends'))}</div>
+  <div class="side"><div class="menus">
+  ${group('g1', '#c7a6ff', T('읽고 풀어봐요', 'Read & Solve'), [
+    tile('#stories', '#c7a6ff', ICONS.books, T('동화 이야기', 'Story Time'), T('우리나라 · 세계 동화', 'Tales from Korea and the world')),
+    newsOpen() && tile('#news', '#ffe066', ICONS.news, T('신기한 뉴스', 'Fun News'), T('아이 눈높이 뉴스', 'Easy news for kids')),
+    tile('#math', '#8fd3ff', ICONS.math, T('수학 문제', 'Math'), T('내 나이에 맞게', 'For my age'))])}
+  ${group('g2', '#ffb59a', T('마음껏 해봐요', 'Create & Play'), [
+    tile('#art', '#ffb59a', ICONS.art, T('그리기', 'Drawing'), T('그리기 · 색칠하기', 'Draw · Colour')),
+    tile('#music', '#ffd98a', ICONS.music, T('음악', 'Music'), T('건반 · 따라 치기', 'Piano · Play along'))])}
+  ${group('g3', '#6fe0a0', T('연습하고 쉬어요', 'Practice & Rest'), [
+    tile('#typing', '#6fe0a0', ICONS.typing, T('타자', 'Typing'), T('한글, 영어 자판, 타자게임', 'Korean & English keys, typing game')),
+    tile('#rest', '#ff9ccb', ICONS.rest, T('휴식시간', 'Break Time'), T('물멍 · 불멍 · 친구들', 'Fish · Fire · Friends'))])}</div>
+
   ${missionBox()}
   <div class="row" style="justify-content:center"><a class="btn" href="#words">${ARV.ICON.star} ${T('내 단어장', 'My words')}</a><a class="btn" href="#voice">${ARV.ICON.speaker} ${T('목소리', 'Voice')}</a></div></div>
   <div id="today"></div></div>`;

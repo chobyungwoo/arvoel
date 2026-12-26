@@ -19,6 +19,7 @@ footer{text-align:center;font-size:14px}footer a{color:#1d2150;margin:0 8px}[hid
 </style></head><body>
 <header><a href="/"><img src="/logo-arv.png" alt="ARVOEL" width="403" height="120"></a><div id="langs"></div></header>
 <main id="page"><h1>읽고, 듣고, 배우는<br>어린이 뉴스 놀이터</h1><p>아르볼은 아이 눈높이에 맞춘 쉬운 뉴스와 이야기, 타자, 수학을 한곳에 모았어요.</p><section><h2>아이가 할 수 있는 것</h2><ul><li>오늘의 뉴스: 쉬운 글 → 듣기 → 낱말 3개 → 퀴즈 2개 → 도장</li><li>한글·영어 동화와 타자 연습</li><li>나이에 맞는 수학 문제</li><li>도장을 모아 레벨 올리기</li></ul></section><section><h2>뉴스를 만드는 방법</h2><ul><li>밝고 안전한 주제만: 우주, 과학, 동물·자연, 발명, 문화, 스포츠</li><li>이용 조건을 확인한 자료(NASA·NOAA·미국 국립공원 자료, 공공누리 1유형)를 바탕으로 해요</li><li>AI의 도움을 받아 쉽게 쓸 수 있고, 사람이 원문과 대조해 승인한 글만 게시해요</li><li>기사마다 출처와 날짜를 보여주고, 원문은 보호자 확인 뒤에 열려요</li></ul></section><section><h2>아이를 지키는 약속</h2><ul><li>광고가 없어요</li><li>실명은 묻지 않아요. 아이가 쓴 별명은 이용 기록에 저장하고 오늘의 도장 순위에 보여줘요</li><li>접속 시각·국가·캐릭터·나이는 30일, 별명·접속 횟수·머문 시간·도장 개수는 마지막 접속 뒤 180일까지 기록해요</li><li>바깥 링크는 보호자 확인 뒤에 열려요</li></ul></section></main>
+<footer class="read"><a href="/kids-news" id="r1">어린이 뉴스</a><a href="/stories/" id="r2">동화 30편</a><a href="/guide/math/" id="r3">수학 안내</a><a href="/guide/typing/" id="r4">타자 안내</a></footer>
 <footer><a href="/" id="f1"></a><a href="/parents/" id="f2"></a><a href="/privacy.html" id="f3"></a></footer>
 <script src="/common/common.js"></script>
 <script>
@@ -31,7 +32,7 @@ const TEXT = {
       ['아이를 지키는 약속', ['광고가 없어요', '실명은 묻지 않아요. 아이가 쓴 별명은 이용 기록에 저장하고 오늘의 도장 순위에 보여줘요', '접속 시각·국가·캐릭터·나이는 30일, 별명·접속 횟수·머문 시간·도장 개수는 마지막 접속 뒤 180일까지 기록해요', '바깥 링크는 보호자 확인 뒤에 열려요']]
     ],
     insta: ['인스타그램 @arvoel.news', '새 뉴스 카드를 보호자에게 전해요. 함께 읽고 이야기 나눠 보세요. 의견은 메시지로 보내 주세요.', '인스타그램 보기', '어른인지 확인할게요.', '확인', '답이 달라요. 새 문제를 풀어 주세요.', '@arvoel.news 열기 ↗'],
-    start: '키즈홈에서 시작하기', foot: ['키즈홈', '보호자', '개인정보 안내']
+    start: '키즈홈에서 시작하기', read: ['어린이 뉴스', '동화 30편', '수학 안내', '타자 안내'], foot: ['키즈홈', '보호자', '개인정보 안내']
   },
   en: {
     title: 'Read, listen and learn<br>with easy news', lead: 'Arvoel brings easy news, stories, typing and maths for children into one friendly place.',
@@ -41,7 +42,7 @@ const TEXT = {
       ['Our promises', ['No advertising', "We never ask for real names; the nickname a child types is saved with usage records and shown in the daily stamp ranking", 'Visit time, country, character and age are logged for 30 days; nickname, visits, time spent and stamp count until 180 days after the last visit', 'Outside links open after a grown-up check']]
     ],
     insta: ['Instagram @arvoel.news', 'News cards for grown-ups. Read them together and talk about them. Send us your ideas by message.', 'See our Instagram', 'Just checking you are a grown-up.', 'Check', 'Not quite. Try this one.', 'Open @arvoel.news ↗'],
-    start: 'Start at Kids home', foot: ['Kids home', 'Grown-ups', 'Privacy']
+    start: 'Start at Kids home', read: ['Kids news', '30 stories', 'Math guide', 'Typing guide'], foot: ['Kids home', 'Grown-ups', 'Privacy']
   }
 };
 let lang;
@@ -55,6 +56,7 @@ function draw() {
     <section id="insta"><h2>${head}</h2><p>${body}</p><button type="button" class="btn" id="open">${open}</button>
     <form id="ask" hidden><p>${why} <output id="q"></output></p><input id="a" inputmode="numeric" autocomplete="off" aria-label="${why}" required><button class="btn on">${ok}</button></form><p id="say" role="status"></p></section>
     <p><a class="btn on" href="/">${t.start}</a></p>`;
+  t.read.forEach((x, i) => { $('r' + (i + 1)).textContent = x; });
   t.foot.forEach((x, i) => { $('f' + (i + 1)).textContent = x; });
   // 아이가 혼자 바깥 사이트로 나가지 않게, 링크는 곱셈 문제를 푼 뒤에 보여줍니다.
   let a, b;
