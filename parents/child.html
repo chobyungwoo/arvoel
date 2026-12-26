@@ -16,6 +16,7 @@ h1{font-size:22px}h2{font-size:18px;margin-top:28px}nav{display:flex;justify-con
 <div id="kids"></div>
 <h2>쉬는 시간 알림</h2>
 <label>이만큼 보면 눈 쉬기 안내 <select id="break"><option value="15">15분</option><option value="20">20분</option><option value="30">30분</option><option value="0">끄기</option></select></label>
+<p><label><input type="checkbox" id="uselog"> 이 기기의 키즈 이용 기록 보내기</label><br><span class="fine">무작위 번호와 별명, 캐릭터·나이·접속수·머문 시간·도장 개수·누른 메뉴만 보냅니다. 실명은 묻지 않습니다. 끄면 서버에 있던 기록도 지웁니다. <a href="/privacy.html">개인정보 안내</a></span></p>
 <h2>아이 뉴스의 원문</h2>
 <ul id="sources"><li>불러오는 중…</li></ul>
 </main>
@@ -33,6 +34,12 @@ document.getElementById('kids').innerHTML = profiles.length ? profiles.map((p, i
 const rest = document.getElementById('break');
 rest.value = String(get('break', 20));
 rest.onchange = () => { try { localStorage.setItem('kids-break', rest.value); } catch {} };
+const use = document.getElementById("uselog");
+use.checked = !get("nolog", false);
+use.onchange = () => {
+  try { localStorage.setItem("kids-nolog", String(!use.checked)); } catch {}
+  if (!use.checked) profiles.forEach(p => { const u = get("uid-" + p.id, ""); if (u) fetch("/api/log", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "user", u, x: 1 }) }).catch(() => {}); });
+};
 fetch('/api/learn?parents=1').then(r => { if (!r.ok) throw 0; return r.json(); }).then(({ items }) => {
   document.getElementById('sources').innerHTML = items.length ? items.filter(n => /^https?:\/\//.test(n.url)).map(n => `<li>${esc(n.ko.title)}<br><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.originalTitle || '원문')} ↗</a><br><span class="fine">${esc(n.source)}</span></li>`).join('') : '<li>아직 게시한 뉴스가 없어요.</li>';
 }).catch(() => { document.getElementById('sources').innerHTML = '<li>원문 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</li>'; });

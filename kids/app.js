@@ -67,6 +67,11 @@ function chrome() {
 // 도장: 아이마다 따로 모읍니다. 같은 것은 한 번만 받습니다.
 const stampsOf = id => store.get('st-' + id, []);
 const myStamps = () => current() ? stampsOf(current().id) : [...store.get('stamps', []).map(id => ({ id })), ...stampsOf('guest')];
+// 쓴 도장은 개수만 따로 셉니다. 도장 기록은 지우지 않으므로 레벨·스티커·선물은 내려가지 않습니다.
+const REST_COST = 3, REST_MS = 30 * 60000;
+const pid = () => current()?.id || 'guest';
+const usable = () => Math.max(0, myStamps().length - store.get('spent-' + pid(), 0));
+const restLeft = () => Math.max(0, Math.min(REST_MS, store.get('pass-' + pid(), 0) - Date.now()));
 const level = id => Math.floor(stampsOf(id).length / 10) + 1;
 const RANK = ['', '', '🌟', '🎀', '🚀', '👑'];
 const face = (n, lv) => `<span class="face lv${Math.min(lv, 5)}">${ARV.kidFace(n)}<i>${RANK[Math.min(lv, 5)]}</i></span>`;
@@ -83,6 +88,8 @@ function migrate() {
   }
   for (const x of stampsOf('guest')) give(me.id, x);
   store.set('st-guest', []);
+  store.set('spent-' + me.id, store.get('spent-' + me.id, 0) + store.get('spent-guest', 0));
+  store.set('spent-guest', 0);
   store.set('moved', true);
 }
 function addStamp(id, type, title) {
@@ -101,9 +108,9 @@ const isRead = x => !isMath(x) && !['mission', 'rest', 'typing', 'music', 'art']
 function album() {
   const list = [...myStamps()].reverse(), me = current(), left = 10 - list.length % 10, lv = me ? level(me.id) : 1;
   const title = x => x.title || (isMath(x) ? T('수학 5문제', '5 math questions') : x.type === 'mission' ? T('오늘의 미션 완료', 'Daily mission') : lessons().find(l => l.id === x.id)?.title || T('예전에 읽은 글', 'Something you read'));
-  const kind = x => isMath(x) ? T('🔢 수학', '🔢 Math') : x.type === 'mission' ? T('🎯 미션', '🎯 Mission') : x.type === 'rest' ? T('🌙 쉼터', '🌙 Rest') : x.type === 'typing' ? T('⌨️ 타자', '⌨️ Typing') : x.type === 'music' ? T('🎵 음악', '🎵 Music') : x.type === 'art' ? T('🎨 미술', '🎨 Art') : x.type === 'news' ? T('📰 뉴스', '📰 News') : T('📖 읽기', '📖 Reading');
+  const kind = x => isMath(x) ? T('🔢 수학', '🔢 Math') : x.type === 'mission' ? T('🎯 미션', '🎯 Mission') : x.type === 'rest' ? T('🌙 휴식시간', '🌙 Break Time') : x.type === 'typing' ? T('⌨️ 타자', '⌨️ Typing') : x.type === 'music' ? T('🎵 음악', '🎵 Music') : x.type === 'art' ? T('🎨 미술', '🎨 Art') : x.type === 'news' ? T('📰 뉴스', '📰 News') : T('📖 읽기', '📖 Reading');
   app.innerHTML = `<h1>${T('내 도장', 'My stamps')} <span class="badge">${T(list.length + '개', String(list.length))}</span></h1>
-    <div class="card" style="text-align:center">${me ? `${face(me.face, lv)}<br><b class="big">Lv.${lv}</b><br>` : ''}${T(`다음 레벨까지 도장 ${left}개`, `${left} more stamps to level up`)}<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${10 - left}"><span style="width:${(10 - left) * 10}%"></span></div></div>
+    <div class="card" style="text-align:center">${me ? `${face(me.face, lv)}<br><b class="big">Lv.${lv}</b><br>` : ''}<p><b class="big">★ ${T(`쓸 수 있는 도장 ${usable()}개`, `${usable()} stamps to use`)}</b><br>${T(`지금까지 모은 도장 ${list.length}개`, `${list.length} collected so far`)}</p>${T(`다음 레벨까지 도장 ${left}개`, `${left} more stamps to level up`)}<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${10 - left}"><span style="width:${(10 - left) * 10}%"></span></div></div>
     ${me ? `<h2>${T('내 스티커', 'My stickers')}</h2><div class="stickers">${Array.from({ length: Math.max(8, lv + 2) }, (_, i) => i + 2).map(n => n <= lv ? `<span>${sticker(n)}</span>` : `<span class="locked" aria-label="${T(`레벨 ${n}에 열려요`, `Unlocks at level ${n}`)}">🔒<small>Lv.${n}</small></span>`).join('')}</div>
     <h2>${T('배경 고르기', 'Backgrounds')}</h2><div class="themes">${themeButtons(lv, document.body.dataset.theme)}</div>
     ${lv > 1 ? `<div class="row" style="justify-content:center"><button type="button" id="cert">📜 ${T('상장 받기', 'Certificate')}</button></div>` : ''}` : ''}
@@ -143,7 +150,47 @@ const NATIONS = {
 const nation = p => NATIONS[p?.country] ? `<span class="nat" role="img" aria-label="${T(NATIONS[p.country][0], NATIONS[p.country][1])}">${NATIONS[p.country][2]}</span>` : '';
 const profiles = () => store.get('profiles', []);
 const current = () => profiles().find(p => p.id === store.get('cur', '')) || null;
-const enter = p => { store.set('cur', p.id); ARV.log({ kind: 'kid', face: p.face, age: p.age }, 'kid-' + p.id); };
+const enter = p => { store.set('cur', p.id); ARV.log({ kind: 'kid', face: p.face, age: p.age }, 'kid-' + p.id); USE.begin(); };
+
+// 이용 기록: 프로필마다 만든 무작위 번호와 별명을 보냅니다. 별명은 새 안내를 보고 저장한 프로필(ok)만 보냅니다. 보호자 화면에서 끌 수 있습니다.
+// 체류시간 = 마지막으로 누른 시각 - 들어온 시각. 30분 넘게 조작이 없으면 다음 조작부터 새 접속으로 셉니다.
+const USE = (() => {
+  const GAP = 30 * 60000, KEY = 'kids-use';
+  let v = null, sentAt = 0;
+  const off = () => store.get('nolog', false) || ARV.isBot();
+  const post = data => fetch('/api/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'user', ...data }), keepalive: true }).catch(() => {});
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
+  function send() {
+    const p = v && profiles().find(x => x.id === v.p);
+    if (!p || off()) return;
+    const d = Math.min(3600, Math.round((v.last - v.t0) / 1000) - v.sent);
+    if (!v.first && d <= 0 && !Object.keys(v.m).length) return;
+    const total = stampsOf(p.id).length;
+    post({ u: v.u, nick: p.ok ? p.nick : '', first: v.first, face: p.face, age: p.age, d: Math.max(0, d), have: Math.max(0, total - store.get('spent-' + p.id, 0)), total, m: v.m });
+    v.sent += Math.max(0, d); v.first = false; v.m = {}; sentAt = Date.now(); save();
+  }
+  function begin() {
+    const p = current(), now = Date.now();
+    if (!p || off()) { v = null; return; }
+    let u = store.get('uid-' + p.id, '');
+    if (!/^[0-9a-f]{16}$/.test(u)) { u = [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''); store.set('uid-' + p.id, u); }
+    if (!v) try { v = JSON.parse(sessionStorage.getItem(KEY)); } catch {}
+    if (v && v.p === p.id && v.u === u && now - v.last < GAP) return; // 새로 고침은 같은 접속입니다.
+    send();
+    v = { p: p.id, u, t0: now, last: now, sent: 0, first: true, m: {} };
+    send(); save();
+  }
+  const act = () => {
+    if (!v) return;
+    if (Date.now() - v.last >= GAP) { begin(); return; }
+    v.last = Date.now();
+  };
+  addEventListener('pointerdown', act, true);
+  addEventListener('keydown', act, true);
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && Date.now() - sentAt > 5000) send(); });
+  setInterval(() => { if (document.visibilityState === 'visible') send(); }, 300000);
+  return { begin, page(name) { if (v) v.m[name] = Math.min(99, (v.m[name] || 0) + 1); }, forget(id) { const u = store.get('uid-' + id, ''); if (u) post({ u, x: 1 }); if (v?.p === id) v = null; ['uid-', 'spent-', 'pass-'].forEach(k => { try { localStorage.removeItem('kids-' + k + id); } catch {} }); } };
+})();
 
 // 프로필 화면 닫기: X, ESC, 바깥 누르기, 휴대폰 뒤로가기. 들어오기 전 화면이 없으면 키즈홈으로 갑니다.
 let moved = 0, lastPage = '';
@@ -162,7 +209,7 @@ function profile(arg) {
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.in) { enter(list.find(p => p.id === b.dataset.in)); chrome(); location.hash = '#home'; }
-      else if (confirm(T('이 프로필을 지울까요?', 'Delete this profile?'))) { store.set('profiles', list.filter(p => p.id !== b.dataset.del)); store.set('st-' + b.dataset.del, []); store.set('rec-' + b.dataset.del, {}); chrome(); profile(); }
+      else if (confirm(T('이 프로필을 지울까요?', 'Delete this profile?'))) { store.set('profiles', list.filter(p => p.id !== b.dataset.del)); store.set('st-' + b.dataset.del, []); store.set('rec-' + b.dataset.del, {}); USE.forget(b.dataset.del); chrome(); profile(); }
     };
     return;
   }
@@ -177,11 +224,11 @@ function profile(arg) {
     ${ageNote()}<p class="age-mine" id="mine" aria-live="polite"></p>
     <h2>${T('배경 고르기', 'Background')}</h2><div class="themes" id="themes">${themeButtons(editing ? level(editing.id) : 1, theme)}</div>
     <h2>${T('배경음악', 'Music')}</h2><div id="songs">${musicPanel(music)}</div>
-    <h2>${T('별명 (이 기기에만 저장)', 'Nickname (stays on this device)')}</h2><input id="nick" maxlength="8" autocomplete="off" value="${esc(editing?.nick || '')}">
+    <h2>${T('별명 (진짜 이름은 쓰지 마세요)', 'Nickname (not your real name)')}</h2><input id="nick" maxlength="8" autocomplete="off" value="${esc(editing?.nick || '')}">
     <div class="row" style="justify-content:center"><button id="ok" class="on" ${editing ? '' : 'disabled'}>${editing ? T('저장하기', 'Save') : T('시작하기', 'Start')}</button></div>
     ${editing ? `<div class="row" style="justify-content:center"><a href="#profile"><button tabindex="-1">${T('다른 친구 고르기', 'Switch friend')}</button></a></div>` : ''}
     ${list.length ? '' : `<div class="row" style="justify-content:center"><a href="#home"><button class="del" tabindex="-1">${T('건너뛰기', 'Skip')}</button></a></div>`}
-    <p class="fine">${T('접속 시각·캐릭터·나이를 30일 동안 기록해요. 이름은 보내지 않아요.', 'We log visit time, character and age for 30 days. Names are never sent.')} <a href="/privacy.html">${T('개인정보 안내', 'Privacy')}</a></p></div>`;
+    <p class="fine">${T('별명·캐릭터·나이·접속 횟수·머문 시간·도장 개수·누른 메뉴를 서버에 기록해요. 보호자 화면에서 끌 수 있어요.', 'We save nickname, character, age, visits, time spent, stamp count and menus used on our server. Grown-ups can turn this off.')} <a href="/privacy.html">${T('개인정보 안내', 'Privacy')}</a></p></div>`;
   const $ = i => document.getElementById(i);
   const show = () => {
     $('age').textContent = T(age + '살', age); $('up').disabled = age >= 10; $('down').disabled = age <= 1;
@@ -228,11 +275,11 @@ function profile(arg) {
     const nick = $('nick').value.trim();
     if (editing) {
       // 도장과 레벨은 프로필 번호에 붙어 있어 그대로 남습니다.
-      store.set('profiles', profiles().map(p => p.id === editing.id ? { ...p, face: picked, age, nick, country } : p));
+      store.set('profiles', profiles().map(p => p.id === editing.id ? { ...p, face: picked, age, nick, country, ok: 1 } : p));
       location.hash = '#home';
       return;
     }
-    const p = { id: Date.now().toString(36), face: picked, age, nick, country };
+    const p = { id: Date.now().toString(36), face: picked, age, nick, country, ok: 1 };
     store.set('profiles', [...profiles(), p]);
     store.set('theme-' + p.id, theme);
     store.set('music-' + p.id, music);
@@ -289,7 +336,7 @@ function voicePage() {
 }
 
 function stamps() {
-  document.getElementById('stamp').textContent = T(`★ 도장 ${myStamps().length}개`, `★ Stamps ${myStamps().length}`);
+  document.getElementById('stamp').textContent = T(`★ 도장 ${usable()}개`, `★ Stamps ${usable()}`);
 }
 
 // 홈: 맨 위에 아르·보·엘이 있고, 누르면 자기 소개를 하고 메뉴로 안내합니다.
@@ -322,12 +369,12 @@ function home() {
     <div class="row" style="justify-content:center">${listen('id="hear"', T('들려줘', 'Read it to me'))}<a id="go" class="btn on"></a></div></section>
   <div id="today"></div>
   <div class="side"><div class="tiles">
-  ${tile('#stories', '#c7a6ff', ICONS.books, T('이야기', 'Stories'), T('한글 · 영어 동화', 'Korean · English'))}
-  ${tile('#typing', '#6fe0a0', ICONS.typing, T('타자', 'Typing'), T('한글 · 영어', 'Korean · English'))}
+  ${tile('#stories', '#c7a6ff', ICONS.books, T('동화 이야기', 'Story Time'), T('우리나라 · 세계 동화', 'Tales from Korea and the world'))}
+  ${tile('#typing', '#6fe0a0', ICONS.typing, T('타자', 'Typing'), T('한글, 영어 자판, 타자게임', 'Korean & English keys, typing game'))}
   ${tile('#math', '#8fd3ff', ICONS.math, T('수학', 'Math'), T('내 나이에 맞게', 'For my age'))}
   ${tile('#music', '#ffd98a', ICONS.music, T('음악', 'Music'), T('건반 · 따라 치기', 'Piano · Play along'))}
   ${tile('#art', '#ffb59a', ICONS.art, T('미술', 'Art'), T('그리기 · 색칠하기', 'Draw · Colour'))}
-  ${tile('#rest', '#ff9ccb', ICONS.rest, T('쉼터', 'Rest area'), T('물멍 · 불멍 · 친구들', 'Fish · Fire · Friends'))}</div>
+  ${tile('#rest', '#ff9ccb', ICONS.rest, T('휴식시간', 'Break Time'), T('물멍 · 불멍 · 친구들', 'Fish · Fire · Friends') + `<br><span class="cost">${restLeft() ? T('쉬는 중', 'Open now') : T(`★ 도장 ${REST_COST}개 필요`, `★ ${REST_COST} stamps`)}</span>`)}</div>
   ${missionBox()}
   <div class="row" style="justify-content:center"><a class="btn" href="#words">${ARV.ICON.star} ${T('내 단어장', 'My words')}</a><a class="btn" href="#voice">${ARV.ICON.speaker} ${T('목소리', 'Voice')}</a><button type="button" data-install>📲 ${T('홈 화면에 추가', 'Add to Home Screen')}</button></div></div></div>`;
   newsSection(document.getElementById('today'), 3);
@@ -397,7 +444,7 @@ function stories(lang, band) {
   lang = only || who;
   band = BANDS[band] ? band : myBand();
   lastList = `#stories/${lang}/${band}`;
-  app.innerHTML = `<h1>${T('이야기', 'Stories')}</h1>
+  app.innerHTML = `<h1>${T('동화 이야기', 'Story Time')}</h1>
     <div class="row tabs">${[['ko', '한글'], ['en', 'English']].map(([k, name]) => `<a href="#stories/${k}/${band}" class="${k === lang ? 'on' : ''}" ${k === lang ? 'aria-current="true"' : ''}>${name}</a>`).join('')}</div>
     <div class="row tabs">${Object.entries(BANDS).map(([k, name]) => `<a href="#stories/${lang}/${k}" class="${k === band ? 'on' : ''}" ${k === band ? 'aria-current="true"' : ''}>${T(...name)}</a>`).join('')}</div>`
     + (shelf(lang, band).length && `<div class="grid">${shelf(lang, band).map(l => card(l, myStamps())).join('')}</div>` || `<div class="state">${T('아직 이야기가 없어요.', 'No stories yet.')}</div>`)
@@ -675,7 +722,7 @@ function math(game) {
   const finish = () => {
     // 수학 도장은 하루에 한 번입니다.
     addStamp(`math-${me.id}-${today()}`, 'math');
-    app.innerHTML = `<h1>${T('참 잘했어요!', 'Well done!')}</h1><div class="card" style="text-align:center;font-size:24px">${T(`한 번에 맞힌 문제 ${right} / ${set.length}`, `First try: ${right} / ${set.length}`)}<br>★</div><div class="row" style="justify-content:center"><button id="again" class="on">${T('다시 5문제', '5 more')}</button><a href="#rest"><button tabindex="-1">${T('쉬러 가기', 'Take a break')}</button></a></div>`;
+    app.innerHTML = `<h1>${T('참 잘했어요!', 'Well done!')}</h1><div class="card" style="text-align:center;font-size:calc(var(--h)*24px)">${T(`한 번에 맞힌 문제 ${right} / ${set.length}`, `First try: ${right} / ${set.length}`)}<br>★</div><div class="row" style="justify-content:center"><button id="again" class="on">${T('다시 5문제', '5 more')}</button><a href="#rest"><button tabindex="-1">${T('쉬러 가기', 'Take a break')}</button></a></div>`;
     document.getElementById('again').onclick = () => route();
   };
   draw();
@@ -708,10 +755,47 @@ async function calmRoom(kind) {
     if (ticket === visitNo) shut = lib.open(kind);
   } catch { if (ticket === visitNo) app.innerHTML = `<p>${T('불러오지 못했어요. 인터넷을 확인해 주세요.', 'Could not load. Check your connection.')}</p>`; }
 }
+// 휴식시간은 도장 3개로 30분 동안 엽니다. 묻고 나서 차감합니다.
+function restGate(world, again) {
+  const have = usable(), lack = REST_COST - have;
+  app.innerHTML = `<div class="card gate"><h1>🌙 ${again ? T('휴식시간이 끝났어요', 'Break time is over') : T('휴식시간', 'Break Time')}</h1>
+    <p>${T(`도장 ${REST_COST}개를 쓰면 30분 동안 쉴 수 있어요.`, `Use ${REST_COST} stamps to rest for 30 minutes.`)}<br>${T('지금 쓸 수 있는 도장', 'Stamps you can use')} <span class="big-num">★${have}</span></p>
+    ${lack > 0 ? `<p>${T(`${lack}개 더 모으면 쉴 수 있어요!`, `Collect ${lack} more to rest!`)}</p><div class="row" style="justify-content:center"><a class="btn on" href="#math">🔢 ${T('수학', 'Math')}</a><a class="btn on" href="#stories">📖 ${T('동화 이야기', 'Story Time')}</a><a class="btn on" href="#music">🎵 ${T('음악', 'Music')}</a><a class="btn on" href="#art">🎨 ${T('미술', 'Art')}</a></div>`
+      : `<p>${T(`도장 ${REST_COST}개를 쓸까요?`, `Use ${REST_COST} stamps?`)}</p><div class="row" style="justify-content:center"><button type="button" class="on" id="pay">★ ${T(`${REST_COST}개 쓰고 쉬기`, `Use ${REST_COST} and rest`)}</button><a class="btn" href="#home">${T('다음에', 'Not now')}</a></div>`}
+    <p class="fine">${T('레벨과 받은 선물은 줄지 않아요.', 'Your level and gifts stay the same.')}</p></div>`;
+  document.getElementById('pay')?.addEventListener('click', () => {
+    if (!restLeft()) {
+      if (usable() < REST_COST) return restGate(world);
+      store.set('spent-' + pid(), store.get('spent-' + pid(), 0) + REST_COST);
+      store.set('pass-' + pid(), Date.now() + REST_MS);
+      effect('good');
+    }
+    route();
+  });
+}
+let restTimer = 0;
+// 30분이 지나면 화면을 끊지 않고 물어봅니다.
+function watchRest() {
+  clearInterval(restTimer);
+  restTimer = setInterval(() => {
+    if (!location.hash.startsWith('#rest')) return clearInterval(restTimer);
+    const ms = restLeft(), box = document.getElementById('restLeft');
+    if (box) box.textContent = T(`남은 휴식시간 ${Math.ceil(ms / 60000)}분`, `${Math.ceil(ms / 60000)} min left`);
+    if (ms) return;
+    clearInterval(restTimer);
+    hush();
+    const d = popup(`<h1>🌙 ${T('휴식시간이 끝났어요', 'Break time is over')}</h1><p>${T('잘 쉬었나요? 이제 다른 놀이를 해 봐요.', 'Had a good rest? Try something else now.')}</p><button type="button" class="on">${T('홈으로', 'Go home')}</button>`, T('휴식시간', 'Break Time'));
+    const go = () => { if (location.hash.startsWith('#rest')) { d.close(true); location.replace('#home'); } };
+    d.querySelector('button:not(.x)').onclick = go;
+    restTimer = setInterval(() => { if (!d.isConnected) { clearInterval(restTimer); go(); } }, 500);
+  }, 1000);
+}
 async function rest(world) {
+  if (!restLeft()) return restGate(world);
+  watchRest();
   if (CALM.some(m => m[0] === world)) return calmRoom(world);
   if (!MENU.some(m => m[0] === world)) {
-    app.innerHTML = `<h1>${T('어디에서 쉴까요?', 'Where shall we rest?')}</h1><div class="worlds">${CALM.map(([k, icon, name, about]) => `<a href="#rest/${k}" class="${k}"><span>${icon}</span><b style="font-weight:400">${T(...name)}<small>${T(...about)} · ${myStamps().some(x => x.id === `calm-${k}-${current()?.id || 'guest'}-${today()}`) ? T('도장 받음 ✓', 'Stamp earned ✓') : T('3분 쉬면 도장 ★', '3 minutes for a stamp ★')}</small></b></a>`).join('')}${MENU.map(([k, icon, name]) => `<a href="#rest/${k}" class="${k}"><span>${icon}</span>${T(...name)}</a>`).join('')}</div>`;
+    app.innerHTML = `<h1>${T('어디에서 쉴까요?', 'Where shall we rest?')}</h1><p id="restLeft">${T(`남은 휴식시간 ${Math.ceil(restLeft() / 60000)}분`, `${Math.ceil(restLeft() / 60000)} min left`)}</p><div class="worlds">${CALM.map(([k, icon, name, about]) => `<a href="#rest/${k}" class="${k}"><span>${icon}</span><b style="font-weight:400">${T(...name)}<small>${T(...about)} · ${myStamps().some(x => x.id === `calm-${k}-${current()?.id || 'guest'}-${today()}`) ? T('도장 받음 ✓', 'Stamp earned ✓') : T('3분 쉬면 도장 ★', '3 minutes for a stamp ★')}</small></b></a>`).join('')}${MENU.map(([k, icon, name]) => `<a href="#rest/${k}" class="${k}"><span>${icon}</span>${T(...name)}</a>`).join('')}</div>`;
     return;
   }
   const info = MENU.find(m => m[0] === world), ticket = ++visitNo;
@@ -773,6 +857,7 @@ function route() {
   document.body.classList.toggle('preview', page === 'preview');
   document.body.dataset.page = PAGES[page] ? page : 'home';
   applyMusic(); // 음악 화면에서는 배경음악을 멈춥니다.
+  USE.page(PAGES[page] ? page : 'home');
   (PAGES[page] || home)(arg, more);
   stamps();
   scrollTo(0, 0);

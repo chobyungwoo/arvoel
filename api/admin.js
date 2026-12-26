@@ -1,7 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { redis } from './stats.js';
 import { KEY, readPosts, surveyKey, SURVEY_KEEP } from './notice.js';
-import { LOG_KEY, KEEP } from './log.js';
+import { LOG_KEY, KEEP, USERS, readUsers } from './log.js';
 import { readNews, writeNews, clean, problems, photoProblems } from './_kidnews.js';
 import { cleanPhoto, okPhotoUrl, findPhotos, photoData, autoPhoto } from './_photos.js';
 import { candidates } from './_sources.js';
@@ -34,6 +34,10 @@ export default async function handler(req, res) {
       await redis(['ZREMRANGEBYSCORE', LOG_KEY, 0, Date.now() - KEEP]);
       if (action === 'logdel') await redis(['ZREM', LOG_KEY, String(entry)]);
       return res.status(200).json({ logs: await redis(['ZREVRANGE', LOG_KEY, 0, 999]) });
+    }
+    if (action === 'users' || action === 'userdel') {
+      if (action === 'userdel') { if (!/^[0-9a-f]{16}$/.test(id)) return fail(400, '유저를 다시 선택해 주세요.'); await redis(['HDEL', USERS, id]); }
+      return res.status(200).json({ users: await readUsers() });
     }
     if (action === 'survey' || action === 'surveydel') {
       if (!/^[0-9a-f]{12}$/.test(id)) return fail(400, '공지를 다시 선택해 주세요.');

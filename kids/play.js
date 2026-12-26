@@ -205,7 +205,7 @@ export function open(id, me) {
   };
   const finish = () => {
     const fresh = addStamp(stampId(g, me), 'math', T(...g.name));
-    app.innerHTML = `<h1>${T('참 잘했어요!', 'Well done!')}</h1><div class="card" style="text-align:center;font-size:22px"><div style="font-size:60px" aria-hidden="true">⭐</div>${fresh ? T('도장 1개를 받았어요.', 'You earned a stamp.') : T('오늘 이 놀이의 도장은 이미 받았어요.', "You already have today's stamp for this game.")}<br><small>${T(`한 번에 맞힌 문제 ${first} / ${ROUNDS}`, `First try: ${first} / ${ROUNDS}`)}</small></div>
+    app.innerHTML = `<h1>${T('참 잘했어요!', 'Well done!')}</h1><div class="card" style="text-align:center;font-size:calc(var(--h)*22px)"><div style="font-size:60px" aria-hidden="true">⭐</div>${fresh ? T('도장 1개를 받았어요.', 'You earned a stamp.') : T('오늘 이 놀이의 도장은 이미 받았어요.', "You already have today's stamp for this game.")}<br><small>${T(`한 번에 맞힌 문제 ${first} / ${ROUNDS}`, `First try: ${first} / ${ROUNDS}`)}</small></div>
       <div class="row" style="justify-content:center"><button type="button" id="again" class="on">${T('다시 5문제', '5 more')}</button><a class="btn" href="#math">${T('다른 놀이', 'Other games')}</a></div>`;
     document.getElementById('again').onclick = () => { n = first = 0; seen.clear(); hush(); draw(); scrollTo(0, 0); };
   };
