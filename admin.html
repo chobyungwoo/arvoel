@@ -40,16 +40,31 @@ button.grey{background:#6b7392}button.red{background:#b8252d}
 #nWarn{background:#fff4d6;border-radius:12px;padding:12px;margin-top:12px}
 #nFrame{display:block;width:390px;max-width:100%;height:700px;border:8px solid #141c33;border-radius:32px;margin:10px auto;background:#fff}
 details{background:#fff;border-radius:12px;padding:10px;margin-top:10px}summary{font-weight:700;cursor:pointer}
-</style></head><body><main>
-<h1>아르볼 관리자</h1>
+.top{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:6px 16px;background:#fff;border-bottom:2px solid #1b2a55}.top img{display:block;width:auto;height:40px}.top nav{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}.top nav a,.top nav button{display:inline-flex;align-items:center;min-height:44px;width:auto;margin:0;padding:0 10px;border-radius:10px;background:none;color:#1b2a55;font-size:14px;font-weight:700;text-decoration:none}.top nav button{background:#edf0f6}
+main{padding-top:14px}.narrow{max-width:720px}h2{font-size:20px;margin-top:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tabs button{flex:1 1 auto;width:auto;margin:0;min-height:48px;padding:6px 12px;background:#fff;color:#1b2a55;border:2px solid #1b2a55}.tabs [aria-pressed=true]{background:#1b2a55;color:#fff}
+.guide{background:#eaf3ff;font-size:14px}.guide dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}.guide dt{font-weight:700;white-space:nowrap}.guide dd{margin:0}.guide li{list-style:disc;background:none;padding:0;margin:0 0 4px 18px;white-space:normal}
+.free{display:inline-block;background:#d8f3dc;color:#0d5a2a;border-radius:6px;padding:0 6px;font-size:11px}.notice{background:#fff4d6;border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:700}.bad{color:#b8252d;font-weight:700}.good{color:#14803c;font-weight:700}
+.step{background:#fff;border:2px solid #cfd5e3;border-radius:16px;padding:14px;margin-top:14px;scroll-margin-top:150px}.step h3{margin:0;font-size:18px}.step>.two{align-items:start}
+#nEditor{background:none;padding:0;scroll-margin-top:70px}#nSteps{position:sticky;top:54px;z-index:4;display:flex;gap:6px;overflow-x:auto;padding:8px 0;background:#edf0f6}#nSteps button{flex:none;width:auto;margin:0;min-height:44px;padding:4px 12px;font-size:13px;background:#fff;color:#1b2a55;border:2px solid #cfd5e3}#nSteps .done{background:#d8f3dc}#nSteps .now{border-color:#1b2a55}
+#nTodo{font-size:14px}.linkish{width:auto;margin:4px 4px 0 0;padding:8px 10px;background:#fff4d6;color:#141c33;font-size:13px;text-align:left}
+.compare>div{border:1px solid #cfd5e3;border-radius:12px;padding:10px;font-size:14px;max-height:480px;overflow:auto}.compare h4{margin:0 0 6px}.compare ol{padding-left:20px}.compare li{background:none;padding:0;margin:2px 0;list-style:decimal;white-space:normal}
+[data-f=state] img{width:100%;max-height:240px;object-fit:contain;border-radius:12px;background:#dfe3f2}[data-f=state]{font-size:14px}
+button.go{background:#14803c}.meta .plan{background:#ffe9a8}.move input{width:auto;margin-top:8px;padding:8px}.plan label{display:inline-flex;align-items:center;gap:4px;margin:0;font-size:13px}.plan label input{width:auto}
+@media (max-width:600px){#menu button{flex:1 1 20%;padding:4px 2px;font-size:13px}.actions .tools button{padding:9px 10px;font-size:13px}.plan label input{padding:6px!important;font-size:14px}.plan label input[type=number]{width:52px}.top b{display:none}.top nav{margin-left:0;width:100%;justify-content:space-between}.top nav a,.top nav button{padding:0 6px;font-size:13px}#nSteps{top:100px}.step{scroll-margin-top:170px}#nEditor{scroll-margin-top:110px}}
+</style></head><body><header class="top"><a href="/" aria-label="아르볼 키즈홈으로"><img src="/logo-arv.png" alt="아르볼" width="403" height="120"></a><b>관리자</b>
+<nav><a href="/">키즈홈</a><a href="/parents/">보호자 뉴스</a><a href="/kids-news">어린이 뉴스</a><button type="button" id="logout" hidden>로그아웃</button></nav></header><main>
+<h1 id="hello">아르볼 관리자 로그인</h1>
 <form id="login">
   <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" required>
   <button>로그인</button>
 </form>
 <p id="status" class="msg" role="status"></p>
 <section id="panel" hidden>
-  <div id="news"></div>
-  <details class="fold"><summary>공지 게시</summary>
+  <div class="tabs" id="menu" role="group" aria-label="관리 메뉴"><button type="button" data-menu="news">📰 뉴스</button><button type="button" data-menu="insta">📷 인스타</button><button type="button" data-menu="notice">📢 공지</button><button type="button" data-menu="logs">📋 접속 기록</button></div>
+  <div id="news" data-panel="news"></div>
+  <div data-panel="insta" class="narrow" hidden><h2>인스타 게시물</h2><div data-help="insta"></div><label>게시 중인 글<select id="instaPick"></select></label><div id="instaBox"></div></div>
+  <div data-panel="notice" class="narrow" hidden><h2>공지 게시</h2><div data-help="notice"></div>
   <form id="write">
     <textarea id="text" rows="5" maxlength="500" placeholder="공지 내용 (500자 이내)" required></textarea>
     <textarea id="textEn" rows="3" maxlength="500" placeholder="영어 공지 (선택, 입력하면 /en/ 에도 표시)"></textarea>
@@ -70,17 +85,18 @@ details{background:#fff;border-radius:12px;padding:10px;margin-top:10px}summary{
     <button type="button" id="csv">CSV 내려받기</button>
     <ul id="answers"></ul>
   </section>
-  </details>
-  <details class="fold"><summary>기록 불러오기 (최근 30일 접속)</summary>
+  </div>
+  <div data-panel="logs" class="narrow" hidden><h2>접속 기록 (최근 30일)</h2><div data-help="logs"></div>
   <button type="button" id="loadLogs">기록 불러오기</button>
   <p id="logMsg" class="msg" role="status"></p>
   <input id="find" type="search" placeholder="별명, 국가, 구분 검색">
   <p id="total"></p>
   <div class="scroll"><table><thead><tr><th>시각</th><th>캐릭터</th><th>별명</th><th>구분</th><th>나이</th><th>국가</th><th></th></tr></thead><tbody id="logs"></tbody></table></div>
-  </details>
+  </div>
 </section>
 </main>
 <script src="/common/common.js"></script>
+<script src="/admin-paste.js"></script>
 <script src="/admin-news.js"></script>
 <script src="/admin-insta.js"></script>
 <script>
@@ -187,13 +203,33 @@ function show(posts) {
   }));
   if (!posts.length) $('posts').textContent = '게시 중인 공지가 없습니다.';
 }
+// 메뉴 전환. 인스타는 게시 중인 글을 골라 만듭니다.
+window.adminTab = (name, id) => {
+  document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== name; });
+  document.querySelectorAll('[data-menu]').forEach(b => b.setAttribute('aria-pressed', b.dataset.menu === name));
+  scrollTo(0, 0);
+  if (name !== 'insta') return;
+  const live = KidNewsAdmin.live(), pick = $('instaPick'), old = id || pick.value;
+  pick.replaceChildren(...live.map(n => new Option(n.ko.title, n.id)));
+  if (live.some(n => n.id === old)) pick.value = old;
+  const show = () => { const n = live.find(x => x.id === pick.value); if (n) ArvInsta.mount($('instaBox'), n); else $('instaBox').textContent = '게시 중인 글이 없습니다.'; };
+  pick.onchange = show;
+  show();
+};
+$('menu').onclick = e => { if (e.target.dataset.menu) adminTab(e.target.dataset.menu); };
+// 비밀번호는 이 화면의 메모리에만 있어 새로 고치면 지워집니다.
+$('logout').onclick = () => location.reload();
 $('login').onsubmit = async e => {
   e.preventDefault();
   password = $('pw').value;
   if (!await call({})) return;
   $('login').hidden = true;
   $('panel').hidden = false;
+  $('hello').hidden = true;
+  $('logout').hidden = false;
+  document.querySelectorAll('[data-help]').forEach(x => { x.innerHTML = ArvPaste.guide(x.dataset.help); });
   KidNewsAdmin.mount();
+  adminTab('news');
 };
 $('write').onsubmit = async e => {
   e.preventDefault();

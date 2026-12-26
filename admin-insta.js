@@ -65,7 +65,7 @@ async function copy(text, area, say) {
 function mount(box, n) {
   box.innerHTML = `<h4>인스타 게시물 (@arvoel.news)</h4>
     <p class="hint">카드 그림을 저장해 인스타에 올리고, 글을 붙여 넣으세요. 스토리에는 ‘뉴스 주소’를 링크 스티커로 붙이면 이 뉴스로 바로 옵니다.</p>
-    <div class="tools"><select aria-label="게시물 언어"><option value="ko">한글</option><option value="en">English</option></select><button type="button" data-i="make">카드 만들기</button><button type="button" data-i="caption" class="grey">글 복사</button><button type="button" data-i="link" class="grey">뉴스 주소 복사</button></div>
+    <div class="tools"><select aria-label="게시물 언어"><option value="ko">한글</option><option value="en">English</option></select><button type="button" data-i="make">카드 만들기</button><button type="button" data-i="caption" class="grey">글 복사</button><button type="button" data-i="link" class="grey">뉴스 주소 복사</button><button type="button" data-i="ask" class="grey">외부 AI용 문장 복사</button></div>
     <p class="msg" role="status"></p><div class="out"></div><textarea rows="8" readonly hidden aria-label="복사할 글"></textarea>`;
   const q = s => box.querySelector(s), say = t => { q('.msg').textContent = t; };
   box.onclick = async e => {
@@ -73,6 +73,7 @@ function mount(box, n) {
     if (!what) return;
     if (what === 'caption') return copy(caption(n, lang), q('textarea'), say);
     if (what === 'link') return copy(`https://www.arvoel.com/#today/${n.id}`, q('textarea'), say);
+    if (what === 'ask') return copy(window.ArvPaste.KINDS.insta[1](n), q('textarea'), say);
     say('만드는 중…');
     let photo = null, note = '';
     if (n.photo && n.photo.warnings?.length) note = ' 경고가 있는 사진은 카드에 넣지 않았어요.';

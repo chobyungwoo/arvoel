@@ -71,7 +71,7 @@ export default async function handler(req, res) {
 }
 
 // 키즈 뉴스 검수: 저장(초안) → 확인 → 게시(지금 또는 예약) → 취소·삭제. 여러 글을 한 번에 처리할 수도 있습니다.
-async function kidNews({ action, id, ids, item, photo, url, query, publishAt, perDay, checked }, res, fail) {
+async function kidNews({ action, id, ids, item, items, photo, url, query, publishAt, perDay, checked }, res, fail) {
   if (action === 'newsCandidates') return res.status(200).json({ candidates: await candidates(process.env.DATA_GO_KR_KEY) });
   if (action === 'newsPhotos') return res.status(200).json({ photos: await findPhotos({ url, query }) });
   let list = await readNews();
@@ -96,7 +96,26 @@ async function kidNews({ action, id, ids, item, photo, url, query, publishAt, pe
   if (action === 'newsSeed') {
     const have = new Set(list.map(n => n.url));
     const fresh = DRAFTS.filter(d => !have.has(d.url)).map(d => ({ ...clean(d), id: randomBytes(6).toString('hex'), status: 'draft', publishAt: 0, created: Date.now() }));
+    if (list.length + fresh.length > 100) return fail(400, `글은 100개까지입니다. 초안 ${fresh.length}개를 넣으려면 지난 글을 먼저 정리해 주세요.`);
     list = [...fresh, ...list];
+  } else if (action === "newsSaveMany") {
+    // 외부에서 만든 글 여러 편을 초안으로만 저장합니다. 이미 있는 원문은 건너뜁니다.
+    const have = new Set(list.map(n => n.url)), fresh = [];
+    for (const x of (Array.isArray(items) ? items : []).slice(0, 40)) {
+      const n = clean({ ...x, photo: null, photoNote: "" });
+      if (n.url && have.has(n.url)) continue;
+      have.add(n.url);
+      fresh.push({ ...n, id: randomBytes(6).toString("hex"), status: "draft", publishAt: 0, created: Date.now() });
+    }
+    if (list.length + fresh.length > 100) return fail(400, `글은 100개까지입니다. 지금 ${list.length}개라 ${100 - list.length}개만 더 넣을 수 있습니다.`);
+    list = [...fresh, ...list];
+    await writeNews(list);
+    return reply({ added: fresh.length });
+  } else if (action === "newsMove") {
+    // 예약한 글의 날짜만 바꿉니다. 이미 나간 글은 바꾸지 않습니다.
+    if (!found || found.status !== "published" || found.publishAt <= Date.now()) return fail(400, "예약 중인 글만 날짜를 바꿀 수 있습니다.");
+    if (!publishAt || !Number.isFinite(at) || at <= Date.now()) return fail(400, "지금보다 뒤의 날짜를 골라 주세요.");
+    list = list.map(n => n.id === id ? { ...n, publishAt: at } : n);
   } else if (action === 'newsSave') {
     if (id && !found) return fail(404, '글을 다시 선택해 주세요.');
     if (!id && list.length >= 100) return fail(400, '글은 100개까지입니다. 지난 글을 삭제해 주세요.');
@@ -108,9 +127,12 @@ async function kidNews({ action, id, ids, item, photo, url, query, publishAt, pe
   } else if (action === 'newsPhoto') {
     if (!found) return fail(404, '글을 다시 선택해 주세요.');
     const next = cleanPhoto(photo);
-    if (next && !okPhotoUrl(next.url)) return fail(400, '사진은 NASA 또는 korea.kr 주소만 됩니다.');
-    // 게시 중인 글의 사진은 저작자와 설명이 모두 있어야 바꿀 수 있습니다.
-    if (next && found.status === 'published' && photoProblems(next).length) return fail(400, photoProblems(next)[0]);
+    if (next && !okPhotoUrl(next.url)) return fail(400, '사진은 NASA·NOAA·국립공원(NPS)·USFWS 또는 korea.kr 주소만 됩니다.');
+    // 저작자·이용 조건·출처 페이지·설명과 이용 허락 확인이 모두 있어야 저장합니다.
+    if (next) {
+      const why = [...photoProblems(next), ...(next.license ? [] : ["사진의 이용 조건을 적어 주세요."]), ...(/^https:\/\//.test(next.page) ? [] : ["사진이 있던 페이지 주소를 적어 주세요."]), ...(checked === true ? [] : ["이용 허락 확인에 표시해 주세요."])];
+      if (why.length) return fail(400, why[0]);
+    }
     list = list.map(n => n.id === id ? { ...n, photo: next, photoNote: next ? '' : '사진을 뺐어요. 아이 화면에는 그림이 나옵니다.' } : n);
   } else if (action === 'newsAutofill') {
     if (!found) return fail(404, '글을 다시 선택해 주세요.');

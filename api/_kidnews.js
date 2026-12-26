@@ -1,7 +1,7 @@
 // 키즈 뉴스 저장과 검사. 게시(approve)하기 전에는 아이 화면에 나가지 않습니다.
 import { redis } from './stats.js';
 import { BLOCK } from './_sources.js';
-import { cleanPhoto, okPhotoUrl } from './_photos.js';
+import { cleanPhoto, okPhotoUrl, agencyCredit } from './_photos.js';
 
 const SOURCE_HOST = /(^|\.)(korea\.kr|nasa\.gov|noaa\.gov|nps\.gov|fws\.gov)$/;
 export const NEWS_KEY = 'arvoel:kidnews';
@@ -30,6 +30,7 @@ export function photoProblems(p) {
   const out = [];
   if (!okPhotoUrl(p.url)) out.push('사진은 NASA·NOAA·국립공원(NPS)·USFWS 또는 korea.kr 주소만 됩니다.');
   if (!p.credit) out.push('사진의 저작자 표시를 적어 주세요.');
+  else if (!agencyCredit(p)) out.push(`사진 저작자가 해당 기관이 아닙니다. (${p.credit}) 사진을 빼거나 바꿔 주세요.`);
   if (!p.altKo || !p.altEn) out.push('사진 설명(한글·English)을 적어 주세요.');
   return out;
 }
