@@ -1,0 +1,37 @@
+/* 보호자 뉴스홈(한글·영어)과 게임 화면이 함께 쓰는 상단. 키즈홈과 같은 둥근 버튼 모양 */
+html,body{max-width:100%;overflow-x:clip}
+header{padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:#edf0f6;border-bottom:1px solid #e3e7ef}
+header .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px;height:auto;max-width:none}
+header .top::after{content:"";order:3;flex:0 0 100%;height:0;margin-top:-8px}
+header #util{display:contents}
+header .top .logo{order:1;margin:0 auto 0 0;padding:0;font-size:0}
+header .logo img{display:block;height:42px;width:auto}
+header .langs{order:2;flex:none}
+header .me{order:4;flex:1 1 0;min-width:0}
+header .acts{order:5;display:flex;gap:6px;flex:none}
+header .acts a,header .acts button{display:flex;align-items:center;justify-content:center;gap:4px;height:44px;min-width:44px;padding:0 9px;border:2px solid #1d2150;border-radius:999px;background:#fff;color:#1d2150;font:inherit;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;box-shadow:0 3px 0 #1d2150;cursor:pointer}
+header .acts .game{background:#ffd23f}
+header .acts .kid{background:linear-gradient(90deg,#ff9ccb,#ffd23f,#6fe0a0,#8fd3ff)}
+header .acts button[aria-pressed=true]{background:#1b2a55;color:#fff}
+header .acts button[aria-pressed=true] svg{fill:currentColor}
+header .sub{display:block;margin-top:10px}
+header .sub #q{display:block;width:100%;max-width:none;height:44px;margin:0;padding:0 16px;border:2px solid #1d2150;border-radius:999px;background:#fff;font-size:16px}
+header .sub #cats{display:flex;gap:6px;margin-top:8px;overflow-x:auto;white-space:nowrap}
+header .sub #cats{scrollbar-width:none}header .sub #cats::-webkit-scrollbar{display:none}
+header .sub #cats[hidden]{display:none}
+header .sub #cats button{flex:none;min-height:40px;padding:0 14px}
+@media (max-width:479px){header .me svg+span{display:none}header .me{font-size:13px}}
+@media (min-width:900px){
+  .wrap{max-width:1680px}
+  /* 상단 바탕은 화면 끝까지, 내용은 뉴스 목록과 같은 폭 */
+  header{padding:10px 24px;box-shadow:0 0 0 100vmax #edf0f6;clip-path:inset(0 -100vmax)}
+  header .top{flex-wrap:nowrap}
+  header .top::after{display:none}
+  header .top .logo{margin:0}header .logo img{height:52px}
+  header .me{order:2;flex:0 1 auto;margin-right:auto}
+  header .acts{order:3;gap:8px}header .acts a,header .acts button{padding:0 16px;font-size:15px}
+  header .langs{order:4}
+  header .sub{display:flex;align-items:center;gap:12px}
+  header .sub #q{flex:0 0 320px;width:320px}
+  header .sub #cats{flex:1;min-width:0;margin:0}
+}

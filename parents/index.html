@@ -133,6 +133,7 @@ header .sub #q{height:40px;margin:0;border:1px solid var(--line);border-radius:1
 @media (max-width:420px){header h1 img{height:30px}.kids-btn{padding:0 10px;font-size:13px}}
 </style>
 <link rel="stylesheet" href="/common/common.css">
+<link rel="stylesheet" href="/common/news-head.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"아르볼","alternateName":"Arvoel","url":"https://www.arvoel.com/parents/","logo":"https://www.arvoel.com/apple-touch-icon.png","sameAs":["https://www.instagram.com/arvoel.news/"]}</script>
 <link rel="manifest" href="/parents/manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
@@ -154,13 +155,14 @@ header .sub #q{height:40px;margin:0;border:1px solid var(--line);border-radius:1
 <body>
 <div class="wrap">
 <header>
-  <div id="util"></div>
-  <div class="top"><h1><a href="/parents/" aria-label="아르볼 보호자 뉴스 홈"><img src="/logo-arv.png" alt="아르볼 ARVOEL"></a></h1>
-    <a class="kids-btn" href="/parents/child.html">우리 아이</a><a class="kids-btn" id="kidsBtn" href="/">🦖 키즈</a>
-    <button id="scrapBtn" aria-pressed="false" aria-label="스크랩한 기사 보기" title="스크랩한 기사"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+  <div class="top">
+    <h1 class="logo"><a href="/parents/" aria-label="아르볼 보호자 뉴스 홈"><img src="/logo-arv.png" alt="아르볼 ARVOEL"></a></h1>
+    <div id="util"></div>
+    <div class="acts"><a class="game" href="/parents/game.html?lang=ko">🎮 게임</a><a href="/parents/child.html">우리 아이</a><a class="kid" id="kidsBtn" href="/">🦖 키즈</a>
+      <button id="scrapBtn" aria-pressed="false" aria-label="스크랩한 기사 보기" title="스크랩한 기사"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div>
   </div>
-  <div class="sub"><input id="q" type="search" placeholder="뉴스 검색" aria-label="뉴스 검색" enterkeyhint="search" autocomplete="off"></div>
-  <nav id="cats" aria-label="분야"></nav>
+  <div class="sub"><input id="q" type="search" placeholder="뉴스 검색" aria-label="뉴스 검색" enterkeyhint="search" autocomplete="off">
+  <nav id="cats" aria-label="분야"></nav></div>
 </header>
 <div id="pull"></div>
 <div id="status" role="status"></div>
