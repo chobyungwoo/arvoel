@@ -12,8 +12,32 @@ export const LESSONS = [
   { name: ['1. 쿵 짝', '1. Boom Clap'], tip: ['큰북과 작은북을 번갈아 쳐요.', 'Take turns: kick and snare.'], steps: 'kick snare kick snare kick snare kick snare', ms: 520 },
   { name: ['2. 쿵쿵 짝', '2. We Will Clap'], tip: ['큰북 두 번, 작은북 한 번!', 'Two kicks, one snare!'], steps: 'kick kick snare kick kick snare kick kick snare', ms: 400 },
   { name: ['3. 첫 록 비트', '3. First Rock Beat'], tip: ['하이햇을 치면서 큰북, 작은북을 함께 쳐요.', 'Keep the hi-hat going and add kick and snare.'], steps: 'kick+hat hat snare+hat hat kick+hat hat snare+hat hat', ms: 380 },
-  { name: ['4. 신나는 마무리', '4. Big Finish'], tip: ['탐을 두드리다 심벌로 끝내요.', 'Roll the toms and end with a crash.'], steps: 'kick snare kick snare tom tom tom tom kick+crash', ms: 340 }
+  { name: ['4. 신나는 마무리', '4. Big Finish'], tip: ['탐을 두드리다 심벌로 끝내요.', 'Roll the toms and end with a crash.'], steps: 'kick snare kick snare tom tom tom tom kick+crash', ms: 340 },
+  { name: ['5. 씩씩한 행진', '5. Marching'], tip: ['작은북을 다다닥 치며 행진해요.', 'March along with the snare.'], steps: 'kick snare snare snare kick snare snare snare', ms: 300 },
+  { name: ['6. 빙글 왈츠', '6. Waltz'], tip: ['쿵 짝 짝, 셋씩 세어요.', 'Count in threes: boom, chick, chick.'], steps: 'kick hat hat kick hat hat kick hat hat kick+crash', ms: 420 },
+  { name: ['7. 반짝 디스코', '7. Disco'], tip: ['큰북 다음엔 하이햇!', 'Kick, then hi-hat!'], steps: 'kick hat kick+snare hat kick hat kick+snare hat', ms: 300 },
+  { name: ['8. 느릿 힙합', '8. Hip-hop'], tip: ['큰북이 엇박으로 두 번 나와요.', 'Listen for the two quick kicks.'], steps: 'kick+hat hat snare+hat kick+hat hat kick+hat snare+hat hat', ms: 360 },
+  { name: ['9. 둥둥 정글', '9. Jungle Toms'], tip: ['탐과 큰북으로 정글을 만들어요.', 'Toms and kick make a jungle.'], steps: 'tom tom kick tom tom kick tom kick tom+crash', ms: 320 },
+  { name: ['10. 파티 타임', '10. Party Time'], tip: ['모든 북을 다 써 봐요!', 'Use every drum!'], steps: 'kick+hat hat snare+hat hat tom tom snare snare kick+crash', ms: 300 }
 ];
+
+// 버튼마다 직접 그린 드럼 그림입니다. 북통 옆면, 북가죽, 테두리와 받침대를 그립니다.
+const INK = 'stroke="#1d2150" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const stand = (x, y) => `<path d="M${x} ${y}V118M${x} 98L${x - 22} 118M${x} 98L${x + 22} 118" fill="none" stroke="#6b7090" stroke-width="4" stroke-linecap="round"/>`;
+const shell = (x, y, rx, ry, h, c) => `<path d="M${x - rx} ${y}v${h}c0 ${ry * 1.3} ${rx * 2} ${ry * 1.3} ${rx * 2} 0v-${h}" fill="${c}" ${INK}/>
+  ${[-.62, -.2, .2, .62].map(k => `<path d="M${x + rx * k} ${y + ry * .9}v${h - 2}" stroke="#e9ecf5" stroke-width="4" stroke-linecap="round"/>`).join('')}
+  <ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#e3e7f2" ${INK}/><ellipse cx="${x}" cy="${y}" rx="${rx - 6}" ry="${ry - 3.5}" fill="#fffaf0" stroke="#b9bfd6" stroke-width="1.5"/>`;
+const cymbal = (x, y, rx) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx * .24}" fill="#f4c542" ${INK}/>
+  <ellipse cx="${x}" cy="${y - 1}" rx="${rx * .66}" ry="${rx * .14}" fill="none" stroke="#fff0a8" stroke-width="2"/><ellipse cx="${x}" cy="${y - 4}" rx="${rx * .18}" ry="${rx * .1}" fill="#ffe27a" ${INK}/>`;
+const ART = {
+  crash: stand(60, 40) + cymbal(60, 36, 54),
+  hat: stand(60, 56) + cymbal(60, 52, 46) + cymbal(60, 36, 46) + '<path d="M60 32V14" stroke="#6b7090" stroke-width="4" stroke-linecap="round"/>',
+  tom: stand(60, 80) + shell(60, 40, 44, 15, 38, '#8a6cff'),
+  snare: stand(60, 80) + shell(60, 48, 50, 17, 24, '#2f9be0'),
+  kick: `<path d="M22 100l-10 18M98 100l10 18" stroke="#6b7090" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="62" r="55" fill="#e5484d" ${INK}/><circle cx="60" cy="62" r="45" fill="#fffaf0" ${INK}/>
+    <path d="M60 40l6.5 13.5 14.5 2-10.5 10 2.5 14.5-13-7-13 7 2.5-14.5-10.5-10 14.5-2z" fill="#ffd23f" ${INK}/>${[0, 45, 135, 180, 225, 315].map(a => `<circle cx="${(60 + 50 * Math.cos(a * Math.PI / 180)).toFixed(1)}" cy="${(62 + 50 * Math.sin(a * Math.PI / 180)).toFixed(1)}" r="3.5" fill="#e9ecf5" stroke="#1d2150" stroke-width="1.5"/>`).join('')}`
+};
+const picture = id => `<svg viewBox="0 0 120 122" aria-hidden="true">${ART[id]}</svg>`;
 
 export function open() {
   const me = current(), young = me && me.age < 6;
@@ -60,7 +84,7 @@ export function open() {
     <div class="row songs" role="group" aria-label="${T('놀이 고르기', 'Choose')}"><button type="button" data-song="">🥁 ${T('마음대로 치기', 'Free play')}</button>${LESSONS.map((l, i) => `<button type="button" data-song="${i}">${T(...l.name)}</button>`).join('')}</div>
     <div class="row" style="justify-content:center;align-items:center;margin:4px 0"><button type="button" id="demo" hidden></button><p class="tune" role="status"></p></div>
     <div class="beats" aria-hidden="true" hidden></div>
-    <div class="drums">${PADS.map(p => `<button type="button" data-pad="${p.id}" style="--c:${p.color}"><b>${T(...p.name)}</b></button>`).join('')}</div>`;
+    <div class="drums">${PADS.map(p => `<button type="button" data-pad="${p.id}" style="--c:${p.color}">${picture(p.id)}<b>${T(...p.name)}</b></button>`).join('')}</div>`;
   const $ = s => app.querySelector(s), say = t => { $('.tune').textContent = t; };
   const marks = () => { const done = doneSet(); app.querySelectorAll('.songs button').forEach(b => { b.classList.toggle('is-done', b.dataset.song !== '' && done.has('drum:' + b.dataset.song)); }); };
   const mark = () => {

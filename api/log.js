@@ -34,20 +34,20 @@ async function board(type) {
   if (type === 'kids') {
     const all = (await readUsers()).filter(x => x.rd === day && x.r > 0 && !x.q).sort((a, b) => b.r - a.r || a.rt - b.rt), count = {};
     all.forEach(x => { count[x.r] = (count[x.r] || 0) + 1; });
-    data = { day, count, list: all.slice(0, 10).map(x => ({ k: x.u.slice(0, 6), n: shown(x.n || ''), f: x.f, s: x.r })) };
+    data = { day, count, list: all.slice(0, 10).map(x => ({ k: x.u.slice(0, 6), n: shown(x.n || ''), f: x.f, s: x.r, c: x.nt || x.c || '' })) };
   } else {
     const flat = await redis(['HGETALL', gameKey()]) ?? [];
     data = { poop: [], meteor: [], tower: [] };
     for (let i = 0; i < flat.length; i += 2) {
       const [g, id] = flat[i].split(':');
-      try { const x = JSON.parse(flat[i + 1]); data[g].push({ k: id.slice(0, 6), n: shown(x.n), s: x.s, t: x.t }); } catch {}
+      try { const x = JSON.parse(flat[i + 1]); data[g].push({ k: id.slice(0, 6), n: shown(x.n), s: x.s, t: x.t, c: x.c || '' }); } catch {}
     }
     for (const g of GAMES) data[g] = data[g].sort((a, b) => b.s - a.s || a.t - b.t).slice(0, 10).map(({ t, ...x }) => x);
   }
   memo[type] = { day, at: Date.now(), data };
   return data;
 }
-async function game(b, res) {
+async function game(b, req, res) {
   if (!GAMES.includes(b.g) || !/^[0-9a-f]{16}$/.test(b.id) || !int(b.s, 30000) || !b.s) return res.status(400).json({ error: 'input' });
   try {
     const day = 'arvoel:gamecount:' + kst(Date.now()), n = await redis(['INCR', day]);
@@ -55,7 +55,7 @@ async function game(b, res) {
     if (n === 1) await redis(['EXPIRE', day, 172800]);
     const field = `${b.g}:${b.id}`, raw = await redis(['HGET', gameKey(), field]);
     if (!raw || JSON.parse(raw).s < b.s) {
-      await redis(['HSET', gameKey(), field, JSON.stringify({ s: b.s, n: cleanNick(b.nick), t: Date.now() })]);
+      await redis(['HSET', gameKey(), field, JSON.stringify({ s: b.s, n: cleanNick(b.nick), c: nationOf(b, req), t: Date.now() })]);
       // 10위 밖으로 밀려난 기록은 지웁니다.
       const flat = await redis(['HGETALL', gameKey()]) ?? [], same = [];
       for (let i = 0; i < flat.length; i += 2) if (flat[i].startsWith(b.g + ':')) { try { same.push({ f: flat[i], ...JSON.parse(flat[i + 1]) }); } catch { same.push({ f: flat[i], s: 0, t: 0 }); } }
@@ -66,6 +66,8 @@ async function game(b, res) {
     res.status(204).end();
   } catch { res.status(503).json({ error: 'store' }); }
 }
+// 순위에 보이는 국적: 프로필에서 고른 나라가 있으면 그것, 없으면 접속 국가 코드.
+const nationOf = (b, req) => (['kr', 'us', 'ca', 'cn', 'jp'].includes(b.nation) ? b.nation.toUpperCase() : String(req.headers['x-vercel-ip-country'] ?? '').slice(0, 2));
 const int = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
 async function user(b, req, res) {
   if (!/^[0-9a-f]{16}$/.test(b.u)) return res.status(400).json({ error: 'input' });
@@ -86,7 +88,7 @@ async function user(b, req, res) {
     x.n = cleanNick(b.nick);
     // 오늘 도장 개수가 바뀐 때를 적어 두어, 동점이면 먼저 모은 사람이 위로 갑니다.
     if (int(b.td, 200) && b.td <= b.total && (x.rd !== kst(now) || x.r !== b.td)) Object.assign(x, { rd: kst(now), r: b.td, rt: now });
-    Object.assign(x, { t: now, f: b.face, a: b.age, h: b.have, s: b.total, k: b.k === 1 ? 1 : 0, c: String(req.headers['x-vercel-ip-country'] ?? '').slice(0, 2) });
+    Object.assign(x, { t: now, f: b.face, a: b.age, h: b.have, s: b.total, k: b.k === 1 ? 1 : 0, c: String(req.headers['x-vercel-ip-country'] ?? '').slice(0, 2), nt: nationOf(b, req) });
     await redis(['HSET', USERS, b.u, JSON.stringify(x)]);
     res.status(204).end();
   } catch { res.status(503).json({ error: 'store' }); }
@@ -104,7 +106,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
   const { kind, face, age, nick } = req.body ?? {};
   if (kind === 'user') return user(req.body, req, res);
-  if (kind === 'game') return game(req.body, res);
+  if (kind === 'game') return game(req.body, req, res);
   const kid = kind === 'kid';
   if (!(kid || kind === 'adult') || !Number.isInteger(face) || face < 0 || face >= (req.body.p === 1 ? 32 : 16) || (kid && !(Number.isInteger(age) && age >= 1 && age <= 10)))
     return res.status(400).json({ error: 'input' });

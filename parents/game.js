@@ -185,7 +185,7 @@ function board() {
   if (s > (list.find(r => r.me)?.s ?? 0)) {
     list = list.filter(r => !r.me);
     const at = list.findIndex(r => r.s < s);
-    list.splice(at < 0 ? list.length : at, 0, { n: myName(p), s, me: true });
+    list.splice(at < 0 ? list.length : at, 0, { n: myName(p), s, c: p.country || '', me: true });
   }
   return list.slice(0, 10);
 }
@@ -201,7 +201,7 @@ async function showRank() {
   const who = off() ? T('이용 기록을 꺼 두어 순위에 올리지 않아요.', 'Usage records are off, so scores are not ranked.')
     : p ? T(`${esc(myName(p) || '친구')} 이름으로 순위에 올라가요.`, `Ranked as ${esc(myName(p) || 'Friend')}.`)
       : `<a href="/#profile">${T('키즈에서 프로필을 만들면 순위에 이름이 남아요.', 'Make a kids profile to get on the board.')}</a>`;
-  box.innerHTML = `<h2>🏆 ${T('순위 TOP 10', 'Top 10')}</h2>${list.length ? `<ol>${list.map((r, i) => `<li class="${r.me ? 'me' : ''}"><b>${['🥇', '🥈', '🥉'][i] ?? i + 1}</b><span>${esc(r.n || T('친구', 'Friend'))}</span><em>${r.s}</em></li>`).join('')}</ol>` : `<p>${T('아직 기록이 없어요. 1위에 도전해 보세요!', 'No scores yet. Be the first!')}</p>`}<p class="who">${who}</p>`;
+  box.innerHTML = `<h2>🏆 ${T('순위 TOP 10', 'Top 10')}</h2>${list.length ? `<ol>${list.map((r, i) => `<li class="${r.me ? 'me' : ''}"><b>${['🥇', '🥈', '🥉'][i] ?? i + 1}</b>${ARV.natBadge(r.c, en)}<span>${esc(r.n || T('친구', 'Friend'))}</span><em>${r.s}</em></li>`).join('')}</ol>` : `<p>${T('아직 기록이 없어요. 1위에 도전해 보세요!', 'No scores yet. Be the first!')}</p>`}<p class="who">${who}</p>`;
 }
 async function offer(s) {
   const p = profile(), g = id;
@@ -212,7 +212,7 @@ async function offer(s) {
   const others = ranks[g].filter(r => r.k !== u.slice(0, 6));
   if (s <= mine || (others.length >= 10 && s <= others[9].s)) return;
   try {
-    const r = await fetch('/api/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'game', g, s, id: u, nick: myName(p) }) });
+    const r = await fetch('/api/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'game', g, s, id: u, nick: myName(p), nation: p.country || '' }) });
     if (!r.ok) return;
     sent[g + p.id] = s;
     showRank();

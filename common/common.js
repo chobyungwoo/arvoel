@@ -5,6 +5,23 @@ const FLAG = {
   en: `<svg class="flag" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="8"/></svg>`
 };
 
+// 나라 국기
+const star = (cx, cy, r, turn = 0) => `<path d="M${Array.from({ length: 10 }, (_, i) => { const a = (i * 36 - 90 + turn) * Math.PI / 180, d = i % 2 ? r * 0.4 : r; return `${(cx + d * Math.cos(a)).toFixed(1)} ${(cy + d * Math.sin(a)).toFixed(1)}`; }).join('L')}Z" fill="#ffde00"/>`;
+const flag = body => `<svg class="nation" viewBox="0 0 36 24" aria-hidden="true">${body}</svg>`;
+const NATIONS = {
+  kr: ['한국', 'Korea', FLAG.ko.replace('class="flag"', 'class="nation"')],
+  us: ['미국', 'USA', flag(`<rect width="36" height="24" fill="#fff"/>${[0, 2, 4, 6, 8, 10, 12].map(i => `<rect y="${i * 24 / 13}" width="36" height="${24 / 13}" fill="#b22234"/>`).join('')}<rect width="16" height="${24 * 7 / 13}" fill="#3c3b6e"/>${Array.from({ length: 20 }, (_, i) => `<circle cx="${2 + (i % 5) * 3}" cy="${2 + Math.floor(i / 5) * 3}" r=".7" fill="#fff"/>`).join('')}`)],
+  ca: ['캐나다', 'Canada', flag('<rect width="36" height="24" fill="#fff"/><path d="M0 0h9v24H0zM27 0h9v24h-9z" fill="#d80621"/><path d="M18 4l1.6 3 1.7-.9-.8 4.3 2.1-2 .5 1.3 2.3-.5-.9 2.7 1 .8-3.7 3 .5 1.4-3.9-.6.1 3.5h-1l.1-3.5-3.9.6.5-1.4-3.7-3 1-.8-.9-2.7 2.3.5.5-1.3 2.1 2-.8-4.3 1.7.9z" fill="#d80621"/>')],
+  cn: ['중국', 'China', flag(`<rect width="36" height="24" fill="#de2910"/>${star(6, 6, 3.6)}${star(12, 2.4, 1.2, 20)}${star(14.4, 4.8, 1.2, 40)}${star(14.4, 8.4, 1.2)}${star(12, 10.8, 1.2, 20)}`)],
+  jp: ['일본', 'Japan', flag('<rect width="36" height="24" fill="#fff"/><circle cx="18" cy="12" r="7.2" fill="#bc002d"/>')]
+};
+// 순위표의 국적 표시. 국기 그림이 없는 나라는 두 글자 코드를 보여줍니다.
+const natBadge = (code, en) => {
+  const v = NATIONS[String(code || '').toLowerCase()];
+  if (v) return `<span class="nat" role="img" aria-label="${v[en ? 1 : 0]}" title="${v[en ? 1 : 0]}">${v[2]}</span>`;
+  return /^[A-Za-z]{2}$/.test(code || '') && !/^(xx|t1)$/i.test(code) ? `<span class="nat cc">${code.toUpperCase()}</span>` : '<span class="nat"></span>';
+};
+
 // 얼굴은 모두 직접 그린 도형입니다. [국가, 한글 설명, 영어 설명, 피부, 머리색, 머리모양, 옷, 소품]
 const ADULTS = [
   ['ko','대학생 여성','Student','#ffd9b8','#2b2233','long','#ff9f68','phones'],
@@ -167,7 +184,7 @@ const ICON = {
   paper: icon('<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h6M9 16h6"/>')
 };
 
-window.ARV = { dialog, dialogs, closeDialogs, ICON, FLAG, ADULTS, KIDS, adultFace, kidFace, toggle, log, news, country, isBot, read, write };
+window.ARV = { NATIONS, natBadge, dialog, dialogs, closeDialogs, ICON, FLAG, ADULTS, KIDS, adultFace, kidFace, toggle, log, news, country, isBot, read, write };
 })();
 // 기사 그림과 공지 설문
 (() => {

@@ -313,14 +313,18 @@ main .is-done.on,main button.is-done[aria-pressed=true]{outline:3px solid #1d215
 @media (max-width:480px){.break.code h1{font-size:21px;padding:8px 40px 4px}.break.code .big{font-size:19px}}
 /* 음악: 건반·드럼 고르기와 드럼 */
 .mtabs{display:flex;gap:8px;justify-content:center;margin-bottom:8px}.mtabs a{display:flex;align-items:center;min-height:44px;padding:0 20px;border:2px solid #1d2150;border-radius:999px;background:#fff;color:#1d2150;font-weight:700;text-decoration:none}.mtabs a.on{background:#ffd23f}
-.drums{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;justify-items:center;max-width:620px;margin:10px auto 0;touch-action:none;user-select:none;-webkit-user-select:none}
-main .drums button{grid-column:span 2;width:100%;aspect-ratio:1;max-width:190px;margin:0;border-radius:50%;border:8px solid var(--c);background:#fff;box-shadow:0 0 0 2px #1d2150,0 6px 0 2px #1d2150;touch-action:none;font-size:max(var(--min),calc(var(--k)*17px))}
-main .drums button:nth-child(4),main .drums button:nth-child(5){grid-column:span 3}
-main .drums button.next{background:var(--c);animation:drum-next .7s ease-in-out infinite alternate}
-main .drums button.down{transform:translateY(5px) scale(.96)}
-@keyframes drum-next{to{transform:scale(1.06)}}
+.drums{position:relative;width:100%;max-width:640px;aspect-ratio:1/.86;margin:8px auto 0;border-radius:24px;background:linear-gradient(#2b3065 74%,#8a5a3b 74%);border:3px solid #1d2150;touch-action:none;user-select:none;-webkit-user-select:none}
+main .drums button{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;margin:0;padding:2px;border:0;border-radius:18px;background:none;box-shadow:none;touch-action:none;-webkit-touch-callout:none}
+main .drums button svg{width:100%;height:0;flex:1;min-height:0;pointer-events:none;transition:transform .08s}
+main .drums button b{flex:none;padding:0 10px;border:2px solid #1d2150;border-radius:999px;background:var(--c);color:#1d2150;font-size:max(var(--min),calc(var(--k)*15px));line-height:1.5;white-space:nowrap}
+main .drums [data-pad=hat]{left:1%;top:2%;width:31%;height:45%}main .drums [data-pad=tom]{left:34%;top:4%;width:32%;height:42%}main .drums [data-pad=crash]{left:68%;top:2%;width:31%;height:45%}
+main .drums [data-pad=snare]{left:2%;top:50%;width:40%;height:48%}main .drums [data-pad=kick]{left:46%;top:47%;width:52%;height:51%}
+main .drums button.next{background:#ffffff26;outline:4px dashed var(--c);outline-offset:-4px}main .drums button.next svg{animation:drum-next .7s ease-in-out infinite alternate;filter:drop-shadow(0 0 8px var(--c))}
+main .drums button.down{transform:none}main .drums button.down svg{transform:translateY(5px) scale(.94);filter:brightness(1.2)}
+@keyframes drum-next{to{transform:scale(1.07)}}
 .beats{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.beats i{display:flex;flex-direction:column;gap:2px;justify-content:center;width:26px;min-height:34px;padding:3px;border:2px solid #c9cadb;border-radius:9px;background:#fff}.beats i.now{border-color:#1d2150;transform:scale(1.15)}.beats i.past{opacity:.35}.beats span{height:11px;border-radius:4px}
-@media (prefers-reduced-motion:reduce){main .drums button.next{animation:none}}
+@media (prefers-reduced-motion:reduce){main .drums button.next svg{animation:none}}
 /* 아래쪽 부모님용 링크 */
 footer a#parents{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 16px 6px 8px;margin:4px;border:2px solid #1d2150;border-radius:999px;background:linear-gradient(120deg,#ffe3f0,#fff3c4);color:#1d2150;font-weight:700;text-decoration:none;box-shadow:0 3px 0 #1d2150;vertical-align:middle}
 footer a#parents svg{width:30px;height:30px;flex:none}
+.rank .nat{flex:none;width:24px;line-height:0;text-align:center}.rank .nat svg{width:24px;height:16px;border:1px solid #c9cadb;border-radius:2px}.rank .nat.cc{font-size:11px;line-height:16px;font-weight:700}.rank:not(.open) .nat{order:2}

@@ -137,28 +137,20 @@ async function rankBox(box) {
   if (mine && old?.s !== mine) {
     list = list.filter(x => !x.me);
     const at = list.findIndex(x => x.s < mine);
-    list.splice(at < 0 ? list.length : at, 0, { n: me.ok ? me.nick : '', f: me.face, s: mine, me: true });
+    list.splice(at < 0 ? list.length : at, 0, { n: me.ok ? me.nick : '', f: me.face, s: mine, c: me.country || old?.c || '', me: true });
   }
   const above = fresh ? Object.entries(ranks.count).reduce((n, [s, c]) => n + (Number(s) > mine ? c : 0), 0) : 0;
   const at = list.findIndex(x => x.me), out = mine && (at > 9 || above >= 10), place = out ? above + 1 : at + 1;
   const name = x => esc(x.n || T(...ARV.KIDS[x.f] ?? ['친구', 'Friend']));
   if (out) list = list.filter(x => !x.me);
   box.classList.toggle('open', rankOpen);
-  box.innerHTML = `<h2>${title}${list.length > 3 ? `<button type="button" class="more" aria-expanded="${rankOpen}">${rankOpen ? T('접기 ▴', 'Less ▴') : T('10위까지 ▾', 'Top 10 ▾')}</button>` : ''}</h2>${list.length ? `<ol>${list.slice(0, 10).map((x, i) => `<li class="${x.me ? 'me' : ''}"><b>${['🥇', '🥈', '🥉'][i] ?? i + 1}</b><span class="face">${ARV.kidFace(x.f)}</span><span class="n">${name(x)}</span><span>★${x.s}</span></li>`).join('')}</ol>` : `<p>${T('아직 아무도 없어요. 첫 도장을 받아 봐요!', 'No one yet. Earn the first stamp!')}</p>`}${mine && place > 3 ? `<p class="meline">${T(`나는 지금 ${place}위 · ★${mine}`, `You are number ${place} · ★${mine}`)}</p>` : ''}${me?.nick && !me.ok ? `<p class="fine">${T('프로필에서 저장하기를 누르면 별명으로 나와요.', 'Save your profile to show your nickname.')}</p>` : ''}`;
+  box.innerHTML = `<h2>${title}${list.length > 3 ? `<button type="button" class="more" aria-expanded="${rankOpen}">${rankOpen ? T('접기 ▴', 'Less ▴') : T('10위까지 ▾', 'Top 10 ▾')}</button>` : ''}</h2>${list.length ? `<ol>${list.slice(0, 10).map((x, i) => `<li class="${x.me ? 'me' : ''}"><b>${['🥇', '🥈', '🥉'][i] ?? i + 1}</b><span class="face">${ARV.kidFace(x.f)}</span>${ARV.natBadge(x.c, T(false, true))}<span class="n">${name(x)}</span><span>★${x.s}</span></li>`).join('')}</ol>` : `<p>${T('아직 아무도 없어요. 첫 도장을 받아 봐요!', 'No one yet. Earn the first stamp!')}</p>`}${mine && place > 3 ? `<p class="meline">${T(`나는 지금 ${place}위 · ★${mine}`, `You are number ${place} · ★${mine}`)}</p>` : ''}${me?.nick && !me.ok ? `<p class="fine">${T('프로필에서 저장하기를 누르면 별명으로 나와요.', 'Save your profile to show your nickname.')}</p>` : ''}`;
   box.querySelector('.more')?.addEventListener('click', () => { rankOpen = !rankOpen; rankBox(box).then(() => box.querySelector('.more')?.focus({ preventScroll: true })); });
 }
 
 // 키즈 프로필: 이 기기에 저장하고, 이어하기 코드가 있으면 서버에도 저장합니다(common/code.js).
-// 나라 국기
-const star = (cx, cy, r, turn = 0) => `<path d="M${Array.from({ length: 10 }, (_, i) => { const a = (i * 36 - 90 + turn) * Math.PI / 180, d = i % 2 ? r * 0.4 : r; return `${(cx + d * Math.cos(a)).toFixed(1)} ${(cy + d * Math.sin(a)).toFixed(1)}`; }).join('L')}Z" fill="#ffde00"/>`;
-const flag = body => `<svg class="nation" viewBox="0 0 36 24" aria-hidden="true">${body}</svg>`;
-const NATIONS = {
-  kr: ['한국', 'Korea', ARV.FLAG.ko.replace('class="flag"', 'class="nation"')],
-  us: ['미국', 'USA', flag(`<rect width="36" height="24" fill="#fff"/>${[0, 2, 4, 6, 8, 10, 12].map(i => `<rect y="${i * 24 / 13}" width="36" height="${24 / 13}" fill="#b22234"/>`).join('')}<rect width="16" height="${24 * 7 / 13}" fill="#3c3b6e"/>${Array.from({ length: 20 }, (_, i) => `<circle cx="${2 + (i % 5) * 3}" cy="${2 + Math.floor(i / 5) * 3}" r=".7" fill="#fff"/>`).join('')}`)],
-  ca: ['캐나다', 'Canada', flag('<rect width="36" height="24" fill="#fff"/><path d="M0 0h9v24H0zM27 0h9v24h-9z" fill="#d80621"/><path d="M18 4l1.6 3 1.7-.9-.8 4.3 2.1-2 .5 1.3 2.3-.5-.9 2.7 1 .8-3.7 3 .5 1.4-3.9-.6.1 3.5h-1l.1-3.5-3.9.6.5-1.4-3.7-3 1-.8-.9-2.7 2.3.5.5-1.3 2.1 2-.8-4.3 1.7.9z" fill="#d80621"/>')],
-  cn: ['중국', 'China', flag(`<rect width="36" height="24" fill="#de2910"/>${star(6, 6, 3.6)}${star(12, 2.4, 1.2, 20)}${star(14.4, 4.8, 1.2, 40)}${star(14.4, 8.4, 1.2)}${star(12, 10.8, 1.2, 20)}`)],
-  jp: ['일본', 'Japan', flag('<rect width="36" height="24" fill="#fff"/><circle cx="18" cy="12" r="7.2" fill="#bc002d"/>')]
-};
+// 나라 국기는 게임 순위에서도 쓰므로 common.js 에 있습니다.
+const NATIONS = ARV.NATIONS;
 const nation = p => NATIONS[p?.country] ? `<span class="nat" role="img" aria-label="${T(NATIONS[p.country][0], NATIONS[p.country][1])}">${NATIONS[p.country][2]}</span>` : '';
 const profiles = () => store.get('profiles', []);
 const current = () => profiles().find(p => p.id === store.get('cur', '')) || null;
@@ -178,7 +170,7 @@ const USE = (() => {
     const d = Math.min(3600, Math.round((v.last - v.t0) / 1000) - v.sent);
     if (!v.first && d <= 0 && !Object.keys(v.m).length) return;
     const total = stampsOf(p.id).length;
-    post({ u: v.u, k: CODE.of(p.id) ? 1 : 0, nick: p.ok ? p.nick : '', first: v.first, face: p.face, age: p.age, d: Math.max(0, d), have: total, total, td: Math.min(200, stampsOf(p.id).filter(x => x.date === today()).length), m: v.m });
+    post({ u: v.u, k: CODE.of(p.id) ? 1 : 0, nick: p.ok ? p.nick : '', first: v.first, face: p.face, age: p.age, nation: p.country || '', d: Math.max(0, d), have: total, total, td: Math.min(200, stampsOf(p.id).filter(x => x.date === today()).length), m: v.m });
     v.sent += Math.max(0, d); v.first = false; v.m = {}; sentAt = Date.now(); save();
   }
   function begin() {
@@ -245,7 +237,7 @@ function profile(arg) {
     ${editing ? `<div class="row" style="justify-content:center"><a href="#profile"><button tabindex="-1">${T('다른 친구 · 코드 · 로그아웃', 'Switch · Code · Log out')}</button></a></div>` : ''}
     ${list.length ? '' : `<div class="row" style="justify-content:center"><button type="button" class="del" id="skip">${T('건너뛰기', 'Skip')}</button></div>`}
     ${editing ? '' : `<div class="row" style="justify-content:center"><a href="#profile/code"><button tabindex="-1">🔑 ${T('코드로 이어하기', 'Continue with a code')}</button></a></div>`}
-    <p class="fine">${T('별명·캐릭터·나이·접속 횟수·머문 시간·도장 개수·누른 메뉴를 서버에 기록해요. 별명·캐릭터·오늘 도장 개수는 홈 순위표에서 누구나 볼 수 있어요. 보호자 화면에서 끌 수 있어요. 새 프로필은 다른 기기에서 이어 쓰도록 이어하기 코드를 만들고 도장 내용·진행도·타자 기록도 서버에 저장해요.', 'We save nickname, character, age, visits, time spent, stamp count and menus used on our server. Anyone can see the nickname, character and stamps earned today in the home ranking. Grown-ups can turn this off. New profiles also get a code, and stamps, progress and typing records are saved so you can continue on another device.')} <a href="/privacy.html">${T('개인정보 안내', 'Privacy')}</a></p></div>`;
+    <p class="fine">${T('별명·캐릭터·나이·접속 횟수·머문 시간·도장 개수·누른 메뉴를 서버에 기록해요. 별명·캐릭터·나라·오늘 도장 개수는 순위표에서 누구나 볼 수 있어요. 나라를 안 고르면 접속 국가가 보여요. 보호자 화면에서 끌 수 있어요. 새 프로필은 다른 기기에서 이어 쓰도록 이어하기 코드를 만들고 도장 내용·진행도·타자 기록도 서버에 저장해요.', 'We save nickname, character, age, visits, time spent, stamp count and menus used on our server. Anyone can see the nickname, character, country and stamps earned today in the rankings. Without a chosen country, the connection country is shown. Grown-ups can turn this off. New profiles also get a code, and stamps, progress and typing records are saved so you can continue on another device.')} <a href="/privacy.html">${T('개인정보 안내', 'Privacy')}</a></p></div>`;
   const $ = i => document.getElementById(i);
   const show = () => {
     $('age').textContent = T(age + '살', age); $('up').disabled = age >= 10; $('down').disabled = age <= 1;

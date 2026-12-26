@@ -26,12 +26,13 @@ main{padding:14px 12px 24px;text-align:center}h1{font-size:24px;margin-bottom:14
 .over form{display:grid;gap:6px;justify-items:center;font-size:15px}.over form div{display:flex;gap:6px}.over input{width:140px;min-height:46px;padding:0 12px;border:2px solid #1d2150;border-radius:14px;font:inherit;font-size:16px}.over form button{min-height:46px;padding:0 14px;font-size:16px;background:#fff}
 .rank{max-width:450px;margin:16px auto 0;padding:14px;border:2px solid #1d2150;border-radius:18px;background:#fff;text-align:left}.rank[hidden]{display:none}.rank h2{font-size:18px;margin-bottom:8px}
 .rank ol{list-style:none;padding:0}.rank li{display:flex;gap:8px;align-items:center;min-height:36px;padding:0 8px;border-radius:10px}.rank li.me{background:#ffe99a}.rank li b{width:28px;text-align:center}.rank li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank em{font-style:normal;font-weight:800}
-.rank .who{margin-top:8px;font-size:13px;color:#555b77}.rank .who a{color:#1b2a55}
+.rank .nat{flex:none;width:24px;line-height:0;text-align:center}.rank .nat svg{width:24px;height:16px;border:1px solid #c9cadb}.rank li span.nat{flex:none}.rank .nat.cc{font-size:11px;font-weight:700;line-height:16px}.rank .who{margin-top:8px;font-size:13px;color:#555b77}.rank .who a{color:#1b2a55}
 @media (min-width:900px){main:has(.stage){display:grid;grid-template-columns:1fr 450px 1fr;gap:0 20px;align-items:start}.tabs{grid-column:1/-1}.stage{grid-column:2}main:has(.stage) .rank{grid-column:3;width:100%;max-width:320px;margin:0}}
 @media (min-width:700px){.pick{grid-template-columns:repeat(3,1fr)}}
 </style></head><body>
 <header><div class="top"><a class="logo" id="logo" href="/parents/"><img src="/logo-arv.png" alt="ARVOEL"></a>
 <div class="acts"><a id="news" href="/parents/"></a><button type="button" id="mute"></button><button type="button" id="lang"></button></div></div></header>
 <main id="app"></main>
+<script src="/common/common.js"></script>
 <script src="/parents/game.js"></script>
 </body></html>
