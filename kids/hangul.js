@@ -98,7 +98,7 @@ export function open(arg, more) {
     effect('good');
   };
   const top = (title, sub) => `<h1 class="hg-h">${title}</h1>${sub ? `<p class="hg-sub">${sub}</p>` : ''}`;
-  const chips = (n, now) => { const got = done(); return `<nav class="hg-chips" aria-label="${T('고르기', 'Choose')}">${STAGES[n - 1].items.map(x => `<a href="#hangul/${n}/${encodeURIComponent(x)}" class="${got.has(`han:${n}:${x}`) ? 'is-done' : ''}" ${x === now ? 'aria-current="true"' : ''}>${x}${got.has(`han:${n}:${x}`) ? '<i>★</i>' : ''}</a>`).join('')}</nav>`; };
+  const chips = (n, now) => { const got = done(); return `<nav class="hg-chips" aria-label="${T('고르기', 'Choose')}">${STAGES[n - 1].items.map(x => `<a href="#hangul/${n}/${encodeURIComponent(x)}" class="${got.has(`han:${n}:${x}`) ? 'is-done' : ''}" ${x === now ? 'aria-current="true"' : ''}>${x}${got.has(`han:${n}:${x}`) ? '<i>👍</i>' : ''}</a>`).join('')}</nav>`; };
   const nextOf = (n, item) => { const list = STAGES[n - 1].items, got = done(), i = list.indexOf(item), rest = [...list.slice(i + 1), ...list.slice(0, i)].find(x => !got.has(`han:${n}:${x}`)); return rest ?? list[(i + 1) % list.length]; };
   const go = (n, item) => { location.hash = `#hangul/${n}/${encodeURIComponent(item)}`; };
   const listen = text => { const b = app.querySelector('#hg-say'); if (b) b.onclick = () => { hush(); say(text, 'ko', 0.85); }; };
@@ -214,7 +214,7 @@ export function open(arg, more) {
       if (part < chars.length - 1) { part++; msg(T('잘했어요! 다음 글자', 'Great! Next letter')); later(() => start(mode), 700); return; }
       finish(n, item);
       app.querySelector('.hg-box').insertAdjacentHTML('beforeend', `<div class="hg-morph" aria-hidden="true">${ex[1]}</div>`);
-      msg(word ? T(`🌟 ${item} 완성!`, `🌟 You wrote ${item}!`) : T(`🌟 잘했어요! ${ex[0]}의 ${item}`, `🌟 Great! ${item} as in ${ex[0]}`));
+      msg(word ? T(`👍 ${item} 완성!`, `👍 You wrote ${item}!`) : T(`👍 잘했어요! ${ex[0]}의 ${item}`, `👍 Great! ${item} as in ${ex[0]}`));
       speak(word ? item : `${ex[0]}. 잘했어요!`);
       app.querySelectorAll('.hg-chips a[aria-current]').forEach(a => { a.classList.add('is-done'); });
       nextRow(n, item);

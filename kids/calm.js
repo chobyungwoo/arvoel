@@ -206,7 +206,7 @@ export function open(kind) {
     $('[data-a=timer]').textContent = `⏱ ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`;
     $('[data-a=mute]').textContent = prefs.on ? '🔊' : '🔇'; $('[data-a=mute]').setAttribute('aria-label', prefs.on ? T('소리 끄기', 'Mute') : T('소리 켜기', 'Unmute'));
     const got = myStamps().some(x => x.id === stampId + today()), s = Math.min(NEED, Math.floor(watched));
-    $('.goal').textContent = got ? T('★ 오늘 도장을 받았어요', "★ Today's stamp earned") : `★ ${T('오늘의 도장', "Today's stamp")} ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} / 3:00`;
+    $('.goal').textContent = got ? T('👍 오늘 도장을 받았어요', "👍 Today's stamp earned") : `👍 ${T('오늘의 도장', "Today's stamp")} ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} / 3:00`;
   };
   const keep = () => store.set(timeKey, { d: day, s: Math.round(watched) });
   // 보이는 동안의 시간만 셉니다.

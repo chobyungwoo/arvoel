@@ -44,7 +44,7 @@ export function open() {
     $('.hits').textContent = `${hits} / ${GOAL}`;
     $('.posts').innerHTML = ['🏠', '⛪', '🏰', '🏫', '🏡'].map((h, i) => `<span class="${i < posts ? '' : 'down'}"><i>${h}</i></span>`).join('');
     $('.posts').setAttribute('role', 'img'); $('.posts').setAttribute('aria-label', T(`남은 받침 ${posts}개`, `${posts} posts left`));
-    $('.guard i').textContent = HERO[hero][0]; $('.combo').textContent = '★'.repeat(streak % 5) + '☆'.repeat(5 - streak % 5);
+    $('.guard i').textContent = HERO[hero][0]; $('.combo').textContent = '👍'.repeat(streak % 5) + '·'.repeat(5 - streak % 5);
   };
   // 휴대폰 자판이 올라오면 보이는 영역에만 맞춰 그려, 글자와 입력창이 함께 보입니다.
   const vv = window.visualViewport;

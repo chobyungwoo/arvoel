@@ -88,7 +88,7 @@ document.getElementById('adminLink')?.addEventListener('click', e => {
   };
 });
 
-const newsCard = n => `<a class="news-card ${newsDone(n.id) ? 'is-done' : ''}" href="#today/${esc(n.id)}">${newsPic(n, who, true)}<span><span class="badge">${T(n.topic, TOPIC_EN[n.topic] || n.topic)}</span><b>${esc(n[who].title)}</b><small>${newsDone(n.id) ? T('★ 도장 받음', '★ Stamp earned') : T('듣고 도장 받기', 'Listen and win a stamp')}</small>${credit(n)}</span></a>`;
+const newsCard = n => `<a class="news-card ${newsDone(n.id) ? 'is-done' : ''}" href="#today/${esc(n.id)}">${newsPic(n, who, true)}<span><span class="badge">${T(n.topic, TOPIC_EN[n.topic] || n.topic)}</span><b>${esc(n[who].title)}</b><small>${newsDone(n.id) ? STAMP('mini') + T(' 도장 받음', 'Stamp earned') : T('듣고 도장 받기', 'Listen and win a stamp')}</small>${credit(n)}</span></a>`;
 
 // 첫 화면에는 내 단계의 옛날 동화를 날마다 바꿔 세 편 보여줍니다.
 function tales(n) {
@@ -177,7 +177,7 @@ function newsReader(n, lang, band, preview) {
     else if (step === 2) {
       const q = l.q[quiz];
       body = `<h1 tabindex="-1">${T('퀴즈', 'Quiz')} ${quiz + 1} / ${l.q.length}</h1><div class="card"><div class="askline">${listen('id="hearQ"', T('들려줘', 'Read it to me'))}<div class="ask">${esc(q.q)}</div></div>${q.o.map((o, i) => optionCard(o, i, `data-n="${i}"`)).join('')}</div><p id="result" role="status"></p>${nav(null)}`;
-    } else body = `<div class="card done-card"><div class="big-star" aria-hidden="true">★</div><h1 tabindex="-1">${T('다 읽었어요!', 'You did it!')}</h1><p id="got" role="status"></p><div class="row" style="justify-content:center"><a class="btn on" href="#news">${T('다른 뉴스', 'More news')}</a><a class="btn" href="#home">${T('키즈홈', 'Kids home')}</a></div></div>`;
+    } else body = `<div class="card done-card"><div class="big-star" aria-hidden="true">${STAMP('big')}</div><h1 tabindex="-1">${T('다 읽었어요!', 'You did it!')}</h1><p id="got" role="status"></p><div class="row" style="justify-content:center"><a class="btn on" href="#news">${T('다른 뉴스', 'More news')}</a><a class="btn" href="#home">${T('키즈홈', 'Kids home')}</a></div></div>`;
     app.innerHTML = bar() + body;
     if ($('prev')) $('prev').onclick = () => go(step - 1);
     if ($('nextStep')) $('nextStep').onclick = () => go(step + 1);
@@ -196,7 +196,7 @@ function newsReader(n, lang, band, preview) {
       app.querySelectorAll('[data-keep]').forEach(b => b.onclick = () => {
         const i = b.dataset.keep, word = l.w[i][0], list = store.get('words', []);
         if (!preview && !list.some(x => x.word === word)) store.set('words', [...list, { word, meaning: n.ko[textLevel(band)].w[i]?.[1] || l.w[i][1], meaningEn: n.en[textLevel(band)].w[i]?.[1] || l.w[i][1], lang }]);
-        b.innerHTML = `${ARV.ICON.star} ${T('담았어요', 'Saved')}`;
+        b.innerHTML = `📒 ${T('담았어요', 'Saved')}`;
       });
     }
     if (step === 2) {
@@ -221,7 +221,7 @@ function newsReader(n, lang, band, preview) {
     }
     if (step === 3) {
       const fresh = !preview && addStamp('news-' + n.id, 'news', n[lang].title);
-      $('got').textContent = preview ? T('미리보기라 도장은 남기지 않아요.', 'Preview: no stamp is saved.') : fresh ? T('★ 도장을 받았어요.', '★ You got a stamp.') : T('이 뉴스의 도장은 이미 있어요.', 'You already have this stamp.');
+      $('got').textContent = preview ? T('미리보기라 도장은 남기지 않아요.', 'Preview: no stamp is saved.') : fresh ? T('도장을 받았어요.', 'You got a stamp.') : T('이 뉴스의 도장은 이미 있어요.', 'You already have this stamp.');
     }
   };
   draw();

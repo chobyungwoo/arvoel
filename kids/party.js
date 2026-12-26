@@ -40,7 +40,21 @@ function popup(html, label) {
 }
 
 // 참 잘했어요 도장 그림(직접 그림)
-const STAMP = size => `<svg class="stamp-art ${size || ''}" viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-10 60 60)" fill="none" stroke="#d7263d"><circle cx="60" cy="60" r="54" stroke-width="7" fill="#fff5f4"/><circle cx="60" cy="60" r="44" stroke-width="2.5"/>${size === 'mini' ? '<path d="M60 30l9 19 21 3-15 14 4 21-19-10-19 10 4-21-15-14 21-3z" fill="#d7263d" stroke="none"/>' : '<g fill="#d7263d" stroke="none" text-anchor="middle" font-weight="900" font-family="system-ui,sans-serif"><path d="M60 21l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/><text x="60" y="68" font-size="30">참</text><text x="60" y="90" font-size="19">잘했어요</text></g>'}</g></svg>`;
+const STAMP = size => `<svg class="stamp-art ${size || ''}" viewBox="0 0 120 120" aria-hidden="true"><g stroke="#a86b00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="52" width="24" height="58" rx="8" fill="#f2a900"/><path d="M40 58L55 33C59 24 56 8 68 8C80 8 83 22 79 34L75 48H99C111 48 113 64 103 66C113 69 112 83 101 84C109 88 107 100 96 101C101 108 95 114 86 114H62C52 114 47 109 40 106Z" fill="#ffcc1f"/><path d="M103 66H86M101 84H85M96 101H84" fill="none"/><path d="M64 20q1 16-10 34" fill="none" stroke="#fff3b0"/></g></svg>`;
+// 움직이는 작은 아이콘(직접 그림): 읽기, 수학, 타자, 단어장, 목소리
+const KIC = (() => {
+  const L = 'stroke="#1d2150" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+  const eyes = (x, y) => `<circle cx="${x - 5}" cy="${y}" r="2" fill="#1d2150"/><circle cx="${x + 5}" cy="${y}" r="2" fill="#1d2150"/><path d="M${x - 3} ${y + 5}q3 3 6 0" fill="none" stroke="#1d2150" stroke-width="2" stroke-linecap="round"/>`;
+  const svg = (k, body) => `<svg class="kic kic-${k}" viewBox="0 0 64 64" aria-hidden="true">${body}</svg>`;
+  const cube = (x, y, c, n, k) => `<g class="${k}"><rect x="${x}" y="${y}" width="25" height="25" rx="7" fill="${c}" ${L}/><text x="${x + 12.5}" y="${y + 19}" text-anchor="middle" font-size="17" font-weight="900" font-family="system-ui,sans-serif" fill="#fff">${n}</text></g>`;
+  return {
+    read: svg('read', `<g class="k-bob"><path d="M5 16q14-6 27 3q13-9 27-3v36q-14-6-27 3q-13-9-27-3z" fill="#8a5cff" ${L}/><path d="M10 17q12-4 22 4v29q-10-7-22-4z" fill="#fff" ${L}/><path d="M54 17q-12-4-22 4v29q10-7 22-4z" fill="#fff" ${L}/><path class="k-page" d="M32 21q10-8 22-4v29q-12-3-22 4z" fill="#fff0b8" ${L}/>${eyes(21, 31)}</g>`),
+    math: svg('math', `${cube(5, 33, '#ff5c8a', 1, 'k-hop')}${cube(34, 33, '#22b866', 2, 'k-hop k-d2')}${cube(19, 6, '#ffaa1d', 3, 'k-hop k-d1')}`),
+    typing: svg('typing', `<g class="k-bob"><rect x="14" y="5" width="36" height="26" rx="8" fill="#5b7cfa" ${L}/><rect x="19" y="10" width="26" height="16" rx="4" fill="#fff"/>${eyes(32, 16)}</g><rect x="4" y="35" width="56" height="24" rx="7" fill="#c9d4ff" ${L}/>${[0, 1, 2, 3].map(i => `<rect class="k-key k-d${i}" x="${9 + i * 12}" y="40" width="9" height="8" rx="2.5" fill="${['#ff7aa8', '#ffd23f', '#4fd08a', '#63b9f0'][i]}"/>`).join('')}<rect x="18" y="51" width="28" height="4" rx="2" fill="#fff"/>`),
+    words: svg('words', `<g class="k-wiggle"><rect x="11" y="6" width="42" height="52" rx="8" fill="#ff8a3d" ${L}/><path d="M20 6v52" fill="none" ${L}/><path class="k-mark" d="M38 6h9v20l-4.5-4-4.5 4z" fill="#ffe27a" ${L}/>${eyes(36, 38)}</g>`),
+    voice: svg('voice', `<g class="k-bob"><path d="M5 24h11l17-15v46l-17-15H5z" fill="#2fb6e8" ${L}/>${eyes(21, 29)}</g><g fill="none" stroke="#ff5c8a" stroke-width="4.500" stroke-linecap="round"><path class="k-wave" d="M40 24q6 8 0 16"/><path class="k-wave k-d1" d="M46 17q11 15 0 30"/><path class="k-wave k-d2" d="M53 11q15 21 0 42"/></g>`)
+  };
+})();
 // 도장 팝업: 위에서 쾅 찍히고 잠시 뒤 닫힙니다. 눌러도 닫힙니다. 여러 개면 차례로 보여줍니다.
 const stampQueue = [];
 function stampParty(title, then) {

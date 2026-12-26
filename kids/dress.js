@@ -132,7 +132,7 @@ export function open() {
   const sound = () => store.get('sound', true);
   const speak = t => { if (!sound()) return; hush(); say(t, who, 0.95, null, 'princess'); };
   app.innerHTML = `<div class="pz">
-    <div class="pz-top"><h1>👑 ${T('엘의 공주 정원', "El's Garden")}</h1><span class="pz-stars">★ ${count}</span><button type="button" id="pz-sound"></button><button type="button" id="pz-reset" aria-label="${T('처음 옷', 'Start over')}">↺<span> ${T('처음 옷', 'Start over')}</span></button></div>
+    <div class="pz-top"><h1>👑 ${T('엘의 공주 정원', "El's Garden")}</h1><span class="pz-stars">👍 ${count}</span><button type="button" id="pz-sound"></button><button type="button" id="pz-reset" aria-label="${T('처음 옷', 'Start over')}">↺<span> ${T('처음 옷', 'Start over')}</span></button></div>
     <div class="pz-room">
       <div class="pz-cats" role="group" aria-label="${T('옷 종류', 'Kinds')}">${CATS.map(([k, ko, en]) => `<button type="button" data-cat="${k}">${thumb(k, 0)}<b>${T(ko, en)}</b></button>`).join('')}</div>
       <button type="button" class="pz-stage" id="pz-stage" aria-label="${T('엘 누르기', 'Tap El')}"><svg viewBox="0 0 300 440" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${garden}<g class="pz-walk"><g class="pz-act"><g class="pz-breathe" id="pz-girl"></g></g></g><g class="pz-pet" id="pz-pet"></g></svg><span class="pz-say" id="pz-say" hidden></span></button>
