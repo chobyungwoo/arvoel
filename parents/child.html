@@ -8,18 +8,22 @@
 <style>
 body{margin:0;background:#f7f8fb;color:#141c33;font:16px/1.6 system-ui,"Apple SD Gothic Neo",sans-serif;word-break:keep-all}main{max-width:640px;margin:auto;padding:16px}
 h1{font-size:22px}h2{font-size:18px;margin-top:28px}nav{display:flex;justify-content:space-between;gap:8px}a{color:#1b2a55}nav a,select{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #1d2150;background:#fff;font:inherit;text-decoration:none}
-.card{background:#fff;border-radius:18px;padding:16px;margin-top:10px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.stats b{display:block;font-size:24px}.fine{font-size:13px;color:#555b77}li{margin:10px 0}
+.card{background:#fff;border-radius:18px;padding:16px;margin-top:10px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.stats b{display:block;font-size:24px}.code{margin:8px 0;padding:12px;border:2px dashed #1d2150;border-radius:12px;background:#fff6d6;text-align:center;font-size:26px}.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.btns button{min-height:44px;padding:0 14px;border:2px solid #1d2150;border-radius:999px;background:#fff;color:inherit;font:inherit;cursor:pointer}.btns .red{color:#b3261e}.fine{font-size:13px;color:#555b77}li{margin:10px 0}
 </style></head><body><main>
 <nav><a href="/">← 키즈홈</a><a href="/parents/">보호자 뉴스</a></nav>
 <h1>우리 아이 학습</h1>
-<p class="fine">이 기기에 저장된 기록만 보여줍니다. 서버로 보내지 않습니다.</p>
+<p class="fine">이 기기에 있는 기록을 보여줍니다.</p>
 <div id="kids"></div>
+<h2>이어하기 코드</h2>
+<p class="fine">다른 기기에서 코드를 넣으면 도장과 진행도를 이어서 쓸 수 있습니다. 코드를 만들면 별명·캐릭터·나이·나라·도장 내용·진행도·타자 기록·꾸미기를 서버에 저장합니다. 이메일과 실명은 받지 않고, 180일 동안 쓰지 않으면 지웁니다.</p>
+<div id="codes"></div>
 <h2>쉬는 시간 알림</h2>
 <label>이만큼 보면 눈 쉬기 안내 <select id="break"><option value="15">15분</option><option value="20">20분</option><option value="30">30분</option><option value="0">끄기</option></select></label>
 <p><label><input type="checkbox" id="uselog"> 이 기기의 키즈 이용 기록 보내기</label><br><span class="fine">무작위 번호와 별명, 캐릭터·나이·접속수·머문 시간·도장 개수·누른 메뉴만 보냅니다. 실명은 묻지 않습니다. 별명·캐릭터·오늘 도장 개수는 홈의 순위표에서 누구나 볼 수 있습니다. 끄면 순위에서 빠지고 서버에 있던 기록도 지웁니다. <a href="/privacy.html">개인정보 안내</a></span></p>
 <h2>아이 뉴스의 원문</h2>
 <ul id="sources"><li>불러오는 중…</li></ul>
 </main>
+<script src="/common/code.js"></script>
 <script>
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem('kids-' + k)) ?? d; } catch { return d; } };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -31,6 +35,25 @@ document.getElementById('kids').innerHTML = profiles.length ? profiles.map((p, i
   return `<div class="card"><b>${esc(p.nick || '아이 ' + (i + 1))}</b> · ${Number(p.age)}살 · Lv.${Math.floor(all.length / 10) + 1}
     <div class="stats"><div><b>${week.length}</b>7일 도장</div><div><b>${new Set(week.map(x => x.date)).size}</b>7일 중 배운 날</div><div><b>${all.length}</b>전체 도장</div></div></div>`;
 }).join('') + `<p>단어장에 담은 낱말 ${words.length}개${words.length ? ': ' + words.slice(-12).map(w => esc(w.word)).join(', ') : ''}</p>` : '<div class="card">아직 이 기기에 아이 프로필이 없어요.</div>';
+// 이어하기 코드: 다시 보기, 만들기, 바꾸기, 지우기
+const codes = document.getElementById('codes');
+function showCodes() {
+  codes.innerHTML = profiles.length ? profiles.map((p, i) => `<div class="card" data-id="${esc(p.id)}"><b>${esc(p.nick || '아이 ' + (i + 1))}</b> · ${Number(p.age)}살${CODE.of(p.id) ? `<div class="code">${CODE.text(p.id)}</div>종이에 적어 두세요. 이 코드를 아는 사람은 아이의 기록을 열 수 있어요.<p class="btns"><button data-do="copy">복사하기</button><button data-do="rotate">새 코드로 바꾸기</button><button data-do="drop" class="red">서버 기록 지우기</button></p>` : '<p class="btns"><button data-do="make">코드 만들기</button></p>'}<p class="fine" role="status"></p></div>`).join('') : '<div class="card">아직 이 기기에 아이 프로필이 없어요.</div>';
+}
+showCodes();
+codes.onclick = async e => {
+  const b = e.target.closest('[data-do]');
+  if (!b) return;
+  const id = b.closest('.card').dataset.id, act = b.dataset.do;
+  const tell = t => { codes.querySelector(`[data-id="${id}"] [role=status]`).textContent = t; };
+  if (act === 'copy') { try { await navigator.clipboard.writeText(CODE.text(id)); tell('복사했어요.'); } catch { tell('복사하지 못했어요. 종이에 적어 주세요.'); } return; }
+  if (act === 'rotate' && !confirm('새 코드로 바꿀까요? 옛 코드는 쓸 수 없고, 다른 기기에서는 새 코드를 다시 넣어야 해요.')) return;
+  if (act === 'drop' && !confirm('서버에 저장한 이어하기 기록을 지울까요? 코드도 쓸 수 없게 돼요. 이 기기의 도장과 진행도는 남아요.')) return;
+  b.disabled = true; tell('잠시만요…');
+  const ok = act === 'make' ? await CODE.make(id) : act === 'drop' ? await CODE.drop(id) : await CODE.rotate(id) === 'ok';
+  if (ok) showCodes(); else b.disabled = false;
+  tell(ok ? { make: '코드를 만들었어요. 종이에 꼭 적어 두세요.', rotate: '새 코드로 바꿨어요. 다시 적어 두세요.', drop: '서버 기록을 지웠어요.' }[act] : '처리하지 못했어요. 인터넷을 확인하고 다시 해 주세요.');
+};
 const rest = document.getElementById('break');
 rest.value = String(get('break', 20));
 rest.onchange = () => { try { localStorage.setItem('kids-break', rest.value); } catch {} };

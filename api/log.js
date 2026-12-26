@@ -76,7 +76,7 @@ async function user(b, req, res) {
     x.n = cleanNick(b.nick);
     // 오늘 도장 개수가 바뀐 때를 적어 두어, 동점이면 먼저 모은 사람이 위로 갑니다.
     if (int(b.td, 200) && b.td <= b.total && (x.rd !== kst(now) || x.r !== b.td)) Object.assign(x, { rd: kst(now), r: b.td, rt: now });
-    Object.assign(x, { t: now, f: b.face, a: b.age, h: b.have, s: b.total, c: String(req.headers['x-vercel-ip-country'] ?? '').slice(0, 2) });
+    Object.assign(x, { t: now, f: b.face, a: b.age, h: b.have, s: b.total, k: b.k === 1 ? 1 : 0, c: String(req.headers['x-vercel-ip-country'] ?? '').slice(0, 2) });
     await redis(['HSET', USERS, b.u, JSON.stringify(x)]);
     res.status(204).end();
   } catch { res.status(503).json({ error: 'store' }); }

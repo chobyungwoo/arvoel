@@ -20,7 +20,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // Safari와 홈 화면 앱은 저장 공간이 따로라서, 코드로 옮깁니다.
-const WANT = k => /^kids-(profiles|cur|words|stamps|moved|level|sfx|sound|who|voice-(ko|en)|(st|deco|rec|spent|pass|uid)-[a-z0-9]+)$/.test(k) || ['arv-profile', 'scraps', 'saved-en', 'lang'].includes(k);
+const WANT = k => /^kids-(profiles|cur|words|stamps|moved|level|sfx|sound|who|voice-(ko|en)|(st|deco|rec|done|code|spent|pass|uid)-[a-z0-9]+)$/.test(k) || ['arv-profile', 'scraps', 'saved-en', 'lang'].includes(k);
 function exportCode() {
   const data = {};
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (WANT(k)) data[k] = localStorage.getItem(k); }
@@ -32,7 +32,7 @@ const web = v => /^https?:\/\//i.test(v);
 function clean(key, raw) {
   if (key === 'lang') return raw === 'en' ? 'en' : 'ko';
   const v = JSON.parse(raw);
-  if (key === 'kids-profiles') return JSON.stringify(v.filter(p => /^[a-z0-9]{1,20}$/.test(p.id) && Number.isInteger(p.face) && p.face >= 0 && p.face < 32 && p.age >= 1 && p.age <= 10).slice(0, 4).map(p => ({ id: p.id, face: p.face, age: Math.floor(p.age), nick: str(p.nick, 8), country: str(p.country, 2), ok: p.ok ? 1 : undefined })));
+  if (key === 'kids-profiles') return JSON.stringify(v.filter(p => /^[a-z0-9]{1,20}$/.test(p.id) && Number.isInteger(p.face) && p.face >= 0 && p.face < 32 && p.age >= 1 && p.age <= 10).slice(0, 4).map(p => ({ id: p.id, face: p.face, age: Math.floor(p.age), nick: str(p.nick, 8), country: str(p.country, 2), ok: p.ok ? 1 : undefined, at: Number(p.at) || undefined })));
   if (key === 'arv-profile') return JSON.stringify(Number.isInteger(v.face) && v.face >= 0 && v.face < 16 ? { face: v.face, nick: str(v.nick, 12), over14: v.over14 === true } : null);
   if (key === 'kids-cur') return JSON.stringify(/^[a-z0-9]{1,20}$/.test(v) ? v : '');
   if (key === 'kids-stamps') return JSON.stringify(v.filter(x => typeof x === 'string' && /^[\w-]{1,60}$/.test(x)));
@@ -40,6 +40,7 @@ function clean(key, raw) {
   if (/^kids-(spent|pass)-/.test(key)) return JSON.stringify(Math.max(0, Math.floor(Number(v)) || 0));
   if (key.startsWith("kids-uid-")) return JSON.stringify(/^[0-9a-f]{16}$/.test(v) ? v : "");
   if (key.startsWith('kids-rec-')) return JSON.stringify(Object.fromEntries(Object.entries(v).filter(([d, r]) => /^\d{4}-\d\d-\d\d$/.test(d) && Array.isArray(r) && r.length === 4 && r.every(n => Number.isFinite(n) && n >= 0)).slice(-30)));
+  if (key.startsWith('kids-done-')) return JSON.stringify(v.filter(x => typeof x === 'string' && x.length <= 80 && !/[<>"`]/.test(x)).slice(0, 3000));
   if (key === 'scraps' || key === 'saved-en') return JSON.stringify(v.filter(n => web(n.link)).slice(0, 200));
   if (key === 'kids-words') return JSON.stringify(v.slice(0, 500).map(w => ({ word: str(w.word, 40), meaning: str(w.meaning, 120), meaningEn: str(w.meaningEn, 120), lang: w.lang === 'en' ? 'en' : 'ko' })));
   // 나머지 설정값은 단순한 값만 받습니다.
@@ -121,12 +122,15 @@ function bell() {
   const draw = () => {
     let seen = true;
     try { seen = !!localStorage.getItem('arv-hint'); } catch {}
-    b.innerHTML = `<span aria-hidden="true">🔔</span>${seen || standalone() ? '' : '<i></i>'}`;
+    const note = window.ARVNOTE?.(); // 이어하기 코드를 아직 적어 두지 않았을 때
+    b.innerHTML = `<span aria-hidden="true">🔔</span>${(seen || standalone()) && !note ? '' : '<i></i>'}`;
     b.setAttribute('aria-label', T('알림', 'Notices'));
-    box.innerHTML = `<b>📲 ${standalone() ? T('프로필과 도장을 옮길 수 있어요', 'You can move your profiles and stamps') : T('홈 화면에 추가하면 앱처럼 볼 수 있어요', 'Add to Home Screen to use it like an app')}</b><div class="row"><button type="button" class="on" data-install>${T('방법 보기', 'Show me how')}</button><button type="button" class="shut">${T('닫기', 'Close')}</button></div>`;
+    box.innerHTML = `${note ? `<b>🔑 ${note.text}</b><div class="row"><button type="button" class="on" data-note>${note.button}</button></div>` : ''}<b>📲 ${standalone() ? T('프로필과 도장을 옮길 수 있어요', 'You can move your profiles and stamps') : T('홈 화면에 추가하면 앱처럼 볼 수 있어요', 'Add to Home Screen to use it like an app')}</b><div class="row"><button type="button" class="on" data-install>${T('방법 보기', 'Show me how')}</button><button type="button" class="shut">${T('닫기', 'Close')}</button></div>`;
   };
   const show = on => { if (on) { try { localStorage.setItem('arv-hint', '1'); } catch {} draw(); } box.hidden = !on; b.setAttribute('aria-expanded', on); };
   b.onclick = () => show(box.hidden);
+  box.addEventListener('click', e => { if (e.target.closest('[data-note]')) setTimeout(() => window.ARVNOTE?.()?.run()); });
+  addEventListener('arv-bell', draw);
   document.addEventListener('click', e => { if (!box.hidden && !e.composedPath().includes(b) && (!box.contains(e.target) || e.target.closest('button'))) show(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) { show(false); b.focus(); } });
   new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });

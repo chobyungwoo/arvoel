@@ -13,7 +13,7 @@
     const age = $('uAge').value, c = $('uCountry').value, key = $('uSort').value;
     return users.filter(x => (!age || x.a === Number(age)) && (!c || x.c === c)).sort((a, b) => b[key] - a[key]);
   };
-  const cells = x => [name(x), x.a + '살', x.c || '-', x.v, span(x.d), x.h, x.s, 'Lv.' + level(x), date(x.t0), date(x.t), tops(x.m).slice(0, 2).map(([k]) => MENU[k]).join(', ') || '-'];
+  const cells = x => [name(x), x.a + '살', x.c || '-', x.v, span(x.d), x.h, x.s, 'Lv.' + level(x), date(x.t0), date(x.t), tops(x.m).slice(0, 2).map(([k]) => MENU[k]).join(', ') || '-', x.k ? '사용' : '-'];
   function show() {
     const now = kst(Date.now()), seen = n => users.filter(x => now - kst(x.t) < n).length, visits = users.reduce((s, x) => s + x.v, 0), all = {};
     users.forEach(x => Object.entries(x.m).forEach(([k, n]) => { all[k] = (all[k] || 0) + n; }));
@@ -48,7 +48,7 @@
   $('uAge').append(...Array.from({ length: 10 }, (_, i) => new Option(i + 1 + '살', i + 1)));
   ['uAge', 'uCountry', 'uSort'].forEach(i => { $(i).onchange = show; });
   $('uLoad').onclick = () => load();
-  const csv = () => '\ufeff' + [['유저', '나이', '국가', '누적 접속수', '누적 체류(초)', '오늘 도장', '모은 도장', '레벨', '첫 접속', '마지막 접속', '많이 쓴 메뉴'], ...list().map(x => { const c = cells(x); c[4] = x.d; return c; })].map(r => r.map(v => '"' + String(v).replace(/^[=+\-@\t]/, "'$&").replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const csv = () => '\ufeff' + [['유저', '나이', '국가', '누적 접속수', '누적 체류(초)', '오늘 도장', '모은 도장', '레벨', '첫 접속', '마지막 접속', '많이 쓴 메뉴', '이어하기'], ...list().map(x => { const c = cells(x); c[4] = x.d; return c; })].map(r => r.map(v => '"' + String(v).replace(/^[=+\-@\t]/, "'$&").replace(/"/g, '""') + '"').join(',')).join('\r\n');
   $('uCsv').onclick = () => {
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv()], { type: 'text/csv;charset=utf-8' })), download: 'arvoel-users.csv' });
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);

@@ -1,4 +1,4 @@
-// 진행 현황: 완료한 콘텐츠를 프로필마다 이 기기에만 저장합니다. 지난 도장으로 알 수 있는 것도 반영합니다.
+// 진행 현황: 완료한 콘텐츠를 프로필마다 이 기기에 저장합니다(이어하기 코드가 있으면 서버에도). 지난 도장으로 알 수 있는 것도 반영합니다.
 // app.js 의 store, current, myStamps, lessons, MATH 를 함께 씁니다.
 const storyKey = id => 'story:' + String(id).replace(/-(ko|en)$/, '');
 const taleKey = id => 'type:long:' + String(id).replace(/-(ko|en)$/, '');

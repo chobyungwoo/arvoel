@@ -17,20 +17,6 @@ const shelf = (lang, band) => lessons().filter(l => l.lang === lang && (l.band |
 
 // 첫 화면에서 고르는 아이: 'ko' 한국 아이(기본), 'en' 영어권 아이
 const child = (hair, shirt, style) => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 64Q12 46 32 46T54 64Z" fill="${shirt}"/>${style === 'b' ? `<circle cx="17" cy="24" r="10" fill="${hair}"/><circle cx="47" cy="24" r="10" fill="${hair}"/><circle cx="32" cy="14" r="12" fill="${hair}"/>` : `<circle cx="32" cy="26" r="22" fill="${hair}"/>`}<circle cx="32" cy="30" r="17" fill="#ffd9b8"/><path d="M15 26Q22 10 36 14Q46 18 49 26Q40 24 34 19Q27 26 15 26Z" fill="${hair}"/><circle cx="26" cy="31" r="2.6" fill="#1d2150"/><circle cx="39" cy="31" r="2.6" fill="#1d2150"/><path d="M26 38Q32 44 39 38" stroke="#1d2150" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
-const art = body => `<svg viewBox="0 0 80 80" aria-hidden="true" stroke="#1d2150" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
-const paper = letter => art(`<rect x="10" y="14" width="56" height="54" rx="6" fill="#fff"/><text x="28" y="44" font-size="26" font-weight="700" stroke="none" fill="#1d2150" text-anchor="middle">${letter}</text><path d="M46 26h12M46 36h12M18 52h40M18 60h28" fill="none"/><path d="M56 56l18-6v14l-18-6z" fill="#ffd23f"/>`);
-const ICONS = {
-  news: '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#fff" stroke="#1d2150" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M50 22h7v26a6 6 0 0 1-12 0"/><path d="M8 10h42v38a6 6 0 0 0 6 6H14a6 6 0 0 1-6-6Z"/><rect x="15" y="25" width="14" height="13" fill="#8fd3ff"/><path d="M15 18h28M35 26h8M35 32h8M35 38h8M15 45h28"/></g></svg>',
-  math: art(`<rect x="10" y="10" width="60" height="60" rx="12" fill="#fff"/><path d="M22 27h16M30 19v16M48 27h14M23 51l14 14M37 51L23 65M48 53h14M48 62h14" fill="none" stroke-width="5"/>`),
-  rest: art(`<path d="M12 52q0-22 22-22t22 22v8H12z" fill="#6fe0a0"/><circle cx="52" cy="28" r="14" fill="#6fe0a0"/><circle cx="56" cy="25" r="2.5" fill="#1d2150"/><path d="M10 68h60M22 30l4-9 6 9" fill="#ff8a3d"/>`),
-  ko: paper('가'), en: paper('A'),
-  typing: art(`<rect x="6" y="24" width="68" height="40" rx="8" fill="#fff"/><path d="M16 35h2M28 35h2M40 35h2M52 35h2M63 35h2M22 45h2M34 45h2M46 45h2M58 45h2M24 55h32" stroke-width="5" fill="none"/><path d="M40 24q0-12 14-14" fill="none"/>`),
-  music: art(`<path d="M30 58V20l34-8v38" fill="none" stroke-width="5"/><ellipse cx="22" cy="59" rx="10" ry="8" fill="#ff8f8f"/><ellipse cx="56" cy="51" rx="10" ry="8" fill="#8fd3ff"/>`),
-  art: art(`<path d="M40 10C18 10 6 26 8 44s18 28 30 26c8-2 2-10 6-15s28 4 28-15S58 10 40 10z" fill="#fff"/><circle cx="25" cy="34" r="5" fill="#ef4056"/><circle cx="38" cy="24" r="5" fill="#ffd23f"/><circle cx="54" cy="29" r="5" fill="#3f8cf0"/><circle cx="24" cy="50" r="5" fill="#3fbc6a"/>`),
-  books: art(`<path d="M40 22Q26 12 8 16v46q18-4 32 6z" fill="#fff"/><path d="M40 22q14-10 32-6v46q-18-4-32 6z" fill="#fff3a8"/><path d="M16 28q9-1 16 3M16 40q9-1 16 3M48 31q7-4 16-3" fill="none"/>`),
-  words: art(`<rect x="16" y="10" width="48" height="60" rx="8" fill="#fff"/><path d="M26 10v60" fill="none"/><path d="M45 24l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z" fill="#ff9f68"/>`),
-  quiz: art(`<circle cx="40" cy="40" r="32" fill="#fff"/><path d="M29 31q1-12 12-11t10 10q-1 7-8 10-3 2-3 8" fill="none" stroke-width="7"/><circle cx="40" cy="60" r="3" fill="#1d2150"/>`)
-};
 // 화면 언어: 직접 고른 값이 먼저, 없으면 접속 국가를 따릅니다.
 const asked = new URLSearchParams(location.search).get('who');
 if (asked === 'en' || asked === 'ko') store.set('who', asked);
@@ -162,8 +148,8 @@ async function rankBox(box) {
   box.querySelector('.more')?.addEventListener('click', () => { rankOpen = !rankOpen; rankBox(box).then(() => box.querySelector('.more')?.focus({ preventScroll: true })); });
 }
 
-// 키즈 프로필: 이 기기에만 저장합니다. 접속 기록에는 캐릭터와 나이만 보냅니다.
-// 나라 국기. 이 기기에만 저장하고 서버로 보내지 않습니다.
+// 키즈 프로필: 이 기기에 저장하고, 이어하기 코드가 있으면 서버에도 저장합니다(common/code.js).
+// 나라 국기
 const star = (cx, cy, r, turn = 0) => `<path d="M${Array.from({ length: 10 }, (_, i) => { const a = (i * 36 - 90 + turn) * Math.PI / 180, d = i % 2 ? r * 0.4 : r; return `${(cx + d * Math.cos(a)).toFixed(1)} ${(cy + d * Math.sin(a)).toFixed(1)}`; }).join('L')}Z" fill="#ffde00"/>`;
 const flag = body => `<svg class="nation" viewBox="0 0 36 24" aria-hidden="true">${body}</svg>`;
 const NATIONS = {
@@ -192,7 +178,7 @@ const USE = (() => {
     const d = Math.min(3600, Math.round((v.last - v.t0) / 1000) - v.sent);
     if (!v.first && d <= 0 && !Object.keys(v.m).length) return;
     const total = stampsOf(p.id).length;
-    post({ u: v.u, nick: p.ok ? p.nick : '', first: v.first, face: p.face, age: p.age, d: Math.max(0, d), have: total, total, td: Math.min(200, stampsOf(p.id).filter(x => x.date === today()).length), m: v.m });
+    post({ u: v.u, k: CODE.of(p.id) ? 1 : 0, nick: p.ok ? p.nick : '', first: v.first, face: p.face, age: p.age, d: Math.max(0, d), have: total, total, td: Math.min(200, stampsOf(p.id).filter(x => x.date === today()).length), m: v.m });
     v.sent += Math.max(0, d); v.first = false; v.m = {}; sentAt = Date.now(); save();
   }
   function begin() {
@@ -228,14 +214,18 @@ addEventListener('click', e => { if (e.target.closest?.('.x-page') || (onProfile
 
 function profile(arg) {
   const list = profiles(), editing = arg === 'edit' ? current() : null, adding = arg === 'new' || !list.length;
+  if (arg === 'code') { app.innerHTML = closeButton() + loginPanel(); bindLogin(); return; }
   if (!adding && !editing) {
-    app.innerHTML = `${closeButton()}<h1>${T('누가 놀러 왔어요?', 'Who is playing?')}</h1><div class="people">${list.map(p => `<div class="card"><button data-in="${p.id}">${face(p.face, level(p.id))}<b>${nation(p)} ${esc(p.nick || T('친구', 'Friend'))}</b>${T(p.age + '살', 'Age ' + p.age)}</button><button class="del" data-del="${p.id}">${T('지우기', 'Delete')}</button></div>`).join('')}</div>
+    app.innerHTML = `${closeButton()}<h1>${T('누가 놀러 왔어요?', 'Who is playing?')}</h1><div class="people">${list.map(p => `<div class="card"><button data-in="${p.id}">${face(p.face, level(p.id))}<b>${nation(p)} ${esc(p.nick || T('친구', 'Friend'))}</b>${T(p.age + '살', 'Age ' + p.age)}</button><button class="del" data-code="${p.id}">🔑 ${CODE.of(p.id) ? T('코드 보기', 'My code') : T('코드 만들기', 'Make code')}</button>${CODE.of(p.id) ? `<button class="del" data-out="${p.id}">${T('로그아웃', 'Log out')}</button>` : ''}<button class="del" data-del="${p.id}">${T('지우기', 'Delete')}</button></div>`).join('')}</div>${loginPanel()}
       ${list.length < 4 ? `<div class="row" style="justify-content:center"><a href="#profile/new"><button class="on" tabindex="-1">＋ ${T('새 친구', 'New friend')}</button></a></div>` : ''}`;
-    app.querySelector('.people').onclick = e => {
+    bindLogin();
+    app.querySelector('.people').onclick = async e => {
       const b = e.target.closest('button');
       if (!b) return;
-      if (b.dataset.in) { enter(list.find(p => p.id === b.dataset.in)); chrome(); location.hash = '#home'; }
-      else if (confirm(T('이 프로필을 지울까요?', 'Delete this profile?'))) { store.set('profiles', list.filter(p => p.id !== b.dataset.del)); store.set('st-' + b.dataset.del, []); store.set('done-' + b.dataset.del, []); store.set('rec-' + b.dataset.del, {}); USE.forget(b.dataset.del); chrome(); profile(); }
+      if (b.dataset.in) { enter(list.find(p => p.id === b.dataset.in)); chrome(); location.hash = '#home'; codeStart(); }
+      else if (b.dataset.code) openCode(b.dataset.code, b);
+      else if (b.dataset.out) askLogout(b.dataset.out);
+      else if (confirm(CODE.of(b.dataset.del) ? T('이 프로필을 지울까요? 서버에 저장한 이어하기 기록도 지워져요. 이 기기에서만 빼려면 "로그아웃"을 눌러 주세요.', 'Delete this profile? Records saved with your code are deleted too. To remove it from this device only, choose "Log out".') : T('이 프로필을 지울까요?', 'Delete this profile?'))) { if (!await CODE.drop(b.dataset.del)) return alert(codeOff()); store.set('profiles', profiles().filter(p => p.id !== b.dataset.del)); store.set('st-' + b.dataset.del, []); store.set('done-' + b.dataset.del, []); store.set('rec-' + b.dataset.del, {}); USE.forget(b.dataset.del); chrome(); profile(); }
     };
     return;
   }
@@ -252,9 +242,10 @@ function profile(arg) {
     <h2>${T('배경음악', 'Music')}</h2><div id="songs">${musicPanel(music)}</div>
     <h2>${T('별명 (진짜 이름은 쓰지 마세요. 순위표에 보여요)', 'Nickname (not your real name; shown in the ranking)')}</h2><input id="nick" maxlength="8" autocomplete="off" value="${esc(editing?.nick || '')}">
     <div class="row" style="justify-content:center"><button id="ok" class="on" ${editing ? '' : 'disabled'}>${editing ? T('저장하기', 'Save') : T('시작하기', 'Start')}</button></div>
-    ${editing ? `<div class="row" style="justify-content:center"><a href="#profile"><button tabindex="-1">${T('다른 친구 고르기', 'Switch friend')}</button></a></div>` : ''}
+    ${editing ? `<div class="row" style="justify-content:center"><a href="#profile"><button tabindex="-1">${T('다른 친구 · 코드 · 로그아웃', 'Switch · Code · Log out')}</button></a></div>` : ''}
     ${list.length ? '' : `<div class="row" style="justify-content:center"><a href="#home"><button class="del" tabindex="-1">${T('건너뛰기', 'Skip')}</button></a></div>`}
-    <p class="fine">${T('별명·캐릭터·나이·접속 횟수·머문 시간·도장 개수·누른 메뉴를 서버에 기록해요. 별명·캐릭터·오늘 도장 개수는 홈 순위표에서 누구나 볼 수 있어요. 보호자 화면에서 끌 수 있어요.', 'We save nickname, character, age, visits, time spent, stamp count and menus used on our server. Anyone can see the nickname, character and stamps earned today in the home ranking. Grown-ups can turn this off.')} <a href="/privacy.html">${T('개인정보 안내', 'Privacy')}</a></p></div>`;
+    ${editing ? '' : `<div class="row" style="justify-content:center"><a href="#profile/code"><button tabindex="-1">🔑 ${T('코드로 이어하기', 'Continue with a code')}</button></a></div>`}
+    <p class="fine">${T('별명·캐릭터·나이·접속 횟수·머문 시간·도장 개수·누른 메뉴를 서버에 기록해요. 별명·캐릭터·오늘 도장 개수는 홈 순위표에서 누구나 볼 수 있어요. 보호자 화면에서 끌 수 있어요. 새 프로필은 다른 기기에서 이어 쓰도록 이어하기 코드를 만들고 도장 내용·진행도·타자 기록도 서버에 저장해요.', 'We save nickname, character, age, visits, time spent, stamp count and menus used on our server. Anyone can see the nickname, character and stamps earned today in the home ranking. Grown-ups can turn this off. New profiles also get a code, and stamps, progress and typing records are saved so you can continue on another device.')} <a href="/privacy.html">${T('개인정보 안내', 'Privacy')}</a></p></div>`;
   const $ = i => document.getElementById(i);
   const show = () => {
     $('age').textContent = T(age + '살', age); $('up').disabled = age >= 10; $('down').disabled = age <= 1;
@@ -301,17 +292,19 @@ function profile(arg) {
     const nick = $('nick').value.trim();
     if (editing) {
       // 도장과 레벨은 프로필 번호에 붙어 있어 그대로 남습니다.
-      store.set('profiles', profiles().map(p => p.id === editing.id ? { ...p, face: picked, age, nick, country, ok: 1 } : p));
+      store.set('profiles', profiles().map(p => p.id === editing.id ? { ...p, face: picked, age, nick, country, ok: 1, at: Date.now() } : p));
       location.hash = '#home';
       return;
     }
-    const p = { id: Date.now().toString(36), face: picked, age, nick, country, ok: 1 };
+    const p = { id: Date.now().toString(36), face: picked, age, nick, country, ok: 1, at: Date.now() };
     store.set('profiles', [...profiles(), p]);
     store.set('theme-' + p.id, theme);
     store.set('music-' + p.id, music);
     enter(p);
     if (!current()) store.set('profiles', []);
     location.hash = current() ? '#home' : '#home/guest';
+    // 새 프로필에는 이어하기 코드를 만들어 적어 두라고 알려 줍니다. 못 만들면 프로필 화면에서 나중에 만들 수 있습니다.
+    if (current()) CODE.make(p.id).then(ok => { codeBell(); if (ok && current()?.id === p.id && document.body.dataset.page === 'home' && !ARV.dialogs()) showCode(p.id); });
   };
   show();
 }
@@ -396,16 +389,16 @@ function home() {
   <section class="rank" id="rank"></section>
   <div class="side"><div class="menus">
   ${group('g1', '#c7a6ff', T('읽고 풀어봐요', 'Read & Solve'), [
-    tile('#stories', '#c7a6ff', ICONS.books, T('동화 이야기', 'Story Time'), T('우리나라 · 세계 동화', 'Tales from Korea and the world')),
-    newsOpen() ? tile('#news', '#ffe066', ICONS.news, T('신기한 뉴스', 'Fun News'), T('아이 눈높이 뉴스', 'Easy news for kids'))
-      : `<button type="button" class="locked-news">${ICONS.news}${T('신기한 뉴스', 'Fun News')}<em>🔒 ${T('4살부터', 'Age 4+')}</em></button>`,
-    tile('#math', '#8fd3ff', ICONS.math, T('수학 문제', 'Math'), T('내 나이에 맞게', 'For my age'))])}
+    tile('#stories', '#c7a6ff', TILE.books, T('동화 이야기', 'Story Time'), T('우리나라 · 세계 동화', 'Tales from Korea and the world')),
+    newsOpen() ? tile('#news', '#ffe066', TILE.news, T('신기한 뉴스', 'Fun News'), T('아이 눈높이 뉴스', 'Easy news for kids'))
+      : `<button type="button" class="locked-news">${TILE.news}${T('신기한 뉴스', 'Fun News')}<em>🔒 ${T('4살부터', 'Age 4+')}</em></button>`,
+    tile('#math', '#8fd3ff', TILE.math, T('수학 문제', 'Math'), T('내 나이에 맞게', 'For my age'))])}
   ${group('g2', '#ffb59a', T('마음껏 해봐요', 'Create & Play'), [
-    tile('#art', '#ffb59a', ICONS.art, T('그리기', 'Drawing'), T('그리기 · 색칠하기', 'Draw · Colour')),
-    tile('#music', '#ffd98a', ICONS.music, T('음악', 'Music'), T('건반 · 따라 치기', 'Piano · Play along'))])}
+    tile('#art', '#ffb59a', TILE.art, T('그리기', 'Drawing'), T('그리기 · 색칠하기', 'Draw · Colour')),
+    tile('#music', '#ffd98a', TILE.music, T('음악', 'Music'), T('건반 · 따라 치기', 'Piano · Play along'))])}
   ${group('g3', '#6fe0a0', T('연습하고 쉬어요', 'Practice & Rest'), [
-    tile('#typing', '#6fe0a0', ICONS.typing, T('타자', 'Typing'), T('한글, 영어 자판, 타자게임', 'Korean & English keys, typing game')),
-    tile('#rest', '#ff9ccb', ICONS.rest, T('휴식시간', 'Break Time'), T('물멍 · 불멍 · 친구들', 'Fish · Fire · Friends'))])}</div>
+    tile('#typing', '#6fe0a0', TILE.typing, T('타자', 'Typing'), T('한글, 영어 자판, 타자게임', 'Korean & English keys, typing game')),
+    tile('#rest', '#ff9ccb', TILE.rest, T('휴식시간', 'Break Time'), T('물멍 · 불멍 · 친구들', 'Fish · Fire · Friends'))])}</div>
 
   ${missionBox()}
   <div class="row" style="justify-content:center"><a class="btn" href="#words">${ARV.ICON.star} ${T('내 단어장', 'My words')}</a><a class="btn" href="#voice">${ARV.ICON.speaker} ${T('목소리', 'Voice')}</a></div></div>
@@ -613,7 +606,7 @@ function typingRecord() {
   app.innerHTML = `<h1>📈 ${T('내 타자 기록', 'My typing record')}</h1><p>${T('최근 30일 · 낱말, 문장, 장문', 'Last 30 days · words, sentences and stories')}</p>
     ${days.length ? `<div class="recs">${chart('speed', T('분당 타수', 'Keys per minute'), T('타', ''), top)}${chart('acc', T('정확도', 'Accuracy'), '%', 100)}</div>
     <details class="card"><summary>${T('표로 보기', 'Show as a table')}</summary><table class="rec-table"><tr><th>${T('날짜', 'Date')}</th><th>${T('분당 타수', 'Keys / min')}</th><th>${T('정확도', 'Accuracy')}</th></tr>${[...days].reverse().map(p => `<tr><td>${md(p.d)}</td><td>${p.speed ?? '-'}</td><td>${p.acc ?? '-'}%</td></tr>`).join('')}</table></details>` : `<div class="state">${T('아직 기록이 없어요. 타자를 치면 여기에 보여요.', 'No records yet. Type something and it will show here.')}<a class="btn on" href="#typing">${T('타자 치기', 'Start typing')}</a></div>`}
-    <p class="fine">${T('기록은 이 기기에만 저장해요.', 'Records stay on this device only.')}</p>`;
+    <p class="fine">${CODE.of(current()?.id) ? T('기록은 이어하기 코드와 함께 서버에도 저장해요.', 'Records are also saved with your code.') : T('기록은 이 기기에만 저장해요.', 'Records stay on this device only.')}</p>`;
   app.querySelectorAll('.rec rect').forEach(r => r.onpointerenter = r.onclick = () => { app.querySelector(`[data-read=${r.dataset.key}]`).innerHTML = `<b>${r.dataset.say}</b>`; });
 }
 async function cityRoom() {
@@ -903,4 +896,5 @@ document.getElementById('langs').onclick = e => {
   if (current()) enter(current());
   else if (!location.hash && !ARV.isBot()) { history.replaceState(null, '', '#home'); history.pushState(null, '', '#profile'); }
   route();
+  codeStart();
 })();
