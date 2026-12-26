@@ -8,3 +8,4 @@ Allow: /api/notice
 Allow: /api/learn
 
 Sitemap: https://www.arvoel.com/sitemap.xml
+Sitemap: https://www.arvoel.com/sitemap-news.xml

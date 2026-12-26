@@ -12,6 +12,22 @@
       "destination": "/api/article"
     },
     {
+      "source": "/kids-news",
+      "destination": "/api/learn?view=list"
+    },
+    {
+      "source": "/kids-news/",
+      "destination": "/api/learn?view=list"
+    },
+    {
+      "source": "/kids-news/:id",
+      "destination": "/api/learn?view=page&id=:id"
+    },
+    {
+      "source": "/sitemap-news.xml",
+      "destination": "/api/learn?view=sitemap"
+    },
+    {
       "source": "/admin",
       "destination": "/admin.html"
     }

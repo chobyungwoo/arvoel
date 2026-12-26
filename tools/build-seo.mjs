@@ -36,7 +36,7 @@ function page({ path, title, desc, crumbs, body }) {
 <nav class="crumbs" aria-label="현재 위치">${crumbs.slice(0, -1).map(([n, u]) => `<a href="${u}">${esc(n)}</a>`).join(' › ')}</nav>
 ${body}
 </main>
-<footer><a href="/stories/">동화 모음</a><a href="/guide/math/">수학</a><a href="/guide/typing/">타자</a><a href="/about">소개</a><a href="/privacy.html">개인정보 안내</a></footer>
+<footer><a href="/kids-news">어린이 뉴스</a><a href="/stories/">동화 모음</a><a href="/guide/math/">수학</a><a href="/guide/typing/">타자</a><a href="/about">소개</a><a href="/privacy.html">개인정보 안내</a></footer>
 </body></html>
 `);
 }

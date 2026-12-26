@@ -15,11 +15,14 @@ export function okPhotoUrl(url, host = PHOTO_HOST) {
   try { const u = new URL(url); return u.protocol === 'https:' && !u.username && !u.port && host.test(u.hostname); } catch { return false; }
 }
 
+// 저작자 표시가 사진을 제공한 기관 하나뿐인지 봅니다.
+export const agencyCredit = ({ credit, url }) => !!credit && !other(credit) && (/korea\.kr/.test(url) || agencyOf(url)[1].test(credit));
+
 // 낱말로 찾는 참고용 경고입니다. 사람이 사진을 보고 다시 확인해야 합니다.
 export function photoWarnings({ credit = '', title = '', caption = '', url = '' }) {
   const out = [], about = `${title} ${caption}`;
   if (!credit) out.push('저작자 표시를 찾지 못했어요. 원문에서 확인하세요.');
-  else if (other(credit) || (!/korea\.kr/.test(url) && !agencyOf(url)[1].test(credit))) out.push(`${agencyOf(url)[2]} 말고 다른 저작자가 함께 표시돼 있어요: ${credit}`);
+  else if (!agencyCredit({ credit, url })) out.push(`${agencyOf(url)[2]} 말고 다른 저작자가 함께 표시돼 있어요: ${credit}`);
   if (/©|copyright|all rights reserved|저작권|무단/i.test(about)) out.push('사진 설명에 저작권 표시가 있어요.');
   if (LOGO.test(about)) out.push('로고·휘장이 있는 사진일 수 있어요.');
   if (PERSON.test(about)) out.push('사람 얼굴이 중심인 사진일 수 있어요.');
